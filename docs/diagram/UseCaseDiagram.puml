@@ -1,0 +1,79 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam ArrowColor Black
+skinparam actorStyle default
+skinparam actor {
+  BorderColor Black
+  BackgroundColor White
+}
+skinparam usecase {
+  BorderColor Black
+  BackgroundColor White
+}
+skinparam rectangle {
+  BorderColor Black
+  BackgroundColor White
+}
+skinparam nodesep 25
+skinparam ranksep 120
+
+actor Pendonor
+actor Pemohon
+actor Admin
+
+rectangle "Sistem Hemora" {
+  usecase "Lihat dan Cari\nPermintaan Darah Aktif" as UC05
+  usecase "Lihat dan Buat\nJadwal Donor" as UC06
+  usecase "Lihat Riwayat Donor\ndan Status Jeda" as UC07
+  usecase "Register" as UC01
+  usecase "Perbarui Profil" as UC04
+  usecase "Login" as UC02
+  usecase "Logout" as UC03
+  usecase "Simpan dan Buka\nFile Lokal" as UC11
+  usecase "Lihat dan Cari\nStok Darah" as UC08
+  usecase "Kelola Permintaan Darah" as UC09
+  usecase "Unggah Surat Pengantar" as UC10
+  usecase "Kelola Data Pendonor" as UC12
+  usecase "Verifikasi Pendonor" as UC13
+  usecase "Kelola Stok Darah" as UC14
+  usecase "Verifikasi Permintaan\nDarah" as UC15
+  usecase "Kelola Jadwal Donor" as UC16
+  usecase "Kelola Riwayat Donor" as UC17
+}
+
+Pendonor -- UC05
+Pendonor -- UC06
+Pendonor -- UC07
+Pendonor -- UC01
+Pendonor -- UC04
+Pendonor -- UC02
+Pendonor -- UC03
+Pendonor -- UC11
+
+Pemohon -- UC01
+Pemohon -- UC04
+Pemohon -- UC02
+Pemohon -- UC03
+Pemohon -- UC11
+Pemohon -- UC08
+Pemohon -- UC09
+Pemohon -[hidden]- UC10
+
+UC02 -- Admin
+UC03 -- Admin
+UC11 -- Admin
+UC12 -- Admin
+UC13 -- Admin
+UC14 -- Admin
+UC15 -- Admin
+UC16 -- Admin
+UC17 -- Admin
+
+UC09 -[dashed,norank]-> UC10 : <<include>>
+UC11 -[dashed,norank]-> UC09 : <<extend>>
+UC11 -[dashed,norank]-> UC15 : <<extend>>
+@enduml
