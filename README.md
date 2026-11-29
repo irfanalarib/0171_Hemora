@@ -7,8 +7,8 @@
 | Mata kuliah | Pengembangan Aplikasi Mobile (Project Akhir 2026) |
 | Pembuat | Muhamad Irfan Al Arib (20240140171) |
 | Platform | Android (Kotlin, Jetpack Compose), minSdk 26 (Android 8.0) |
-| Repositori API | [0171_API_Hemora](https://github.com/USERNAME/0171_API_Hemora) |
-| Dokumen acuan | [SRS Hemora](docs/SRS_Hemora_0171.pdf) |
+| Repositori API | [0171_API_Hemora](https://github.com/irfanalarib/0171_API_Hemora) |
+| Dokumen acuan | [SRS Hemora](docs/Hemora_SRS_0171.pdf) |
 | Status | Tahap perancangan selesai, implementasi belum dimulai |
 
 ---
@@ -98,7 +98,7 @@ Alur status permintaan: `menunggu` → `disetujui` / `ditolak`, lalu `disetujui`
 | Navigasi | Navigation Compose |
 | State management | MVVM (ViewModel + Repository) |
 | REST client dan JSON | Retrofit + Gson (rencana) |
-| Backend | Node.js + Express ([0171_API_Hemora](https://github.com/USERNAME/0171_API_Hemora)) |
+| Backend | Node.js + Express ([0171_API_Hemora](https://github.com/irfanalarib/0171_API_Hemora)) |
 | Database | MySQL |
 | Autentikasi | JWT (access token [15 menit] dan refresh token [7 hari]), kata sandi di-hash dengan bcrypt |
 | File storage | Penyimpanan lokal aplikasi (app-specific storage). Surat pengantar juga diunggah ke server agar dapat dibuka Admin |
@@ -201,7 +201,7 @@ Rencana struktur folder (MVVM):
 │   │   └── screen/         # auth, admin, pendonor, pemohon
 │   └── viewmodel/          # ViewModel per fitur
 ├── docs/
-│   ├── SRS_Hemora_0171.pdf
+│   ├── Hemora_SRS_0171.pdf
 │   └── diagram/            # Use Case, Activity Diagram, ERD
 └── README.md
 ```
@@ -223,12 +223,12 @@ Kewajiban pedoman: minimal satu progress per minggu, disertai commit.
 
 - **Penyusunan SRS** (`-`): Penyusunan SRS Bab 1 sampai Bab 6, Glossary, Analysis Models, dan Issues List.
 - **Diagram Perancangan** (`-`): Use Case Diagram, Activity Diagram 3 swimlane, ERD, dan Kamus Data.
-- **Inisialisasi Proyek Android** (`76c4198`): Pembuatan repositori dan proyek Android Studio awal (Kotlin, Jetpack Compose, minSdk 26).
-- **Dokumentasi Perancangan** (`isi hash commit`): Penambahan README, SRS, dan diagram perancangan.
+- **Inisialisasi Proyek Android** (`e1bdd6e`): Pembuatan repositori dan proyek Android Studio awal (Kotlin, Jetpack Compose, minSdk 26).
+- **Dokumentasi Perancangan** (`ab03c25`): Penambahan README, SRS, dan diagram perancangan.
 
 ## 14. Rencana Pengerjaan
 
-Target: minimal 30 commit, dikerjakan bertahap. Pekerjaan backend ada di repositori [0171_API_Hemora](https://github.com/USERNAME/0171_API_Hemora).
+Target: minimal 30 commit, dikerjakan bertahap. Pekerjaan backend ada di repositori [0171_API_Hemora](https://github.com/irfanalarib/0171_API_Hemora).
 
 Keterangan: ⏳ Belum dikerjakan · ✅ Selesai
 
