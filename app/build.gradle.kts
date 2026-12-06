@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    // #tambahan plugin untuk @Serializable (ubah JSON <-> data class)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -37,6 +39,8 @@ android {
 }
 
 dependencies {
+    // #tambahan: kumpulan ikon (Add, Edit, ArrowBack, dll)
+    implementation("androidx.compose.material:material-icons-extended:1.7.8")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
@@ -52,4 +56,13 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // #tambahan
+    implementation(libs.lifecycle.viewmodel.compose)   // viewModel() di Composable
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.navigation.compose)            // NavHost, composable(), navigate()
+    implementation(libs.retrofit.serialization)        // Retrofit + konverter JSON
+    implementation(libs.kotlinx.serialization.json)    // Json { ignoreUnknownKeys = true }
+    implementation(libs.okhttp)                        // klien HTTP
+    implementation(libs.okhttp.logging)                // log request/respons di Logcat
 }
