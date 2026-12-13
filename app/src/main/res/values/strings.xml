@@ -63,4 +63,18 @@
     <string name="tanya_logout">Apakah Anda yakin ingin keluar dari akun?</string>
     <string name="yes">Ya</string>
     <string name="no">Tidak</string>
+
+    <!-- # Login dan Register -->
+    <string name="email">Email</string>
+    <string name="kata_sandi">Kata Sandi</string>
+    <string name="nama_lengkap">Nama Lengkap</string>
+    <string name="no_telepon">Nomor Telepon</string>
+    <string name="golongan_darah">Golongan Darah</string>
+    <string name="golongan_darah_opsional">Golongan Darah (opsional)</string>
+    <string name="pilih_peran">Daftar sebagai</string>
+    <string name="tampilkan_sandi">Tampilkan kata sandi</string>
+    <string name="btn_login">Masuk</string>
+    <string name="btn_register">Daftar</string>
+    <string name="belum_punya_akun">Belum punya akun? Daftar di sini</string>
+    <string name="sudah_punya_akun">Sudah punya akun? Masuk di sini</string>
 </resources>
