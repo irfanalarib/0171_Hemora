@@ -5,6 +5,7 @@ import android.content.Context
 import com.example.hemora.apiservice.ServiceApiAuth
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
+import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -16,7 +17,7 @@ interface ContainerApp {
     val sessionManager: SessionManager
 }
 
-// # Implementasi container: Retrofit, OkHttp, dan SessionManager
+// # Implementasi container: Retrofit, OkHttp (token + logging), dan SessionManager
 class DefaultContainerApp(context: Context) : ContainerApp {
 
     // # Alamat API Node.js lokal; 10.0.2.2 = localhost laptop dari emulator
@@ -26,13 +27,24 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         SessionManager(context)
     }
 
+    // # Menyisipkan header Authorization: Bearer <access token> di setiap request (REQ-11)
+    private val authInterceptor = Interceptor { chain ->
+        val token = sessionManager.getToken()
+        val requestBuilder = chain.request().newBuilder()
+        if (!token.isNullOrBlank()) {
+            requestBuilder.addHeader("Authorization", "Bearer $token")
+        }
+        chain.proceed(requestBuilder.build())
+    }
+
     // # Menampilkan isi request dan respons di Logcat
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
-    // # Client penghubung aplikasi dengan server
+    // # Client penghubung: header token dan logging
     private val client: OkHttpClient = OkHttpClient.Builder()
+        .addInterceptor(authInterceptor)
         .addInterceptor(loggingInterceptor)
         .build()
 
