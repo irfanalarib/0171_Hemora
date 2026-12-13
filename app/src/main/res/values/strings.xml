@@ -90,4 +90,9 @@
     <string name="error_sandi">Kata sandi minimal 8 karakter</string>
     <string name="error_golongan">Pilih golongan darah</string>
     <string name="error_angka">Harus berupa bilangan bulat</string>
+
+    <!-- # Peran pengguna -->
+    <string name="peran_admin">Admin</string>
+    <string name="peran_pendonor">Pendonor</string>
+    <string name="peran_pemohon">Pemohon</string>
 </resources>
