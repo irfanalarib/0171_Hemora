@@ -83,4 +83,11 @@
     <string name="register_sukses">Register berhasil, silakan login</string>
     <string name="register_gagal">Registrasi gagal. Periksa kembali isian.</string>
     <string name="email_terdaftar">Email sudah terdaftar</string>
+
+    <!-- # REQ-3: pesan validasi form -->
+    <string name="error_wajib">Wajib diisi</string>
+    <string name="error_email">Format email tidak valid</string>
+    <string name="error_sandi">Kata sandi minimal 8 karakter</string>
+    <string name="error_golongan">Pilih golongan darah</string>
+    <string name="error_angka">Harus berupa bilangan bulat</string>
 </resources>
