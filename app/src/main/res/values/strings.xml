@@ -182,4 +182,21 @@
     <string name="stok_tidak_tersedia">Stok golongan darah %1$s tidak tersedia</string>
     <string name="info_hanya_menunggu">Permintaan hanya dapat diubah atau dihapus saat berstatus Menunggu.</string>
     <string name="search_permintaan">Cari golongan darah, lokasi, atau status…</string>
+
+    <!-- # Jadwal donor (UC-06, UC-16) -->
+    <string name="nama_lokasi">Nama Lokasi</string>
+    <string name="alamat_lokasi">Alamat Lokasi</string>
+    <string name="tanggal_jadwal">Tanggal (YYYY-MM-DD)</string>
+    <string name="waktu_jadwal">Waktu (HH:MM)</string>
+    <string name="kuota">Kuota</string>
+    <string name="status_jadwal">Status Jadwal</string>
+    <string name="jenis_kegiatan">Jadwal Kegiatan</string>
+    <string name="jenis_pribadi">Jadwal Pribadi</string>
+    <string name="btn_jadwal_pribadi">Buat Jadwal Pribadi</string>
+    <!-- # REQ-68 -->
+    <string name="error_belum_terverifikasi">Jadwal pribadi hanya dapat dibuat oleh pendonor terverifikasi</string>
+    <!-- # REQ-69 / REQ-86: tanggal paling awal dapat donor kembali -->
+    <string name="dapat_donor_mulai">Dapat donor kembali mulai %1$s</string>
+    <string name="error_tanggal_lewat">Tanggal tidak boleh sebelum hari ini</string>
+    <string name="search_jadwal">Cari lokasi, tanggal, atau status…</string>
 </resources>
