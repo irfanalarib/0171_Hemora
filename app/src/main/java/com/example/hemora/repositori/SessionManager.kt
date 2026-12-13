@@ -17,6 +17,11 @@ class SessionManager(context: Context) {
         private const val KEY_REFRESH_TOKEN = "refresh_token"
         private const val KEY_PERAN = "peran"
         private const val KEY_NAMA = "nama_lengkap"
+
+        // # Nilai peran dari API, dipakai untuk menentukan Beranda (REQ-13)
+        const val PERAN_ADMIN = "admin"
+        const val PERAN_PENDONOR = "pendonor"
+        const val PERAN_PEMOHON = "pemohon"
     }
 
     // # Menyimpan token, peran, dan nama setelah login berhasil (REQ-9)
@@ -34,4 +39,13 @@ class SessionManager(context: Context) {
 
     // # Mengambil refresh token untuk meminta access token baru
     fun getRefreshToken(): String? = prefs.getString(KEY_REFRESH_TOKEN, null)
+
+    // # Mengambil peran pengguna yang sedang login
+    fun getPeran(): String = prefs.getString(KEY_PERAN, "") ?: ""
+
+    // # Mengambil nama pengguna untuk sapaan di Beranda
+    fun getNamaLengkap(): String = prefs.getString(KEY_NAMA, "") ?: ""
+
+    // # Mengecek apakah pengguna sudah login (token tersedia)
+    fun isLoggedIn(): Boolean = !getToken().isNullOrBlank()
 }
