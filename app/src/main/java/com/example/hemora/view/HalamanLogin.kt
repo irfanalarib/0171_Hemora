@@ -41,6 +41,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
 import com.example.hemora.uicontroller.route.DestinasiLogin
+import com.example.hemora.util.BatasInput
+import com.example.hemora.util.isValidEmail
+import com.example.hemora.util.tanpaSpasi
 import com.example.hemora.viewmodel.LoginViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 
@@ -56,6 +59,8 @@ fun LoginScreen(
     val uiState = viewModel.uiStateLogin
     // # true = kata sandi ditampilkan, false = disamarkan
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    // # Email dianggap salah jika sudah diisi tetapi formatnya tidak benar
+    val emailSalah = uiState.detailLogin.email.isNotEmpty() && !uiState.detailLogin.email.isValidEmail()
 
     Scaffold(
         topBar = {
@@ -87,21 +92,29 @@ fun LoginScreen(
                 style = MaterialTheme.typography.bodyMedium
             )
 
-            // # Input Email
+            // # Input Email: spasi tidak bisa diketik, format dicek
             OutlinedTextField(
                 value = uiState.detailLogin.email,
-                onValueChange = { viewModel.updateUiState(uiState.detailLogin.copy(email = it)) },
+                onValueChange = {
+                    viewModel.updateUiState(uiState.detailLogin.copy(email = it.tanpaSpasi(BatasInput.EMAIL_MAX)))
+                },
                 label = { Text(stringResource(R.string.email)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Email, contentDescription = null) },
+                isError = emailSalah,
+                supportingText = if (emailSalah) {
+                    { Text(stringResource(R.string.error_email)) }
+                } else null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
 
-            // # Input Kata Sandi (disamarkan, bisa ditampilkan lewat ikon mata)
+            // # Input Kata Sandi (disamarkan, bisa ditampilkan lewat ikon mata), maks. 72 karakter
             OutlinedTextField(
                 value = uiState.detailLogin.kataSandi,
-                onValueChange = { viewModel.updateUiState(uiState.detailLogin.copy(kataSandi = it)) },
+                onValueChange = {
+                    viewModel.updateUiState(uiState.detailLogin.copy(kataSandi = it.take(BatasInput.SANDI_MAX)))
+                },
                 label = { Text(stringResource(R.string.kata_sandi)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Lock, contentDescription = null) },
                 trailingIcon = {
@@ -127,7 +140,7 @@ fun LoginScreen(
                 )
             }
 
-            // # Tombol Masuk, berganti indikator loading saat proses berjalan
+            // # Tombol Masuk, aktif jika email valid dan sandi terisi; berganti loading saat proses
             if (uiState.isLoading) {
                 CircularProgressIndicator()
             } else {
