@@ -67,3 +67,17 @@ data class RegisterResponse(
     val pesan: String = "",
     val data: RegisterData? = null
 )
+
+
+// # Isi "data" respons refresh: access token baru
+@Serializable
+data class RefreshData(
+    @SerialName("access_token") val accessToken: String = ""
+)
+
+// # Respons POST /api/auth/refresh
+@Serializable
+data class RefreshResponse(
+    val pesan: String = "",
+    val data: RefreshData? = null
+)
