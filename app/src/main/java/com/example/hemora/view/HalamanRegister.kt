@@ -17,6 +17,8 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +27,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -193,6 +196,41 @@ fun RegisterScreen(
                         Text(golongan)
                     }
                 }
+            }
+
+            // # Keterangan isian wajib
+            Text(
+                text = stringResource(R.string.required_field),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            // # Pesan error dari server (email terdaftar, gagal koneksi, dll)
+            uiState.pesanError?.let {
+                Text(
+                    text = stringResource(it),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+
+            // # Tombol Daftar, aktif hanya jika semua isian valid
+            if (uiState.isLoading) {
+                CircularProgressIndicator()
+            } else {
+                Button(
+                    onClick = { viewModel.register(onSuccess = onRegisterSuccess) },
+                    enabled = uiState.isEntryValid,
+                    shape = MaterialTheme.shapes.small,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.btn_register))
+                }
+            }
+
+            // # Kembali ke halaman Login
+            TextButton(onClick = navigateBack) {
+                Text(stringResource(R.string.sudah_punya_akun))
             }
         }
     }
