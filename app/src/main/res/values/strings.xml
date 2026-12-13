@@ -3,4 +3,37 @@
     <!-- # Nama aplikasi -->
     <string name="app_name">Hemora</string>
     <string name="tagline">Donor Darah, Selamatkan Nyawa</string>
+
+    <!-- # Judul halaman (dipakai titleRes pada Destinasi) -->
+    <string name="title_login">Masuk</string>
+    <string name="title_register">Daftar Akun</string>
+    <string name="title_beranda">Beranda</string>
+    <string name="title_dashboard_admin">Dashboard Admin</string>
+    <string name="title_profil">Profil</string>
+    <string name="title_stok">Stok Darah</string>
+    <string name="title_kelola_stok">Kelola Stok Darah</string>
+    <string name="title_entry_stok">Tambah Stok Darah</string>
+    <string name="title_edit_stok">Ubah Stok Darah</string>
+    <string name="title_permintaan_saya">Permintaan Saya</string>
+    <string name="title_permintaan_aktif">Permintaan Darah Aktif</string>
+    <string name="title_kelola_permintaan">Kelola Permintaan Darah</string>
+    <string name="title_entry_permintaan">Buat Permintaan Darah</string>
+    <string name="title_detail_permintaan">Detail Permintaan</string>
+    <string name="title_edit_permintaan">Ubah Permintaan</string>
+    <string name="title_jadwal">Jadwal Donor</string>
+    <string name="title_kelola_jadwal">Kelola Jadwal Donor</string>
+    <string name="title_entry_jadwal">Tambah Jadwal Kegiatan</string>
+    <string name="title_entry_jadwal_pribadi">Buat Jadwal Pribadi</string>
+    <string name="title_detail_jadwal">Detail Jadwal</string>
+    <string name="title_edit_jadwal">Ubah Jadwal</string>
+    <string name="title_riwayat">Riwayat Donor</string>
+    <string name="title_kelola_riwayat">Kelola Riwayat Donor</string>
+    <string name="title_entry_riwayat">Tambah Riwayat Donor</string>
+    <string name="title_detail_riwayat">Detail Riwayat</string>
+    <string name="title_edit_riwayat">Ubah Riwayat</string>
+    <string name="title_data_pendonor">Data Pendonor</string>
+    <string name="title_entry_pendonor">Tambah Pendonor</string>
+    <string name="title_detail_pendonor">Detail Pendonor</string>
+    <string name="title_edit_pendonor">Ubah Data Pendonor</string>
+    <string name="title_dokumen">Dokumen Saya</string>
 </resources>
