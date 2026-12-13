@@ -140,4 +140,17 @@
     <!-- # Profil (UC-04) -->
     <string name="email_tidak_dapat_diubah">Email tidak dapat diubah</string>
     <string name="profil_tersimpan">Profil berhasil diperbarui</string>
+
+    <!-- # Stok darah (UC-08, UC-14) -->
+    <string name="jumlah_kantong">Jumlah Kantong</string>
+    <string name="batas_minimum">Batas Minimum</string>
+    <string name="terakhir_diperbarui">Terakhir Diperbarui</string>
+    <string name="satuan_kantong">%1$d kantong</string>
+    <!-- # REQ-35 -->
+    <string name="label_stok_menipis">Stok Menipis</string>
+    <!-- # REQ-36: peringatan di dashboard Admin -->
+    <string name="peringatan_stok_menipis">Stok golongan %1$s menipis (%2$d kantong)</string>
+    <!-- # REQ-29 -->
+    <string name="stok_sudah_ada">Stok golongan darah %1$s sudah ada</string>
+    <string name="search_stok">Cari golongan darah…</string>
 </resources>
