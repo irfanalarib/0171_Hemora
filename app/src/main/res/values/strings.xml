@@ -36,4 +36,24 @@
     <string name="title_detail_pendonor">Detail Pendonor</string>
     <string name="title_edit_pendonor">Ubah Data Pendonor</string>
     <string name="title_dokumen">Dokumen Saya</string>
+
+    <!-- # Tombol dan status layar umum -->
+    <string name="back">Kembali</string>
+    <string name="logout">Keluar</string>
+    <string name="btn_submit">Simpan</string>
+    <string name="btn_kirim">Kirim</string>
+    <string name="update">Ubah Data</string>
+    <string name="delete">Hapus</string>
+    <string name="retry">Coba Lagi</string>
+    <string name="loading">Memuat data…</string>
+    <string name="gagal">Gagal memuat data. Periksa koneksi server.</string>
+    <string name="gagal_koneksi">Tidak dapat terhubung ke server.</string>
+    <string name="gagal_simpan">Data gagal disimpan. Periksa kembali isian.</string>
+    <string name="gagal_hapus_dipakai">Data tidak dapat dihapus karena masih digunakan data lain.</string>
+    <string name="deskripsi_no_item">Data tidak ditemukan.</string>
+    <string name="required_field">* Wajib diisi</string>
+    <string name="search_hint">Cari…</string>
+    <string name="clear_search">Hapus pencarian</string>
+    <string name="filter_semua">Semua</string>
+    <string name="strip">-</string>
 </resources>
