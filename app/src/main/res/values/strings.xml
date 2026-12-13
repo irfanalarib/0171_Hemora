@@ -214,4 +214,12 @@
     <string name="jeda_selesai">Anda sudah dapat donor kembali</string>
     <string name="belum_pernah_donor">Belum ada riwayat donor</string>
     <string name="search_riwayat">Cari nama, golongan, tanggal, atau status…</string>
+
+    <!-- # Data pendonor dan verifikasi (UC-12, UC-13) -->
+    <string name="kata_sandi_awal">Kata Sandi Awal</string>
+    <string name="status_verifikasi">Status Verifikasi</string>
+    <string name="btn_verifikasi">Verifikasi</string>
+    <string name="btn_tolak_verifikasi">Tolak Verifikasi</string>
+    <string name="tanya_verifikasi">Ubah status verifikasi pendonor ini menjadi %1$s?</string>
+    <string name="search_pendonor">Cari nama atau email…</string>
 </resources>
