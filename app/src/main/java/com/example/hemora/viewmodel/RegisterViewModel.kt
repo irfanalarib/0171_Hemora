@@ -11,6 +11,9 @@ import com.example.hemora.modeldata.RegisterRequest
 import com.example.hemora.repositori.RepositoryAuth
 import com.example.hemora.repositori.SessionManager
 import com.example.hemora.util.isValidEmail
+import com.example.hemora.util.isValidKataSandi
+import com.example.hemora.util.isValidNama
+import com.example.hemora.util.isValidTelepon
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 
@@ -37,22 +40,17 @@ class RegisterViewModel(
     private val repositoryAuth: RepositoryAuth
 ) : ViewModel() {
 
-    companion object {
-        // # Panjang minimal kata sandi (REQ-3)
-        const val PANJANG_MIN_SANDI = 8
-    }
-
     var uiStateRegister by mutableStateOf(UIStateRegister())
         private set
 
-    // # Validasi REQ-1 s.d. REQ-3: wajib diisi, format email, sandi >= 8, golongan wajib untuk Pendonor
+    // # Validasi REQ-1 s.d. REQ-3: semua aturan diambil dari util/Validators.kt
     private fun validasiInput(detail: DetailRegister = uiStateRegister.detailRegister): Boolean {
         return with(detail) {
             peran.isNotBlank() &&
-                    namaLengkap.isNotBlank() &&
+                    namaLengkap.isValidNama() &&
                     email.isValidEmail() &&
-                    kataSandi.length >= PANJANG_MIN_SANDI &&
-                    noTelepon.isNotBlank() &&
+                    kataSandi.isValidKataSandi() &&
+                    noTelepon.isValidTelepon() &&
                     (peran != SessionManager.PERAN_PENDONOR || golonganDarah.isNotBlank())
         }
     }
@@ -79,7 +77,7 @@ class RegisterViewModel(
                         namaLengkap = detail.namaLengkap.trim(),
                         email = detail.email.trim(),
                         kataSandi = detail.kataSandi,
-                        noTelepon = detail.noTelepon.trim(),
+                        noTelepon = detail.noTelepon,
                         golonganDarah = detail.golonganDarah.ifBlank { null } // # kosong = tidak dikirim
                     )
                 )
