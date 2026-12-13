@@ -156,7 +156,7 @@ fun RegisterScreen(
             OutlinedTextField(
                 value = detail.kataSandi,
                 onValueChange = {
-                    viewModel.updateUiState(detail.copy(kataSandi = it.take(BatasInput.SANDI_MAX)))
+                    viewModel.updateUiState(detail.copy(kataSandi = it.tanpaSpasi(BatasInput.SANDI_MAX)))
                 },
                 label = { Text(stringResource(R.string.kata_sandi)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Lock, contentDescription = null) },

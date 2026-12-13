@@ -87,7 +87,7 @@
     <!-- # REQ-3: pesan validasi form -->
     <string name="error_wajib">Wajib diisi</string>
     <string name="error_email">Format email tidak valid</string>
-    <string name="error_sandi">Kata sandi 8–72 karakter tanpa spasi</string>
+    <string name="error_sandi">Kata sandi minimal 8 karakter</string>
     <string name="error_nama">Nama hanya huruf, spasi, titik, atau apostrof (min. 3 karakter)</string>
     <string name="error_telepon">Nomor telepon diawali 08 dan berisi 10–13 angka</string>
     <string name="error_golongan">Pilih golongan darah</string>
