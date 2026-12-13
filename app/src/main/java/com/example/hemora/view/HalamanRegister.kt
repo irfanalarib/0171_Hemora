@@ -46,7 +46,13 @@ import com.example.hemora.modeldata.DataGolonganDarah
 import com.example.hemora.modeldata.DataPeran
 import com.example.hemora.repositori.SessionManager
 import com.example.hemora.uicontroller.route.DestinasiRegister
+import com.example.hemora.util.BatasInput
+import com.example.hemora.util.hanyaAngka
 import com.example.hemora.util.isValidEmail
+import com.example.hemora.util.isValidKataSandi
+import com.example.hemora.util.isValidNama
+import com.example.hemora.util.isValidTelepon
+import com.example.hemora.util.tanpaSpasi
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.RegisterViewModel
 
@@ -63,6 +69,12 @@ fun RegisterScreen(
     val detail = uiState.detailRegister
     // # true = kata sandi ditampilkan, false = disamarkan
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+
+    // # Status salah tiap kolom: pesan baru muncul setelah kolom mulai diisi
+    val namaSalah = detail.namaLengkap.isNotEmpty() && !detail.namaLengkap.isValidNama()
+    val emailSalah = detail.email.isNotEmpty() && !detail.email.isValidEmail()
+    val sandiSalah = detail.kataSandi.isNotEmpty() && !detail.kataSandi.isValidKataSandi()
+    val teleponSalah = detail.noTelepon.isNotEmpty() && !detail.noTelepon.isValidTelepon()
 
     Scaffold(
         topBar = {
@@ -107,21 +119,28 @@ fun RegisterScreen(
                 }
             }
 
-            // # Input Nama Lengkap
+            // # Input Nama Lengkap: tanpa angka/simbol, maks. 120 karakter
             OutlinedTextField(
                 value = detail.namaLengkap,
-                onValueChange = { viewModel.updateUiState(detail.copy(namaLengkap = it)) },
+                onValueChange = {
+                    viewModel.updateUiState(detail.copy(namaLengkap = it.take(BatasInput.NAMA_MAX)))
+                },
                 label = { Text(stringResource(R.string.nama_lengkap)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Person, contentDescription = null) },
+                isError = namaSalah,
+                supportingText = if (namaSalah) {
+                    { Text(stringResource(R.string.error_nama)) }
+                } else null,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
 
-            // # Input Email + pesan jika format salah (pola Tugas4)
-            val emailSalah = detail.email.isNotEmpty() && !detail.email.isValidEmail()
+            // # Input Email: spasi tidak bisa diketik, format dicek (pola Tugas4)
             OutlinedTextField(
                 value = detail.email,
-                onValueChange = { viewModel.updateUiState(detail.copy(email = it)) },
+                onValueChange = {
+                    viewModel.updateUiState(detail.copy(email = it.tanpaSpasi(BatasInput.EMAIL_MAX)))
+                },
                 label = { Text(stringResource(R.string.email)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Email, contentDescription = null) },
                 isError = emailSalah,
@@ -133,12 +152,12 @@ fun RegisterScreen(
                 singleLine = true
             )
 
-            // # Input Kata Sandi + pesan jika kurang dari 8 karakter (REQ-3)
-            val sandiPendek = detail.kataSandi.isNotEmpty() &&
-                    detail.kataSandi.length < RegisterViewModel.PANJANG_MIN_SANDI
+            // # Input Kata Sandi: 8-72 karakter tanpa spasi (REQ-3)
             OutlinedTextField(
                 value = detail.kataSandi,
-                onValueChange = { viewModel.updateUiState(detail.copy(kataSandi = it)) },
+                onValueChange = {
+                    viewModel.updateUiState(detail.copy(kataSandi = it.take(BatasInput.SANDI_MAX)))
+                },
                 label = { Text(stringResource(R.string.kata_sandi)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Lock, contentDescription = null) },
                 trailingIcon = {
@@ -149,8 +168,8 @@ fun RegisterScreen(
                         )
                     }
                 },
-                isError = sandiPendek,
-                supportingText = if (sandiPendek) {
+                isError = sandiSalah,
+                supportingText = if (sandiSalah) {
                     { Text(stringResource(R.string.error_sandi)) }
                 } else null,
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -159,13 +178,19 @@ fun RegisterScreen(
                 singleLine = true
             )
 
-            // # Input Nomor Telepon (keyboard angka telepon)
+            // # Input Nomor Telepon: hanya angka yang bisa diketik, diawali 08, 10-13 angka
             OutlinedTextField(
                 value = detail.noTelepon,
-                onValueChange = { viewModel.updateUiState(detail.copy(noTelepon = it)) },
+                onValueChange = {
+                    viewModel.updateUiState(detail.copy(noTelepon = it.hanyaAngka(BatasInput.TELEPON_MAX)))
+                },
                 label = { Text(stringResource(R.string.no_telepon)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Phone, contentDescription = null) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                isError = teleponSalah,
+                supportingText = if (teleponSalah) {
+                    { Text(stringResource(R.string.error_telepon)) }
+                } else null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
