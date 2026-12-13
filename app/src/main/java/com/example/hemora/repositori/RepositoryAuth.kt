@@ -12,3 +12,15 @@ interface RepositoryAuth {
     suspend fun register(request: RegisterRequest): Response<RegisterResponse>
     suspend fun login(request: LoginRequest): Response<LoginResponse>
 }
+
+// # Implementasi jaringan: meneruskan panggilan ViewModel ke ServiceApiAuth
+class JaringanRepositoryAuth(
+    private val serviceApiAuth: ServiceApiAuth
+) : RepositoryAuth {
+
+    override suspend fun register(request: RegisterRequest): Response<RegisterResponse> =
+        serviceApiAuth.register(request)
+
+    override suspend fun login(request: LoginRequest): Response<LoginResponse> =
+        serviceApiAuth.login(request)
+}
