@@ -8,25 +8,39 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
 import com.example.hemora.modeldata.DataPeran
 import com.example.hemora.uicontroller.route.DestinasiRegister
+import com.example.hemora.util.isValidEmail
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.RegisterViewModel
 
@@ -41,6 +55,8 @@ fun RegisterScreen(
 ) {
     val uiState = viewModel.uiStateRegister
     val detail = uiState.detailRegister
+    // # true = kata sandi ditampilkan, false = disamarkan
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -91,6 +107,48 @@ fun RegisterScreen(
                 onValueChange = { viewModel.updateUiState(detail.copy(namaLengkap = it)) },
                 label = { Text(stringResource(R.string.nama_lengkap)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Person, contentDescription = null) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            // # Input Email + pesan jika format salah (pola Tugas4)
+            val emailSalah = detail.email.isNotEmpty() && !detail.email.isValidEmail()
+            OutlinedTextField(
+                value = detail.email,
+                onValueChange = { viewModel.updateUiState(detail.copy(email = it)) },
+                label = { Text(stringResource(R.string.email)) },
+                leadingIcon = { Icon(imageVector = Icons.Default.Email, contentDescription = null) },
+                isError = emailSalah,
+                supportingText = if (emailSalah) {
+                    { Text(stringResource(R.string.error_email)) }
+                } else null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            // # Input Kata Sandi + pesan jika kurang dari 8 karakter (REQ-3)
+            val sandiPendek = detail.kataSandi.isNotEmpty() &&
+                    detail.kataSandi.length < RegisterViewModel.PANJANG_MIN_SANDI
+            OutlinedTextField(
+                value = detail.kataSandi,
+                onValueChange = { viewModel.updateUiState(detail.copy(kataSandi = it)) },
+                label = { Text(stringResource(R.string.kata_sandi)) },
+                leadingIcon = { Icon(imageVector = Icons.Default.Lock, contentDescription = null) },
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                            contentDescription = stringResource(R.string.tampilkan_sandi)
+                        )
+                    }
+                },
+                isError = sandiPendek,
+                supportingText = if (sandiPendek) {
+                    { Text(stringResource(R.string.error_sandi)) }
+                } else null,
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
