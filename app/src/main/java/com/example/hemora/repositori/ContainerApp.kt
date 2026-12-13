@@ -3,13 +3,19 @@ package com.example.hemora.repositori
 import android.app.Application
 import android.content.Context
 import com.example.hemora.apiservice.ServiceApiAuth
+import com.example.hemora.modeldata.RefreshRequest
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
+import okhttp3.Authenticator
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.Route
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
+import java.io.IOException
 
 // # Daftar objek yang disediakan untuk seluruh aplikasi
 interface ContainerApp {
@@ -37,15 +43,48 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         chain.proceed(requestBuilder.build())
     }
 
+    // # TAMBAHAN (REQ-12): dijalankan otomatis saat server membalas 401.
+    // # Meminta access token baru dengan refresh token, lalu mengulang request yang gagal.
+    private val tokenAuthenticator = object : Authenticator {
+        override fun authenticate(route: Route?, response: Response): Request? {
+            // # Request login/register/refresh tidak di-refresh, dan request yang sudah diulang tidak diulang lagi
+            if (response.request.url.encodedPath.contains("/auth/") || response.priorResponse != null) {
+                return null
+            }
+            val refreshToken = sessionManager.getRefreshToken() ?: return null
+
+            // # Memanggil POST /auth/refresh; jika jaringan putus, sesi tidak dihapus
+            val hasil = try {
+                retrofitService.refresh(RefreshRequest(refreshToken)).execute()
+            } catch (e: IOException) {
+                return null
+            }
+
+            val tokenBaru = hasil.body()?.data?.accessToken
+            if (!hasil.isSuccessful || tokenBaru.isNullOrBlank()) {
+                // # Refresh token kedaluwarsa/tidak valid → hapus sesi, pengguna harus login ulang
+                if (hasil.code() == 401) sessionManager.clearSession()
+                return null
+            }
+
+            // # Simpan access token baru lalu ulangi request dengan token tersebut
+            sessionManager.saveAccessToken(tokenBaru)
+            return response.request.newBuilder()
+                .header("Authorization", "Bearer $tokenBaru")
+                .build()
+        }
+    }
+
     // # Menampilkan isi request dan respons di Logcat
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
     }
 
-    // # Client penghubung: header token dan logging
+    // # Client penghubung: header token, logging, dan refresh otomatis
     private val client: OkHttpClient = OkHttpClient.Builder()
         .addInterceptor(authInterceptor)
         .addInterceptor(loggingInterceptor)
+        .authenticator(tokenAuthenticator)
         .build()
 
     // # Retrofit: pengubah JSON <-> data class
