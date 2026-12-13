@@ -199,4 +199,19 @@
     <string name="dapat_donor_mulai">Dapat donor kembali mulai %1$s</string>
     <string name="error_tanggal_lewat">Tanggal tidak boleh sebelum hari ini</string>
     <string name="search_jadwal">Cari lokasi, tanggal, atau status…</string>
+
+    <!-- # Riwayat donor dan jeda (UC-07, UC-17) -->
+    <string name="pendonor">Pendonor</string>
+    <string name="tanggal_donor">Tanggal Donor (YYYY-MM-DD)</string>
+    <string name="status_hasil">Status Hasil</string>
+    <string name="jadwal_terkait">Jadwal Terkait (opsional)</string>
+    <string name="permintaan_terkait">Permintaan Terkait (opsional)</string>
+    <string name="tanggal_donor_terakhir">Tanggal Donor Terakhir</string>
+    <string name="error_tanggal_depan">Tanggal donor tidak boleh melewati hari ini</string>
+    <string name="error_kantong_berhasil">Jumlah kantong minimal 1 untuk hasil Berhasil</string>
+    <!-- # REQ-86: status jeda -->
+    <string name="jeda_sisa">Dapat donor kembali mulai %1$s (%2$d hari lagi)</string>
+    <string name="jeda_selesai">Anda sudah dapat donor kembali</string>
+    <string name="belum_pernah_donor">Belum ada riwayat donor</string>
+    <string name="search_riwayat">Cari nama, golongan, tanggal, atau status…</string>
 </resources>
