@@ -53,3 +53,17 @@ data class LoginResponse(
     val pesan: String = "",
     val data: LoginData? = null
 )
+
+// # Isi "data" respons register (tanpa token, REQ-7)
+@Serializable
+data class RegisterData(
+    val id: Int = 0,
+    val peran: String = ""
+)
+
+// # Respons POST /api/auth/register
+@Serializable
+data class RegisterResponse(
+    val pesan: String = "",
+    val data: RegisterData? = null
+)
