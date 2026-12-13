@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,7 +39,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
+import com.example.hemora.modeldata.DataGolonganDarah
 import com.example.hemora.modeldata.DataPeran
+import com.example.hemora.repositori.SessionManager
 import com.example.hemora.uicontroller.route.DestinasiRegister
 import com.example.hemora.util.isValidEmail
 import com.example.hemora.viewmodel.PenyediaViewModel
@@ -152,6 +155,45 @@ fun RegisterScreen(
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
+
+            // # Input Nomor Telepon (keyboard angka telepon)
+            OutlinedTextField(
+                value = detail.noTelepon,
+                onValueChange = { viewModel.updateUiState(detail.copy(noTelepon = it)) },
+                label = { Text(stringResource(R.string.no_telepon)) },
+                leadingIcon = { Icon(imageVector = Icons.Default.Phone, contentDescription = null) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            // # Pilihan golongan darah: wajib untuk Pendonor, opsional untuk Pemohon (REQ-1, REQ-2)
+            Text(
+                text = stringResource(
+                    if (detail.peran == SessionManager.PERAN_PEMOHON) R.string.golongan_darah_opsional
+                    else R.string.golongan_darah
+                ),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(modifier = Modifier.fillMaxWidth()) {
+                DataGolonganDarah.daftarGolongan.forEach { idGolongan ->
+                    val golongan = stringResource(idGolongan)
+                    Row(
+                        modifier = Modifier.selectable(
+                            selected = detail.golonganDarah == golongan,
+                            onClick = { viewModel.updateUiState(detail.copy(golonganDarah = golongan)) }
+                        ),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = detail.golonganDarah == golongan,
+                            onClick = { viewModel.updateUiState(detail.copy(golonganDarah = golongan)) }
+                        )
+                        Text(golongan)
+                    }
+                }
+            }
         }
     }
 }
