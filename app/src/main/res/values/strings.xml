@@ -115,4 +115,25 @@
     <string name="hasil_berhasil">Berhasil</string>
     <string name="hasil_gagal">Gagal</string>
     <string name="hasil_tidak_layak">Tidak Layak</string>
+
+    <!-- # Beranda dan menu per peran -->
+    <string name="sapaan">Halo, %1$s</string>
+    <string name="sapaan_pendonor">Terima kasih telah menjadi pendonor</string>
+    <string name="sapaan_pemohon">Informasi stok darah terkini</string>
+    <string name="label_status_verifikasi">Status verifikasi: %1$s</string>
+    <string name="info_menunggu_verifikasi">Akun Anda sedang menunggu verifikasi Admin.</string>
+    <string name="info_ditolak_verifikasi">Verifikasi akun Anda ditolak. Hubungi Admin.</string>
+    <string name="menu_permintaan_aktif">Permintaan Darah Aktif</string>
+    <string name="menu_jadwal">Jadwal Donor</string>
+    <string name="menu_riwayat">Riwayat Donor</string>
+    <string name="menu_dokumen">Dokumen Saya</string>
+    <string name="menu_profil">Profil</string>
+    <string name="menu_stok">Stok Darah</string>
+    <string name="menu_permintaan_saya">Permintaan Saya</string>
+    <string name="menu_data_pendonor">Data Pendonor</string>
+    <string name="menu_kelola_stok">Kelola Stok</string>
+    <string name="menu_kelola_permintaan">Permintaan Darah</string>
+    <string name="menu_kelola_jadwal">Jadwal Donor</string>
+    <string name="menu_kelola_riwayat">Riwayat Donor</string>
+    <string name="stok_aman">Semua stok darah dalam kondisi aman</string>
 </resources>
