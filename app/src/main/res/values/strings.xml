@@ -101,4 +101,18 @@
     <string name="gol_b">B</string>
     <string name="gol_ab">AB</string>
     <string name="gol_o">O</string>
+
+    <!-- # Label status (tampilan dari nilai status di database) -->
+    <string name="status_menunggu">Menunggu</string>
+    <string name="status_terverifikasi">Terverifikasi</string>
+    <string name="status_ditolak">Ditolak</string>
+    <string name="status_disetujui">Disetujui</string>
+    <string name="status_terpenuhi">Terpenuhi</string>
+    <string name="status_aktif">Aktif</string>
+    <string name="status_penuh">Penuh</string>
+    <string name="status_selesai">Selesai</string>
+    <string name="status_dibatalkan">Dibatalkan</string>
+    <string name="hasil_berhasil">Berhasil</string>
+    <string name="hasil_gagal">Gagal</string>
+    <string name="hasil_tidak_layak">Tidak Layak</string>
 </resources>
