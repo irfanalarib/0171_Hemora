@@ -136,4 +136,8 @@
     <string name="menu_kelola_jadwal">Jadwal Donor</string>
     <string name="menu_kelola_riwayat">Riwayat Donor</string>
     <string name="stok_aman">Semua stok darah dalam kondisi aman</string>
+
+    <!-- # Profil (UC-04) -->
+    <string name="email_tidak_dapat_diubah">Email tidak dapat diubah</string>
+    <string name="profil_tersimpan">Profil berhasil diperbarui</string>
 </resources>
