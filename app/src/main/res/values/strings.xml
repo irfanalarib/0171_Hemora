@@ -222,4 +222,11 @@
     <string name="btn_tolak_verifikasi">Tolak Verifikasi</string>
     <string name="tanya_verifikasi">Ubah status verifikasi pendonor ini menjadi %1$s?</string>
     <string name="search_pendonor">Cari nama atau email…</string>
+
+    <!-- # Dokumen dan file lokal (UC-11) -->
+    <string name="btn_tambah_dokumen">Tambah Dokumen</string>
+    <string name="buka_dokumen">Buka Dokumen</string>
+    <string name="error_format_dokumen">Format file harus JPG, PNG, atau PDF</string>
+    <!-- # REQ-96 -->
+    <string name="file_tidak_ditemukan">File tidak ditemukan</string>
 </resources>
