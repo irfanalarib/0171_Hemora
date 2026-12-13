@@ -56,4 +56,11 @@
     <string name="clear_search">Hapus pencarian</string>
     <string name="filter_semua">Semua</string>
     <string name="strip">-</string>
+
+    <!-- # Dialog konfirmasi -->
+    <string name="attention">Perhatian</string>
+    <string name="tanya">Apakah Anda yakin ingin menghapus data ini?</string>
+    <string name="tanya_logout">Apakah Anda yakin ingin keluar dari akun?</string>
+    <string name="yes">Ya</string>
+    <string name="no">Tidak</string>
 </resources>
