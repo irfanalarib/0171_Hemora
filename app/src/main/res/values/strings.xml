@@ -77,4 +77,10 @@
     <string name="btn_register">Daftar</string>
     <string name="belum_punya_akun">Belum punya akun? Daftar di sini</string>
     <string name="sudah_punya_akun">Sudah punya akun? Masuk di sini</string>
+
+    <!-- # REQ-10: pesan login gagal -->
+    <string name="login_gagal">Email atau kata sandi salah</string>
+    <string name="register_sukses">Register berhasil, silakan login</string>
+    <string name="register_gagal">Registrasi gagal. Periksa kembali isian.</string>
+    <string name="email_terdaftar">Email sudah terdaftar</string>
 </resources>
