@@ -27,3 +27,29 @@ data class LoginRequest(
 data class RefreshRequest(
     @SerialName("refresh_token") val refreshToken: String
 )
+
+
+// # Data pengguna di dalam respons login
+@Serializable
+data class UserData(
+    val id: Int = 0,
+    @SerialName("nama_lengkap") val namaLengkap: String = "",
+    val email: String = "",
+    @SerialName("status_verifikasi") val statusVerifikasi: String? = null // # hanya Pendonor
+)
+
+// # Isi "data" respons login: dua token, peran, dan data pengguna (REQ-9)
+@Serializable
+data class LoginData(
+    @SerialName("access_token") val accessToken: String = "",
+    @SerialName("refresh_token") val refreshToken: String = "",
+    val peran: String = "",
+    val pengguna: UserData? = null
+)
+
+// # Respons POST /api/auth/login → { "pesan": "...", "data": {...} }
+@Serializable
+data class LoginResponse(
+    val pesan: String = "",
+    val data: LoginData? = null
+)
