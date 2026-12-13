@@ -10,6 +10,7 @@ import com.example.hemora.R
 import com.example.hemora.modeldata.LoginRequest
 import com.example.hemora.repositori.RepositoryAuth
 import com.example.hemora.repositori.SessionManager
+import com.example.hemora.util.isValidEmail
 import kotlinx.coroutines.launch
 
 // # Isi form login
@@ -35,9 +36,9 @@ class LoginViewModel(
     var uiStateLogin by mutableStateOf(UIStateLogin())
         private set
 
-    // # Email dan kata sandi wajib diisi
+    // # Email harus berformat benar dan kata sandi wajib diisi
     private fun validasiInput(detail: DetailLogin = uiStateLogin.detailLogin): Boolean {
-        return detail.email.isNotBlank() && detail.kataSandi.isNotBlank()
+        return detail.email.isValidEmail() && detail.kataSandi.isNotBlank()
     }
 
     // # Dipanggil setiap kali isi form berubah
