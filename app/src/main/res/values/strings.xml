@@ -153,4 +153,33 @@
     <!-- # REQ-29 -->
     <string name="stok_sudah_ada">Stok golongan darah %1$s sudah ada</string>
     <string name="search_stok">Cari golongan darah…</string>
+
+    <!-- # Permintaan darah (UC-05, UC-09, UC-15) -->
+    <string name="lokasi_rs">Nama Rumah Sakit atau Lokasi</string>
+    <string name="surat_pengantar">Surat Pengantar</string>
+    <string name="pilih_surat">Pilih Foto Surat (JPG/PNG, maks 2 MB)</string>
+    <string name="ganti_surat">Ganti Foto Surat</string>
+    <string name="buka_surat">Buka Surat</string>
+    <string name="surat_belum_dipilih">Foto surat belum dipilih</string>
+    <string name="error_ukuran_file">Ukuran file melebihi 2 MB</string>
+    <string name="error_format_gambar">Format file harus JPG atau PNG</string>
+    <string name="jumlah_diminta">Jumlah Diminta</string>
+    <string name="jumlah_disalurkan">Jumlah Disalurkan</string>
+    <string name="keterangan_sesuai_stok">Disalurkan sesuai stok tersedia</string>
+    <string name="status_permintaan">Status Permintaan</string>
+    <string name="tanggal_dibuat">Tanggal Dibuat</string>
+    <string name="nama_pemohon">Nama Pemohon</string>
+    <string name="telepon_pemohon">Telepon Pemohon</string>
+    <string name="stok_tersedia">Stok Tersedia</string>
+    <string name="btn_setujui">Setujui</string>
+    <string name="btn_tolak">Tolak</string>
+    <string name="btn_terpenuhi">Tandai Terpenuhi</string>
+    <string name="dialog_setujui_judul">Setujui Permintaan</string>
+    <string name="dialog_setujui_isi">Jumlah diminta: %1$d kantong\nJumlah disalurkan: %2$d kantong</string>
+    <string name="tanya_tolak">Apakah Anda yakin ingin menolak permintaan ini?</string>
+    <string name="tanya_terpenuhi">Tandai permintaan ini sebagai terpenuhi?</string>
+    <!-- # REQ-50 -->
+    <string name="stok_tidak_tersedia">Stok golongan darah %1$s tidak tersedia</string>
+    <string name="info_hanya_menunggu">Permintaan hanya dapat diubah atau dihapus saat berstatus Menunggu.</string>
+    <string name="search_permintaan">Cari golongan darah, lokasi, atau status…</string>
 </resources>
