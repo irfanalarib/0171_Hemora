@@ -34,6 +34,11 @@ class SessionManager(context: Context) {
             .apply()
     }
 
+    // # Mengganti access token lama dengan yang baru hasil refresh (REQ-12)
+    fun saveAccessToken(accessToken: String) {
+        prefs.edit().putString(KEY_ACCESS_TOKEN, accessToken).apply()
+    }
+
     // # Mengambil access token untuk header Authorization
     fun getToken(): String? = prefs.getString(KEY_ACCESS_TOKEN, null)
 
@@ -48,4 +53,9 @@ class SessionManager(context: Context) {
 
     // # Mengecek apakah pengguna sudah login (token tersedia)
     fun isLoggedIn(): Boolean = !getToken().isNullOrBlank()
+
+    // # Menghapus semua data sesi saat Keluar (REQ-15)
+    fun clearSession() {
+        prefs.edit().clear().apply()
+    }
 }
