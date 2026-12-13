@@ -95,4 +95,10 @@
     <string name="peran_admin">Admin</string>
     <string name="peran_pendonor">Pendonor</string>
     <string name="peran_pemohon">Pemohon</string>
+
+    <!-- # Pilihan golongan darah -->
+    <string name="gol_a">A</string>
+    <string name="gol_b">B</string>
+    <string name="gol_ab">AB</string>
+    <string name="gol_o">O</string>
 </resources>
