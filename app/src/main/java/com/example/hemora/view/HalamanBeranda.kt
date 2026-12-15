@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
+import com.example.hemora.modeldata.StokData
 import com.example.hemora.repositori.SessionManager
 import com.example.hemora.uicontroller.route.DestinasiBeranda
 import com.example.hemora.viewmodel.BerandaViewModel
@@ -49,29 +50,27 @@ import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.StatusUiBeranda
 import com.example.hemora.viewmodel.StatusVerifikasi
 
-// # Halaman Beranda: isi menyesuaikan peran (REQ-13)
+// # Halaman Beranda / Dashboard Admin; isi menyesuaikan peran (REQ-13)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BerandaScreen(
     onLogout: () -> Unit,
     navigateToProfil: () -> Unit,
     modifier: Modifier = Modifier,
+    navigateToStok: () -> Unit = {},
+    navigateToKelolaStok: () -> Unit = {},
     viewModel: BerandaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    // # true = dialog konfirmasi Keluar sedang tampil
     var logoutDialogVisible by rememberSaveable { mutableStateOf(false) }
     val statusUi = viewModel.statusUiBeranda
 
-    // # Muat data setiap kali Beranda dibuka atau dikunjungi kembali (misal setelah ubah Profil)
     LaunchedEffect(Unit) {
         viewModel.loadBeranda()
     }
-    // # Sesi habis (refresh token tidak berlaku) → otomatis ke Login (REQ-12)
     LaunchedEffect(statusUi) {
         if (statusUi is StatusUiBeranda.Unauthorized) onLogout()
     }
 
-    // # Admin memakai judul "Dashboard Admin"
     val judulRes = if (viewModel.peran == SessionManager.PERAN_ADMIN) {
         R.string.title_dashboard_admin
     } else {
@@ -84,7 +83,6 @@ fun BerandaScreen(
                 title = stringResource(judulRes),
                 canNavigateBack = false,
                 actions = {
-                    // # Tombol Keluar di kanan atas
                     IconButton(onClick = { logoutDialogVisible = true }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Logout,
@@ -104,7 +102,6 @@ fun BerandaScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
-            // # Sapaan dan peran pengguna
             Column {
                 Text(
                     text = stringResource(R.string.sapaan, viewModel.namaLengkap),
@@ -124,7 +121,6 @@ fun BerandaScreen(
                 is StatusUiBeranda.Error ->
                     ErrorScreen(retryAction = viewModel::loadBeranda)
                 is StatusUiBeranda.Success -> {
-                    // # Kartu status verifikasi dan jeda, khusus Pendonor (REQ-27, REQ-86)
                     if (viewModel.peran == SessionManager.PERAN_PENDONOR) {
                         statusUi.profil?.let { profil ->
                             KartuStatusPendonor(
@@ -133,18 +129,26 @@ fun BerandaScreen(
                             )
                         }
                     }
-                    // # Kartu menu sesuai peran
+                    if (viewModel.peran == SessionManager.PERAN_ADMIN) {
+                        KartuPeringatanStok(stokMenipis = statusUi.stokMenipis)
+                    }
                     Text(
                         text = stringResource(R.string.judul_menu),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    GridMenu(daftarMenu = daftarMenuPeran(viewModel.peran, navigateToProfil))
+                    GridMenu(
+                        daftarMenu = daftarMenuPeran(
+                            peran = viewModel.peran,
+                            navigateToProfil = navigateToProfil,
+                            navigateToStok = navigateToStok,
+                            navigateToKelolaStok = navigateToKelolaStok
+                        )
+                    )
                 }
             }
         }
 
-        // # Dialog konfirmasi Keluar: Ya → hapus sesi lalu ke Login (REQ-15)
         if (logoutDialogVisible) {
             AlertDialog(
                 onDismissRequest = { logoutDialogVisible = false },
@@ -169,7 +173,7 @@ fun BerandaScreen(
     }
 }
 
-// # Kartu Status Donor: status verifikasi dan kapan boleh donor lagi
+// # Kartu status verifikasi dan jeda donor Pendonor (REQ-27, REQ-86)
 @Composable
 private fun KartuStatusPendonor(
     statusVerifikasi: String?,
@@ -192,7 +196,6 @@ private fun KartuStatusPendonor(
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
-            // # Status verifikasi (REQ-27)
             Text(
                 text = stringResource(
                     R.string.label_status_verifikasi,
@@ -209,7 +212,6 @@ private fun KartuStatusPendonor(
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            // # Status jeda donor 60 hari (REQ-86)
             Text(
                 text = when {
                     jeda == null -> stringResource(R.string.belum_pernah_donor)
@@ -222,8 +224,54 @@ private fun KartuStatusPendonor(
     }
 }
 
-// # Daftar kartu menu per peran; menu tanpa aksi (fitur belum dibuat) tampil nonaktif
-private fun daftarMenuPeran(peran: String, navigateToProfil: () -> Unit): List<ItemMenu> =
+// # TAMBAHAN (REQ-36): kartu peringatan stok menipis di Dashboard Admin
+@Composable
+private fun KartuPeringatanStok(
+    stokMenipis: List<StokData>,
+    modifier: Modifier = Modifier
+) {
+    val adaMenipis = stokMenipis.isNotEmpty()
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (adaMenipis) MaterialTheme.colorScheme.errorContainer
+            else MaterialTheme.colorScheme.primaryContainer,
+            contentColor = if (adaMenipis) MaterialTheme.colorScheme.onErrorContainer
+            else MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+        ) {
+            if (adaMenipis) {
+                LabelStokMenipis()
+                stokMenipis.forEach { stok ->
+                    Text(
+                        text = stringResource(
+                            R.string.peringatan_stok_menipis,
+                            stok.golonganDarah,
+                            stok.jumlahKantong
+                        )
+                    )
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.stok_aman),
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+    }
+}
+
+// # Daftar kartu menu per peran; menu tanpa aksi tampil nonaktif
+private fun daftarMenuPeran(
+    peran: String,
+    navigateToProfil: () -> Unit,
+    navigateToStok: () -> Unit,
+    navigateToKelolaStok: () -> Unit
+): List<ItemMenu> =
     when (peran) {
         SessionManager.PERAN_PENDONOR -> listOf(
             ItemMenu(R.string.menu_permintaan_aktif, Icons.Default.Bloodtype),
@@ -233,20 +281,20 @@ private fun daftarMenuPeran(peran: String, navigateToProfil: () -> Unit): List<I
             ItemMenu(R.string.menu_profil, Icons.Default.Person, navigateToProfil)
         )
         SessionManager.PERAN_PEMOHON -> listOf(
-            ItemMenu(R.string.menu_stok, Icons.Default.Inventory2),
+            ItemMenu(R.string.menu_stok, Icons.Default.Inventory2, navigateToStok),
             ItemMenu(R.string.menu_permintaan_saya, Icons.Default.Description),
             ItemMenu(R.string.menu_profil, Icons.Default.Person, navigateToProfil)
         )
         else -> listOf(
             ItemMenu(R.string.menu_data_pendonor, Icons.Default.Groups),
-            ItemMenu(R.string.menu_kelola_stok, Icons.Default.Inventory2),
+            ItemMenu(R.string.menu_kelola_stok, Icons.Default.Inventory2, navigateToKelolaStok),
             ItemMenu(R.string.menu_kelola_permintaan, Icons.Default.Description),
             ItemMenu(R.string.menu_kelola_jadwal, Icons.Default.Event),
             ItemMenu(R.string.menu_kelola_riwayat, Icons.Default.History)
         )
     }
 
-// # Mengubah nilai peran dari API menjadi teks tampilan
+// # Mengubah nilai peran menjadi teks tampilan
 @StringRes
 private fun labelPeran(peran: String): Int = when (peran) {
     SessionManager.PERAN_ADMIN -> R.string.peran_admin
@@ -254,7 +302,7 @@ private fun labelPeran(peran: String): Int = when (peran) {
     else -> R.string.peran_pemohon
 }
 
-// # Mengubah nilai status_verifikasi dari API menjadi teks tampilan
+// # Mengubah nilai status_verifikasi menjadi teks tampilan
 @StringRes
 private fun labelStatusVerifikasi(status: String?): Int = when (status) {
     StatusVerifikasi.MENUNGGU -> R.string.status_menunggu
