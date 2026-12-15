@@ -13,6 +13,7 @@
     <string name="title_stok">Stok Darah</string>
     <string name="title_kelola_stok">Kelola Stok Darah</string>
     <string name="title_entry_stok">Tambah Stok Darah</string>
+    <string name="title_detail_stok">Detail Stok Darah</string>
     <string name="title_edit_stok">Ubah Stok Darah</string>
     <string name="title_permintaan_saya">Permintaan Saya</string>
     <string name="title_permintaan_aktif">Permintaan Darah Aktif</string>
@@ -49,6 +50,7 @@
     <string name="gagal">Gagal memuat data. Periksa koneksi server.</string>
     <string name="gagal_koneksi">Tidak dapat terhubung ke server.</string>
     <string name="gagal_simpan">Data gagal disimpan. Periksa kembali isian.</string>
+    <string name="gagal_hapus">Data gagal dihapus. Coba lagi.</string>
     <string name="gagal_hapus_dipakai">Data tidak dapat dihapus karena masih digunakan data lain.</string>
     <string name="deskripsi_no_item">Data tidak ditemukan.</string>
     <string name="required_field">* Wajib diisi</string>
@@ -151,12 +153,16 @@
     <string name="batas_minimum">Batas Minimum</string>
     <string name="terakhir_diperbarui">Terakhir Diperbarui</string>
     <string name="satuan_kantong">%1$d kantong</string>
+    <!-- # REQ-37: waktu terakhir stok berubah, ditampilkan di kartu daftar -->
+    <string name="info_diperbarui">Diperbarui %1$s</string>
     <!-- # REQ-35 -->
     <string name="label_stok_menipis">Stok Menipis</string>
     <!-- # REQ-36: peringatan di dashboard Admin -->
     <string name="peringatan_stok_menipis">Stok golongan %1$s menipis (%2$d kantong)</string>
     <!-- # REQ-29 -->
-    <string name="stok_sudah_ada">Stok golongan darah %1$s sudah ada</string>
+    <string name="stok_sudah_ada">Stok golongan darah ini sudah ada</string>
+    <string name="info_golongan_tetap">Golongan darah tidak dapat diubah</string>
+    <string name="tanya_hapus_stok">Hapus stok golongan darah %1$s?</string>
     <string name="search_stok">Cari golongan darah…</string>
 
     <!-- # Permintaan darah (UC-05, UC-09, UC-15) -->
