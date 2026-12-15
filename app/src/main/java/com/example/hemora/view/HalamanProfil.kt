@@ -1,0 +1,213 @@
+package com.example.hemora.view
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.hemora.R
+import com.example.hemora.modeldata.DataGolonganDarah
+import com.example.hemora.repositori.SessionManager
+import com.example.hemora.uicontroller.route.DestinasiProfil
+import com.example.hemora.util.BatasInput
+import com.example.hemora.util.hanyaAngka
+import com.example.hemora.util.isValidNama
+import com.example.hemora.util.isValidTelepon
+import com.example.hemora.viewmodel.DetailProfil
+import com.example.hemora.viewmodel.PenyediaViewModel
+import com.example.hemora.viewmodel.ProfilViewModel
+import com.example.hemora.viewmodel.StatusUiProfil
+import com.example.hemora.viewmodel.UIStateProfil
+
+// # Halaman Profil Pendonor/Pemohon (UC-04)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ProfilScreen(
+    navigateBack: () -> Unit,
+    onSesiHabis: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ProfilViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val statusUi = viewModel.statusUiProfil
+
+    // # Sesi habis (refresh token tidak berlaku) → otomatis ke Login (REQ-12)
+    LaunchedEffect(statusUi) {
+        if (statusUi is StatusUiProfil.Unauthorized) onSesiHabis()
+    }
+
+    Scaffold(
+        topBar = {
+            HemoraTopAppBar(
+                title = stringResource(DestinasiProfil.titleRes),
+                canNavigateBack = true,
+                navigateUp = navigateBack
+            )
+        },
+        modifier = modifier
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .padding(dimensionResource(R.dimen.padding_medium))
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            when (statusUi) {
+                is StatusUiProfil.Loading, is StatusUiProfil.Unauthorized -> LoadingScreen()
+                is StatusUiProfil.Error -> ErrorScreen(retryAction = viewModel::loadProfil)
+                is StatusUiProfil.Success -> FormProfil(
+                    uiState = viewModel.uiStateProfil,
+                    peran = viewModel.peran,
+                    onValueChange = viewModel::updateUiState,
+                    onSimpan = { viewModel.simpanProfil(onSuccess = navigateBack) }
+                )
+            }
+        }
+    }
+}
+
+// # Form isian profil: email (tidak bisa diubah), nama, telepon, dan golongan darah
+@Composable
+fun FormProfil(
+    uiState: UIStateProfil,
+    peran: String,
+    onValueChange: (DetailProfil) -> Unit,
+    onSimpan: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val detail = uiState.detailProfil
+    val namaSalah = detail.namaLengkap.isNotEmpty() && !detail.namaLengkap.isValidNama()
+    val teleponSalah = detail.noTelepon.isNotEmpty() && !detail.noTelepon.isValidTelepon()
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium)),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // # Email hanya ditampilkan (enabled = false)
+        OutlinedTextField(
+            value = detail.email,
+            onValueChange = {},
+            label = { Text(stringResource(R.string.email)) },
+            leadingIcon = { Icon(imageVector = Icons.Default.Email, contentDescription = null) },
+            supportingText = { Text(stringResource(R.string.email_tidak_dapat_diubah)) },
+            enabled = false,
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+
+        // # Input Nama Lengkap: tanpa angka/simbol
+        OutlinedTextField(
+            value = detail.namaLengkap,
+            onValueChange = { onValueChange(detail.copy(namaLengkap = it.take(BatasInput.NAMA_MAX))) },
+            label = { Text(stringResource(R.string.nama_lengkap)) },
+            leadingIcon = { Icon(imageVector = Icons.Default.Person, contentDescription = null) },
+            isError = namaSalah,
+            supportingText = if (namaSalah) {
+                { Text(stringResource(R.string.error_nama)) }
+            } else null,
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+
+        // # Input Nomor Telepon: hanya angka
+        OutlinedTextField(
+            value = detail.noTelepon,
+            onValueChange = { onValueChange(detail.copy(noTelepon = it.hanyaAngka(BatasInput.TELEPON_MAX))) },
+            label = { Text(stringResource(R.string.no_telepon)) },
+            leadingIcon = { Icon(imageVector = Icons.Default.Phone, contentDescription = null) },
+            isError = teleponSalah,
+            supportingText = if (teleponSalah) {
+                { Text(stringResource(R.string.error_telepon)) }
+            } else null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+
+        // # Golongan darah: wajib Pendonor (REQ-24), opsional Pemohon (REQ-25)
+        Text(
+            text = stringResource(
+                if (peran == SessionManager.PERAN_PEMOHON) R.string.golongan_darah_opsional
+                else R.string.golongan_darah
+            ),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Row(modifier = Modifier.fillMaxWidth()) {
+            DataGolonganDarah.daftarGolongan.forEach { idGolongan ->
+                val golongan = stringResource(idGolongan)
+                Row(
+                    modifier = Modifier.selectable(
+                        selected = detail.golonganDarah == golongan,
+                        onClick = { onValueChange(detail.copy(golonganDarah = golongan)) }
+                    ),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = detail.golonganDarah == golongan,
+                        onClick = { onValueChange(detail.copy(golonganDarah = golongan)) }
+                    )
+                    Text(golongan)
+                }
+            }
+        }
+        // # Pemohon boleh mengosongkan kembali golongan darah (REQ-25)
+        if (peran == SessionManager.PERAN_PEMOHON && detail.golonganDarah.isNotBlank()) {
+            TextButton(onClick = { onValueChange(detail.copy(golonganDarah = "")) }) {
+                Text(stringResource(R.string.kosongkan_golongan))
+            }
+        }
+
+        // # Pesan error saat gagal menyimpan
+        uiState.pesanError?.let {
+            Text(
+                text = stringResource(it),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
+        // # Tombol Simpan, aktif jika semua isian valid
+        if (uiState.isLoading) {
+            CircularProgressIndicator()
+        } else {
+            Button(
+                onClick = onSimpan,
+                enabled = uiState.isEntryValid,
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.btn_submit))
+            }
+        }
+    }
+}
