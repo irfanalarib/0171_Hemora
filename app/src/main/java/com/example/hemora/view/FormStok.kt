@@ -24,7 +24,7 @@ import com.example.hemora.viewmodel.DetailStok
 import com.example.hemora.viewmodel.MAKS_DIGIT_STOK
 import com.example.hemora.viewmodel.UIStateStok
 
-// # Body form yang dipakai halaman tambah dan ubah stok
+// # Body form tambah dan ubah stok; TAMBAHAN (REQ-29, NFR): menampilkan pesanError
 @Composable
 fun EntryStokBody(
     uiStateStok: UIStateStok,
@@ -43,16 +43,12 @@ fun EntryStokBody(
             golonganBisaDiubah = golonganBisaDiubah,
             modifier = Modifier.fillMaxWidth()
         )
-
-        // # Pesan error dari server, misalnya 409 golongan sudah ada
         uiStateStok.pesanError?.let { idPesan ->
             Text(
                 text = stringResource(idPesan),
                 color = MaterialTheme.colorScheme.error
             )
         }
-
-        // # Tombol simpan aktif hanya jika isian valid
         Button(
             onClick = onSaveClick,
             enabled = uiStateStok.isEntryValid,
@@ -64,7 +60,7 @@ fun EntryStokBody(
     }
 }
 
-// # Form input stok: golongan darah, jumlah kantong, batas minimum
+// # Form input stok; TAMBAHAN (REQ-29, REQ-34): golongan dikunci saat ubah, input hanya angka
 @Composable
 fun FormStok(
     detailStok: DetailStok,
@@ -76,7 +72,6 @@ fun FormStok(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
     ) {
-        // # Pilihan golongan darah (pola DataJK Praktikum 6); dikunci saat ubah (REQ-29)
         Text(
             text = stringResource(R.string.golongan_darah),
             style = MaterialTheme.typography.titleSmall
@@ -107,8 +102,6 @@ fun FormStok(
                 style = MaterialTheme.typography.bodySmall
             )
         }
-
-        // # Jumlah kantong: hanya angka, tidak bisa minus (REQ-34)
         OutlinedTextField(
             value = detailStok.jumlahKantong,
             onValueChange = {
@@ -119,8 +112,6 @@ fun FormStok(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
-
-        // # Batas minimum: dasar penentuan label "Stok Menipis" (REQ-35)
         OutlinedTextField(
             value = detailStok.batasMinimum,
             onValueChange = {
@@ -131,7 +122,6 @@ fun FormStok(
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
-
         Text(text = stringResource(R.string.required_field))
     }
 }

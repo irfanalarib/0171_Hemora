@@ -16,7 +16,7 @@ import com.example.hemora.viewmodel.EntryStokViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 
-// # Halaman tambah stok (pola HalamanEntry Praktikum 9)
+// # Halaman tambah stok (REQ-28)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EntryStokScreen(
@@ -41,7 +41,6 @@ fun EntryStokScreen(
             uiStateStok = viewModel.uiStateStok,
             onStokValueChange = viewModel::updateUiState,
             onSaveClick = {
-                // # Simpan ke API; jika berhasil kembali ke daftar
                 coroutineScope.launch {
                     if (viewModel.simpanStok()) {
                         navigateBack()

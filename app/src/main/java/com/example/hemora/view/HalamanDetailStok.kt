@@ -33,7 +33,7 @@ import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.StatusUiDetailStok
 import kotlinx.coroutines.launch
 
-// # Halaman detail stok + tombol ubah (FAB) dan hapus (pola HalamanDetail Praktikum 9)
+// # Halaman detail stok dengan tombol ubah dan hapus
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailStokScreen(
@@ -54,7 +54,6 @@ fun DetailStokScreen(
             )
         },
         floatingActionButton = {
-            // # FAB ubah: hanya berfungsi jika data sudah termuat
             val status = viewModel.statusUiDetailStok
             FloatingActionButton(
                 onClick = {
@@ -75,7 +74,6 @@ fun DetailStokScreen(
             hapusGagal = viewModel.hapusGagal,
             retryAction = viewModel::getSatuStok,
             onDelete = {
-                // # Hapus ke API; jika berhasil kembali ke daftar
                 coroutineScope.launch {
                     if (viewModel.hapusStok()) {
                         navigateBack()
@@ -89,7 +87,7 @@ fun DetailStokScreen(
     }
 }
 
-// # Isi halaman detail: kartu rincian, tombol hapus, dan dialog konfirmasi
+// # Isi halaman detail stok; TAMBAHAN (NFR): pesan jika hapus gagal
 @Composable
 private fun BodyDetailStok(
     statusUiDetailStok: StatusUiDetailStok,
@@ -111,7 +109,6 @@ private fun BodyDetailStok(
                     stok = statusUiDetailStok.stok,
                     modifier = Modifier.fillMaxWidth()
                 )
-                // # Pesan jika hapus gagal (misalnya server mati)
                 if (hapusGagal) {
                     Text(
                         text = stringResource(R.string.gagal_hapus),
@@ -125,7 +122,6 @@ private fun BodyDetailStok(
                 ) {
                     Text(stringResource(R.string.delete))
                 }
-
                 if (konfirmasiHapus) {
                     DialogHapusStok(
                         golongan = statusUiDetailStok.stok.golonganDarah,

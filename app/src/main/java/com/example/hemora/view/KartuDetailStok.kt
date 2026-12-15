@@ -22,7 +22,7 @@ import com.example.hemora.R
 import com.example.hemora.modeldata.StokData
 import com.example.hemora.util.formatWaktu
 
-// # Satu baris label di kiri dan nilai tebal di kanan
+// # Baris label dan nilai pada kartu detail
 @Composable
 private fun BarisDetailStok(
     @StringRes labelResID: Int,
@@ -36,7 +36,7 @@ private fun BarisDetailStok(
     }
 }
 
-// # Kartu rincian stok
+// # Kartu rincian stok; TAMBAHAN (REQ-35, REQ-37): label menipis dan waktu diperbarui
 @Composable
 fun DetailDataStok(
     stok: StokData,
@@ -59,7 +59,6 @@ fun DetailDataStok(
             BarisDetailStok(R.string.jumlah_kantong, stringResource(R.string.satuan_kantong, stok.jumlahKantong))
             BarisDetailStok(R.string.batas_minimum, stringResource(R.string.satuan_kantong, stok.batasMinimum))
             BarisDetailStok(R.string.terakhir_diperbarui, formatWaktu(stok.terakhirDiperbarui))
-            // # Label merah jika stok menipis (REQ-35)
             if (stok.stokMenipis) {
                 LabelStokMenipis()
             }
@@ -67,7 +66,7 @@ fun DetailDataStok(
     }
 }
 
-// # Dialog konfirmasi sebelum stok dihapus (REQ-33)
+// # Dialog konfirmasi hapus stok (REQ-33)
 @Composable
 fun DialogHapusStok(
     golongan: String,

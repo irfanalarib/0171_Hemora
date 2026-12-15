@@ -11,7 +11,7 @@ import com.example.hemora.repositori.RepositoryStok
 import com.example.hemora.uicontroller.route.DestinasiEditStok
 import kotlinx.coroutines.launch
 
-// # ViewModel ubah stok (Update, REQ-32): jumlah kantong dan batas minimum
+// # ViewModel ubah jumlah dan batas stok (REQ-32)
 class EditStokViewModel(
     savedStateHandle: SavedStateHandle,
     private val repositoryStok: RepositoryStok
@@ -23,7 +23,6 @@ class EditStokViewModel(
     private val idStok: Int = checkNotNull(savedStateHandle[DestinasiEditStok.itemIdArg])
 
     init {
-        // # Isi form dengan data stok saat ini
         viewModelScope.launch {
             try {
                 val data = repositoryStok.getSatuStok(idStok).body()?.data
@@ -36,6 +35,7 @@ class EditStokViewModel(
         }
     }
 
+    // # Memperbarui isi form dan validasinya
     fun updateUiState(detailStok: DetailStok) {
         uiStateStok = UIStateStok(
             detailStok = detailStok,
@@ -43,7 +43,7 @@ class EditStokViewModel(
         )
     }
 
-    // # PUT /api/stok/{id}; golongan tidak dikirim karena tidak boleh diubah
+    // # Menyimpan perubahan stok; TAMBAHAN (REQ-29, NFR): golongan tidak dikirim, pesan gagal
     suspend fun editStok(): Boolean {
         if (!validasiStok(uiStateStok.detailStok)) return false
         return try {

@@ -11,26 +11,24 @@ import com.example.hemora.repositori.RepositoryStok
 import com.example.hemora.uicontroller.route.DestinasiDetailStok
 import kotlinx.coroutines.launch
 
-// # Status halaman detail stok (pola StatusUIDetail UCP2)
+// # Status halaman detail stok
 sealed interface StatusUiDetailStok {
     data class Success(val stok: StokData) : StatusUiDetailStok
     object Error : StatusUiDetailStok
     object Loading : StatusUiDetailStok
 }
 
-// # ViewModel detail dan hapus stok (Read One & Delete, REQ-33)
+// # ViewModel detail dan hapus stok (REQ-33)
 class DetailStokViewModel(
     savedStateHandle: SavedStateHandle,
     private val repositoryStok: RepositoryStok
 ) : ViewModel() {
 
-    // # id diambil dari argumen route detail_stok/{idStok}
     private val idStok: Int = checkNotNull(savedStateHandle[DestinasiDetailStok.itemIdArg])
 
     var statusUiDetailStok: StatusUiDetailStok by mutableStateOf(StatusUiDetailStok.Loading)
         private set
 
-    // # true jika hapus gagal, untuk menampilkan pesan
     var hapusGagal by mutableStateOf(false)
         private set
 
@@ -38,7 +36,7 @@ class DetailStokViewModel(
         getSatuStok()
     }
 
-    // # GET /api/stok/{id}
+    // # Mengambil detail satu stok
     fun getSatuStok() {
         viewModelScope.launch {
             statusUiDetailStok = StatusUiDetailStok.Loading
@@ -51,7 +49,7 @@ class DetailStokViewModel(
         }
     }
 
-    // # DELETE /api/stok/{id}
+    // # Menghapus stok; TAMBAHAN (NFR): mencatat hapusGagal untuk pesan
     suspend fun hapusStok(): Boolean {
         val berhasil = try {
             repositoryStok.hapusStok(idStok).isSuccessful

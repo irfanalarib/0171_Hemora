@@ -16,7 +16,7 @@ import com.example.hemora.viewmodel.EditStokViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 
-// # Halaman ubah stok; memakai ulang EntryStokBody dengan golongan dikunci (pola HalamanEdit Praktikum 9)
+// # Halaman ubah stok; TAMBAHAN (REQ-29): golongan dikunci
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditStokScreen(
@@ -41,7 +41,6 @@ fun EditStokScreen(
             uiStateStok = viewModel.uiStateStok,
             onStokValueChange = viewModel::updateUiState,
             onSaveClick = {
-                // # Simpan perubahan; jika berhasil kembali ke daftar Kelola Stok
                 coroutineScope.launch {
                     if (viewModel.editStok()) {
                         navigateBack()

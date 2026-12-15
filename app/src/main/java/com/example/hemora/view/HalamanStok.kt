@@ -33,7 +33,7 @@ import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.StatusUiStok
 import com.example.hemora.viewmodel.StokViewModel
 
-// # Halaman daftar stok: Pemohon hanya lihat/cari, Admin (bisaKelola) bisa tambah dan buka detail
+// # Halaman daftar dan pencarian stok; TAMBAHAN (REQ-30, REQ-38): bisaKelola membedakan Admin dan Pemohon
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StokScreen(
@@ -45,19 +45,16 @@ fun StokScreen(
     navigateToDetail: (Int) -> Unit = {},
     viewModel: StokViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
-    // # Muat ulang setiap halaman tampil, termasuk setelah kembali dari tambah/ubah/hapus
     LaunchedEffect(Unit) {
         viewModel.loadStok()
     }
 
-    // # Sesi habis → ke Login dan hapus riwayat halaman
     LaunchedEffect(viewModel.statusUiStok) {
         if (viewModel.statusUiStok is StatusUiStok.Unauthorized) {
             onSesiHabis()
         }
     }
 
-    // # Judul berbeda untuk Admin dan Pemohon
     val judul = if (bisaKelola) DestinasiKelolaStok.titleRes else DestinasiStok.titleRes
 
     Scaffold(
@@ -70,7 +67,6 @@ fun StokScreen(
             )
         },
         floatingActionButton = {
-            // # Tombol tambah hanya untuk Admin (REQ-38)
             if (bisaKelola) {
                 FloatingActionButton(
                     onClick = navigateToEntry,
@@ -90,7 +86,6 @@ fun StokScreen(
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
-            // # Kolom pencarian golongan darah (REQ-31)
             OutlinedTextField(
                 value = viewModel.searchQuery,
                 onValueChange = viewModel::updateSearchQuery,
@@ -112,10 +107,9 @@ fun StokScreen(
                     .padding(horizontal = dimensionResource(R.dimen.padding_medium))
                     .padding(top = dimensionResource(R.dimen.padding_small))
             )
-
             StokBody(
                 statusUiStok = viewModel.statusUiStok,
-                bisaKlik = bisaKelola, // # Pemohon: kartu tidak bisa diklik
+                bisaKlik = bisaKelola,
                 onStokClick = { navigateToDetail(it.id) },
                 retryAction = viewModel::loadStok,
                 modifier = Modifier.fillMaxSize()
@@ -124,7 +118,7 @@ fun StokScreen(
     }
 }
 
-// # Isi halaman sesuai status: Loading, Success, Error (pola HomeBody Praktikum 9)
+// # Isi halaman stok sesuai status Loading, Success, Error
 @Composable
 fun StokBody(
     statusUiStok: StatusUiStok,
@@ -142,7 +136,6 @@ fun StokBody(
             is StatusUiStok.Loading -> LoadingScreen()
             is StatusUiStok.Success -> {
                 if (statusUiStok.stok.isEmpty()) {
-                    // # Data kosong atau hasil pencarian tidak ditemukan
                     Text(
                         text = stringResource(R.string.deskripsi_no_item),
                         textAlign = TextAlign.Center,

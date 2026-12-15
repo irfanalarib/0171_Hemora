@@ -11,10 +11,9 @@ import com.example.hemora.modeldata.StokRequest
 import com.example.hemora.repositori.RepositoryStok
 import java.net.HttpURLConnection
 
-// # Batas digit input jumlah/batas supaya angka tidak melebihi Int
 const val MAKS_DIGIT_STOK = 5
 
-// # Isi form stok; angka disimpan sebagai String karena berasal dari TextField
+// # Isi form stok
 data class DetailStok(
     val id: Int = 0,
     val golonganDarah: String = "",
@@ -22,21 +21,21 @@ data class DetailStok(
     val batasMinimum: String = ""
 )
 
-// # State form tambah/ubah stok (pola UIStateHewan UCP2)
+// # State form stok; TAMBAHAN (REQ-29, NFR): pesanError
 data class UIStateStok(
     val detailStok: DetailStok = DetailStok(),
     val isEntryValid: Boolean = false,
     @StringRes val pesanError: Int? = null
 )
 
-// # Form → body request; golongan hanya dikirim saat tambah
+// # Mengubah isi form menjadi request; TAMBAHAN (REQ-29): golongan tidak dikirim saat ubah
 fun DetailStok.toStokRequest(kirimGolongan: Boolean = true): StokRequest = StokRequest(
     golonganDarah = if (kirimGolongan) golonganDarah else null,
     jumlahKantong = jumlahKantong.toIntOrNull() ?: 0,
     batasMinimum = batasMinimum.toIntOrNull() ?: 0
 )
 
-// # Data API → isi form (dipakai halaman ubah)
+// # Mengubah data API menjadi isi form
 fun StokData.toDetailStok(): DetailStok = DetailStok(
     id = id,
     golonganDarah = golonganDarah,
@@ -44,7 +43,7 @@ fun StokData.toDetailStok(): DetailStok = DetailStok(
     batasMinimum = batasMinimum.toString()
 )
 
-// # Validasi REQ-34: golongan wajib, jumlah dan batas bilangan bulat ≥ 0
+// # Validasi isian stok (REQ-34)
 fun validasiStok(detail: DetailStok): Boolean {
     val jumlah = detail.jumlahKantong.toIntOrNull()
     val batas = detail.batasMinimum.toIntOrNull()
@@ -53,14 +52,13 @@ fun validasiStok(detail: DetailStok): Boolean {
             batas != null && batas >= 0
 }
 
-
-// # ViewModel tambah stok (Create, REQ-28)
+// # ViewModel tambah stok (REQ-28)
 class EntryStokViewModel(private val repositoryStok: RepositoryStok) : ViewModel() {
 
     var uiStateStok by mutableStateOf(UIStateStok())
         private set
 
-    // # Setiap input berubah: validasi ulang dan hapus pesan error lama
+    // # Memperbarui isi form dan validasinya
     fun updateUiState(detailStok: DetailStok) {
         uiStateStok = UIStateStok(
             detailStok = detailStok,
@@ -68,7 +66,7 @@ class EntryStokViewModel(private val repositoryStok: RepositoryStok) : ViewModel
         )
     }
 
-    // # POST /api/stok; 409 = golongan sudah punya stok (REQ-29)
+    // # Menyimpan stok baru; TAMBAHAN (REQ-29, NFR): pesan 409 dan gagal koneksi
     suspend fun simpanStok(): Boolean {
         if (!validasiStok(uiStateStok.detailStok)) return false
         return try {

@@ -12,15 +12,15 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 import java.net.HttpURLConnection
 
-// # Status halaman daftar stok (pola StatusUiHewan UCP2)
+// # Status halaman daftar stok
 sealed interface StatusUiStok {
     data class Success(val stok: List<StokData> = listOf()) : StatusUiStok
     object Error : StatusUiStok
     object Loading : StatusUiStok
-    object Unauthorized : StatusUiStok // # Sesi habis → kembali ke Login
+    object Unauthorized : StatusUiStok
 }
 
-// # ViewModel daftar stok: memuat data dan mencari golongan darah (UC-08, UC-14)
+// # ViewModel daftar dan pencarian stok (UC-08, UC-14)
 class StokViewModel(
     private val repositoryStok: RepositoryStok,
     private val sessionManager: SessionManager
@@ -29,14 +29,12 @@ class StokViewModel(
     var statusUiStok: StatusUiStok by mutableStateOf(StatusUiStok.Loading)
         private set
 
-    // # Kata kunci pencarian (REQ-31)
     var searchQuery by mutableStateOf("")
         private set
 
-    // # Salinan semua data dari API, dipakai sebagai sumber filter
     private var semuaStok: List<StokData> = emptyList()
 
-    // # Memuat semua stok dari GET /api/stok (REQ-30)
+    // # Memuat semua stok dari API (REQ-30)
     fun loadStok() {
         viewModelScope.launch {
             statusUiStok = StatusUiStok.Loading
@@ -61,7 +59,7 @@ class StokViewModel(
         }
     }
 
-    // # Memperbarui kata kunci dan langsung memfilter daftar
+    // # Memperbarui kata kunci pencarian (REQ-31)
     fun updateSearchQuery(query: String) {
         searchQuery = query
         if (statusUiStok is StatusUiStok.Success) {
@@ -69,7 +67,7 @@ class StokViewModel(
         }
     }
 
-    // # Filter berdasarkan golongan darah, huruf besar/kecil tidak berpengaruh
+    // # Memfilter stok berdasarkan golongan darah
     private fun filterList(list: List<StokData>, query: String): List<StokData> {
         if (query.isBlank()) return list
         val keyword = query.trim().uppercase()

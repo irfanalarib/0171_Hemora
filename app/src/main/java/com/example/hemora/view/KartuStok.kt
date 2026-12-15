@@ -26,7 +26,7 @@ import com.example.hemora.R
 import com.example.hemora.modeldata.StokData
 import com.example.hemora.util.formatWaktu
 
-// # Label "Stok Menipis" berwarna merah, dipakai di daftar dan detail (REQ-35)
+// # TAMBAHAN (REQ-35): label merah "Stok Menipis"
 @Composable
 fun LabelStokMenipis(modifier: Modifier = Modifier) {
     Row(
@@ -48,7 +48,7 @@ fun LabelStokMenipis(modifier: Modifier = Modifier) {
     }
 }
 
-// # Kartu satu golongan darah: golongan, jumlah, waktu diperbarui, label menipis
+// # Kartu satu stok golongan darah; TAMBAHAN (REQ-35, REQ-37): label menipis dan waktu diperbarui
 @Composable
 fun ItemStok(
     stok: StokData,
@@ -66,7 +66,6 @@ fun ItemStok(
                 .padding(dimensionResource(R.dimen.padding_large)),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // # Ikon tetes darah
             Icon(
                 imageVector = Icons.Default.Bloodtype,
                 contentDescription = null,
@@ -78,24 +77,20 @@ fun ItemStok(
                     .padding(start = dimensionResource(R.dimen.padding_medium)),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
-                // # Golongan darah
                 Text(
                     text = stok.golonganDarah,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
-                // # Jumlah kantong
                 Text(
                     text = stringResource(R.string.satuan_kantong, stok.jumlahKantong),
                     style = MaterialTheme.typography.bodyLarge
                 )
-                // # REQ-37: waktu terakhir stok berubah
                 Text(
                     text = stringResource(R.string.info_diperbarui, formatWaktu(stok.terakhirDiperbarui)),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-            // # Label merah jika jumlah ≤ batas minimum
             if (stok.stokMenipis) {
                 LabelStokMenipis()
             }
@@ -103,7 +98,7 @@ fun ItemStok(
     }
 }
 
-// # Daftar kartu stok dengan LazyColumn; kartu bisa diklik hanya jika bisaKlik (Admin)
+// # Daftar kartu stok; TAMBAHAN (REQ-38): kartu hanya bisa diklik oleh Admin
 @Composable
 fun DaftarStok(
     itemStok: List<StokData>,
