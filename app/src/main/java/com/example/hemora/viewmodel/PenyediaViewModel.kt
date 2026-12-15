@@ -27,6 +27,7 @@ object PenyediaViewModel {
         }
         initializer {
             BerandaViewModel(
+                aplikasiHemora().container.repositoryProfil,
                 aplikasiHemora().container.sessionManager
             )
         }
