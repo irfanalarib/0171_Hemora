@@ -39,6 +39,11 @@ class SessionManager(context: Context) {
         prefs.edit().putString(KEY_ACCESS_TOKEN, accessToken).apply()
     }
 
+    // # Memperbarui nama setelah profil diubah, agar sapaan di Beranda ikut berubah
+    fun saveNamaLengkap(namaLengkap: String) {
+        prefs.edit().putString(KEY_NAMA, namaLengkap).apply()
+    }
+
     // # Mengambil access token untuk header Authorization
     fun getToken(): String? = prefs.getString(KEY_ACCESS_TOKEN, null)
 
