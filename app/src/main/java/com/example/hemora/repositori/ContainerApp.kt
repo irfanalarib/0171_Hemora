@@ -3,6 +3,7 @@ package com.example.hemora.repositori
 import android.app.Application
 import android.content.Context
 import com.example.hemora.apiservice.ServiceApiAuth
+import com.example.hemora.apiservice.ServiceApiProfil
 import com.example.hemora.modeldata.RefreshRequest
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
@@ -20,6 +21,7 @@ import java.io.IOException
 // # Daftar objek yang disediakan untuk seluruh aplikasi
 interface ContainerApp {
     val repositoryAuth: RepositoryAuth
+    val repositoryProfil: RepositoryProfil
     val sessionManager: SessionManager
 }
 
@@ -105,9 +107,19 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         retrofit.create(ServiceApiAuth::class.java)
     }
 
+    // Service API profil
+    private val serviceApiProfil: ServiceApiProfil by lazy {
+        retrofit.create(ServiceApiProfil::class.java)
+    }
+
     // # Repository autentikasi yang dipakai LoginViewModel dan RegisterViewModel
     override val repositoryAuth: RepositoryAuth by lazy {
         JaringanRepositoryAuth(retrofitService)
+    }
+
+    // Repository profil yang dipakai BerandaViewModel dan ProfilViewModel
+    override val repositoryProfil: RepositoryProfil by lazy {
+        JaringanRepositoryProfil(serviceApiProfil)
     }
 }
 
