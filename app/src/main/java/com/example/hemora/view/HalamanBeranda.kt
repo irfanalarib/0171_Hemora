@@ -59,6 +59,7 @@ fun BerandaScreen(
     modifier: Modifier = Modifier,
     navigateToStok: () -> Unit = {},
     navigateToKelolaStok: () -> Unit = {},
+    navigateToDataPendonor: () -> Unit = {},
     viewModel: BerandaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     var logoutDialogVisible by rememberSaveable { mutableStateOf(false) }
@@ -142,7 +143,8 @@ fun BerandaScreen(
                             peran = viewModel.peran,
                             navigateToProfil = navigateToProfil,
                             navigateToStok = navigateToStok,
-                            navigateToKelolaStok = navigateToKelolaStok
+                            navigateToKelolaStok = navigateToKelolaStok,
+                            navigateToDataPendonor = navigateToDataPendonor
                         )
                     )
                 }
@@ -270,7 +272,8 @@ private fun daftarMenuPeran(
     peran: String,
     navigateToProfil: () -> Unit,
     navigateToStok: () -> Unit,
-    navigateToKelolaStok: () -> Unit
+    navigateToKelolaStok: () -> Unit,
+    navigateToDataPendonor: () -> Unit
 ): List<ItemMenu> =
     when (peran) {
         SessionManager.PERAN_PENDONOR -> listOf(
@@ -286,7 +289,7 @@ private fun daftarMenuPeran(
             ItemMenu(R.string.menu_profil, Icons.Default.Person, navigateToProfil)
         )
         else -> listOf(
-            ItemMenu(R.string.menu_data_pendonor, Icons.Default.Groups),
+            ItemMenu(R.string.menu_data_pendonor, Icons.Default.Groups, navigateToDataPendonor),
             ItemMenu(R.string.menu_kelola_stok, Icons.Default.Inventory2, navigateToKelolaStok),
             ItemMenu(R.string.menu_kelola_permintaan, Icons.Default.Description),
             ItemMenu(R.string.menu_kelola_jadwal, Icons.Default.Event),
@@ -300,13 +303,4 @@ private fun labelPeran(peran: String): Int = when (peran) {
     SessionManager.PERAN_ADMIN -> R.string.peran_admin
     SessionManager.PERAN_PENDONOR -> R.string.peran_pendonor
     else -> R.string.peran_pemohon
-}
-
-// # Mengubah nilai status_verifikasi menjadi teks tampilan
-@StringRes
-private fun labelStatusVerifikasi(status: String?): Int = when (status) {
-    StatusVerifikasi.MENUNGGU -> R.string.status_menunggu
-    StatusVerifikasi.TERVERIFIKASI -> R.string.status_terverifikasi
-    StatusVerifikasi.DITOLAK -> R.string.status_ditolak
-    else -> R.string.strip
 }
