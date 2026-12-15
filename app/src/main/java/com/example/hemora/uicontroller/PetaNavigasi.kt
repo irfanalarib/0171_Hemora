@@ -4,20 +4,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.hemora.repositori.AplikasiHemora
 import com.example.hemora.uicontroller.route.DestinasiBeranda
+import com.example.hemora.uicontroller.route.DestinasiDetailStok
+import com.example.hemora.uicontroller.route.DestinasiEditStok
+import com.example.hemora.uicontroller.route.DestinasiEntryStok
+import com.example.hemora.uicontroller.route.DestinasiKelolaStok
 import com.example.hemora.uicontroller.route.DestinasiLogin
 import com.example.hemora.uicontroller.route.DestinasiProfil
 import com.example.hemora.uicontroller.route.DestinasiRegister
+import com.example.hemora.uicontroller.route.DestinasiStok
 import com.example.hemora.view.BerandaScreen
+import com.example.hemora.view.DetailStokScreen
+import com.example.hemora.view.EditStokScreen
+import com.example.hemora.view.EntryStokScreen
 import com.example.hemora.view.LoginScreen
 import com.example.hemora.view.ProfilScreen
 import com.example.hemora.view.RegisterScreen
+import com.example.hemora.view.StokScreen
 
-// # Composable utama: menentukan halaman awal berdasarkan status login
+// # Composable utama: halaman awal ditentukan dari status login
 @Composable
 fun HemoraApp(
     navController: NavHostController = rememberNavController(),
@@ -25,7 +36,6 @@ fun HemoraApp(
 ) {
     val context = LocalContext.current
     val sessionManager = (context.applicationContext as AplikasiHemora).container.sessionManager
-    // # Sudah login (token tersimpan) → langsung Beranda, belum → Login
     val startDestination = if (sessionManager.isLoggedIn()) {
         DestinasiBeranda.route
     } else {
@@ -46,7 +56,6 @@ fun HostNavigasi(
     startDestination: String,
     modifier: Modifier = Modifier
 ) {
-    // # Ke Login dan menghapus seluruh riwayat halaman (dipakai saat Keluar / sesi habis)
     val keLoginDanHapusRiwayat: () -> Unit = {
         navController.navigate(DestinasiLogin.route) {
             popUpTo(navController.graph.id) { inclusive = true }
@@ -58,7 +67,7 @@ fun HostNavigasi(
         startDestination = startDestination,
         modifier = modifier
     ) {
-        // # Halaman Login: berhasil → Beranda, Login dihapus dari riwayat agar tombol Back tidak kembali
+        // # Login
         composable(DestinasiLogin.route) {
             LoginScreen(
                 onLoginSuccess = {
@@ -70,7 +79,7 @@ fun HostNavigasi(
             )
         }
 
-        // # Halaman Register: berhasil → kembali ke Login (REQ-7)
+        // # Register
         composable(DestinasiRegister.route) {
             RegisterScreen(
                 onRegisterSuccess = { navController.popBackStack() },
@@ -78,19 +87,75 @@ fun HostNavigasi(
             )
         }
 
-        // # Halaman Beranda: Keluar → Login (REQ-15), kartu Profil → halaman Profil
+        // # Beranda / Dashboard Admin
         composable(DestinasiBeranda.route) {
             BerandaScreen(
                 onLogout = keLoginDanHapusRiwayat,
-                navigateToProfil = { navController.navigate(DestinasiProfil.route) }
+                navigateToProfil = { navController.navigate(DestinasiProfil.route) },
+                navigateToStok = { navController.navigate(DestinasiStok.route) },
+                navigateToKelolaStok = { navController.navigate(DestinasiKelolaStok.route) }
             )
         }
 
-        // # Halaman Profil: simpan/kembali → Beranda, sesi habis → Login
+        // # Profil
         composable(DestinasiProfil.route) {
             ProfilScreen(
                 navigateBack = { navController.popBackStack() },
                 onSesiHabis = keLoginDanHapusRiwayat
+            )
+        }
+
+        // # Stok Darah (Pemohon)
+        composable(DestinasiStok.route) {
+            StokScreen(
+                bisaKelola = false,
+                navigateBack = { navController.popBackStack() },
+                onSesiHabis = keLoginDanHapusRiwayat
+            )
+        }
+
+        // # Kelola Stok (Admin)
+        composable(DestinasiKelolaStok.route) {
+            StokScreen(
+                bisaKelola = true,
+                navigateBack = { navController.popBackStack() },
+                onSesiHabis = keLoginDanHapusRiwayat,
+                navigateToEntry = { navController.navigate(DestinasiEntryStok.route) },
+                navigateToDetail = { navController.navigate("${DestinasiDetailStok.route}/$it") }
+            )
+        }
+
+        // # Tambah Stok
+        composable(DestinasiEntryStok.route) {
+            EntryStokScreen(
+                navigateBack = { navController.popBackStack() },
+                onNavigateUp = { navController.navigateUp() }
+            )
+        }
+
+        // # Detail Stok
+        composable(
+            route = DestinasiDetailStok.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetailStok.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            DetailStokScreen(
+                navigateToEdit = { navController.navigate("${DestinasiEditStok.route}/$it") },
+                navigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // # Ubah Stok
+        composable(
+            route = DestinasiEditStok.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiEditStok.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            EditStokScreen(
+                navigateBack = { navController.popBackStack(DestinasiKelolaStok.route, inclusive = false) },
+                onNavigateUp = { navController.navigateUp() }
             )
         }
     }
