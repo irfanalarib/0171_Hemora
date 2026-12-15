@@ -52,3 +52,41 @@ fun validasiStok(detail: DetailStok): Boolean {
             jumlah != null && jumlah >= 0 &&
             batas != null && batas >= 0
 }
+
+
+// # ViewModel tambah stok (Create, REQ-28)
+class EntryStokViewModel(private val repositoryStok: RepositoryStok) : ViewModel() {
+
+    var uiStateStok by mutableStateOf(UIStateStok())
+        private set
+
+    // # Setiap input berubah: validasi ulang dan hapus pesan error lama
+    fun updateUiState(detailStok: DetailStok) {
+        uiStateStok = UIStateStok(
+            detailStok = detailStok,
+            isEntryValid = validasiStok(detailStok)
+        )
+    }
+
+    // # POST /api/stok; 409 = golongan sudah punya stok (REQ-29)
+    suspend fun simpanStok(): Boolean {
+        if (!validasiStok(uiStateStok.detailStok)) return false
+        return try {
+            val response = repositoryStok.postStok(uiStateStok.detailStok.toStokRequest())
+            when {
+                response.isSuccessful -> true
+                response.code() == HttpURLConnection.HTTP_CONFLICT -> {
+                    uiStateStok = uiStateStok.copy(pesanError = R.string.stok_sudah_ada)
+                    false
+                }
+                else -> {
+                    uiStateStok = uiStateStok.copy(pesanError = R.string.gagal_simpan)
+                    false
+                }
+            }
+        } catch (e: Exception) {
+            uiStateStok = uiStateStok.copy(pesanError = R.string.gagal_koneksi)
+            false
+        }
+    }
+}
