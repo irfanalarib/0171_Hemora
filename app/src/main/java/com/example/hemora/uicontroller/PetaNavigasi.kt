@@ -11,19 +11,27 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.hemora.repositori.AplikasiHemora
 import com.example.hemora.uicontroller.route.DestinasiBeranda
+import com.example.hemora.uicontroller.route.DestinasiDetailPendonor
 import com.example.hemora.uicontroller.route.DestinasiDetailStok
+import com.example.hemora.uicontroller.route.DestinasiEditPendonor
 import com.example.hemora.uicontroller.route.DestinasiEditStok
+import com.example.hemora.uicontroller.route.DestinasiEntryPendonor
 import com.example.hemora.uicontroller.route.DestinasiEntryStok
 import com.example.hemora.uicontroller.route.DestinasiKelolaStok
 import com.example.hemora.uicontroller.route.DestinasiLogin
+import com.example.hemora.uicontroller.route.DestinasiPendonor
 import com.example.hemora.uicontroller.route.DestinasiProfil
 import com.example.hemora.uicontroller.route.DestinasiRegister
 import com.example.hemora.uicontroller.route.DestinasiStok
 import com.example.hemora.view.BerandaScreen
+import com.example.hemora.view.DetailPendonorScreen
 import com.example.hemora.view.DetailStokScreen
+import com.example.hemora.view.EditPendonorScreen
 import com.example.hemora.view.EditStokScreen
+import com.example.hemora.view.EntryPendonorScreen
 import com.example.hemora.view.EntryStokScreen
 import com.example.hemora.view.LoginScreen
+import com.example.hemora.view.PendonorScreen
 import com.example.hemora.view.ProfilScreen
 import com.example.hemora.view.RegisterScreen
 import com.example.hemora.view.StokScreen
@@ -93,7 +101,8 @@ fun HostNavigasi(
                 onLogout = keLoginDanHapusRiwayat,
                 navigateToProfil = { navController.navigate(DestinasiProfil.route) },
                 navigateToStok = { navController.navigate(DestinasiStok.route) },
-                navigateToKelolaStok = { navController.navigate(DestinasiKelolaStok.route) }
+                navigateToKelolaStok = { navController.navigate(DestinasiKelolaStok.route) },
+                navigateToDataPendonor = { navController.navigate(DestinasiPendonor.route) }
             )
         }
 
@@ -155,6 +164,50 @@ fun HostNavigasi(
         ) {
             EditStokScreen(
                 navigateBack = { navController.popBackStack(DestinasiKelolaStok.route, inclusive = false) },
+                onNavigateUp = { navController.navigateUp() }
+            )
+        }
+
+        // # Data Pendonor (Admin)
+        composable(DestinasiPendonor.route) {
+            PendonorScreen(
+                navigateBack = { navController.popBackStack() },
+                onSesiHabis = keLoginDanHapusRiwayat,
+                navigateToEntry = { navController.navigate(DestinasiEntryPendonor.route) },
+                navigateToDetail = { navController.navigate("${DestinasiDetailPendonor.route}/$it") }
+            )
+        }
+
+        // # Tambah Pendonor
+        composable(DestinasiEntryPendonor.route) {
+            EntryPendonorScreen(
+                navigateBack = { navController.popBackStack() },
+                onNavigateUp = { navController.navigateUp() }
+            )
+        }
+
+        // # Detail Pendonor
+        composable(
+            route = DestinasiDetailPendonor.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetailPendonor.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            DetailPendonorScreen(
+                navigateToEdit = { navController.navigate("${DestinasiEditPendonor.route}/$it") },
+                navigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // # Ubah Pendonor
+        composable(
+            route = DestinasiEditPendonor.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiEditPendonor.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            EditPendonorScreen(
+                navigateBack = { navController.popBackStack(DestinasiPendonor.route, inclusive = false) },
                 onNavigateUp = { navController.navigateUp() }
             )
         }
