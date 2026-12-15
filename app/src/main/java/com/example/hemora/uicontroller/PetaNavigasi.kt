@@ -78,10 +78,11 @@ fun HostNavigasi(
             )
         }
 
-        // # Halaman Beranda: Keluar → Login (REQ-15)
+        // # Halaman Beranda: Keluar → Login (REQ-15), kartu Profil → halaman Profil
         composable(DestinasiBeranda.route) {
             BerandaScreen(
-                onLogout = keLoginDanHapusRiwayat
+                onLogout = keLoginDanHapusRiwayat,
+                navigateToProfil = { navController.navigate(DestinasiProfil.route) }
             )
         }
 
