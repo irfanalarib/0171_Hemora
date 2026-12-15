@@ -62,5 +62,28 @@ object PenyediaViewModel {
                 aplikasiHemora().container.repositoryStok
             )
         }
+        initializer {
+            PendonorViewModel(
+                aplikasiHemora().container.repositoryPendonor,
+                aplikasiHemora().container.sessionManager
+            )
+        }
+        initializer {
+            EntryPendonorViewModel(
+                aplikasiHemora().container.repositoryPendonor
+            )
+        }
+        initializer {
+            DetailPendonorViewModel(
+                this.createSavedStateHandle(),
+                aplikasiHemora().container.repositoryPendonor
+            )
+        }
+        initializer {
+            EditPendonorViewModel(
+                this.createSavedStateHandle(),
+                aplikasiHemora().container.repositoryPendonor
+            )
+        }
     }
 }
