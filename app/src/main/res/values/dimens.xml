@@ -8,4 +8,9 @@
 
     <!-- # Ukuran logo di halaman Login -->
     <dimen name="logo_size">120dp</dimen>
+
+    <!-- # Ukuran ikon kartu menu, gambar loading/error, dan bayangan kartu -->
+    <dimen name="icon_menu">36dp</dimen>
+    <dimen name="gambar_status">160dp</dimen>
+    <dimen name="card_elevation">2dp</dimen>
 </resources>
