@@ -31,5 +31,12 @@ object PenyediaViewModel {
                 aplikasiHemora().container.sessionManager
             )
         }
+
+        initializer {
+            ProfilViewModel(
+                aplikasiHemora().container.repositoryProfil,
+                aplikasiHemora().container.sessionManager
+            )
+        }
     }
 }
