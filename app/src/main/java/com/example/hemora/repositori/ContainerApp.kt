@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.example.hemora.apiservice.ServiceApiAuth
 import com.example.hemora.apiservice.ServiceApiPendonor
+import com.example.hemora.apiservice.ServiceApiPermintaan
 import com.example.hemora.apiservice.ServiceApiProfil
 import com.example.hemora.apiservice.ServiceApiStok
 import com.example.hemora.modeldata.RefreshRequest
@@ -26,16 +27,22 @@ interface ContainerApp {
     val repositoryProfil: RepositoryProfil
     val repositoryStok: RepositoryStok
     val repositoryPendonor: RepositoryPendonor
+    val repositoryPermintaan: RepositoryPermintaan
     val sessionManager: SessionManager
+    val penyimpananLokal: PenyimpananLokal
 }
 
-// # Implementasi container: Retrofit, OkHttp (token + logging), dan SessionManager
+// # Implementasi container: Retrofit, OkHttp (token + logging), SessionManager, dan penyimpanan lokal
 class DefaultContainerApp(context: Context) : ContainerApp {
 
     private val baseUrl = "http://10.0.2.2:3000/api/"
 
     override val sessionManager: SessionManager by lazy {
         SessionManager(context)
+    }
+
+    override val penyimpananLokal: PenyimpananLokal by lazy {
+        PenyimpananLokal(context)
     }
 
     // # Menyisipkan header Authorization: Bearer <access token> (REQ-11)
@@ -113,6 +120,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         retrofit.create(ServiceApiPendonor::class.java)
     }
 
+    private val serviceApiPermintaan: ServiceApiPermintaan by lazy {
+        retrofit.create(ServiceApiPermintaan::class.java)
+    }
+
     override val repositoryAuth: RepositoryAuth by lazy {
         JaringanRepositoryAuth(retrofitService)
     }
@@ -127,6 +138,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val repositoryPendonor: RepositoryPendonor by lazy {
         JaringanRepositoryPendonor(serviceApiPendonor)
+    }
+
+    override val repositoryPermintaan: RepositoryPermintaan by lazy {
+        JaringanRepositoryPermintaan(serviceApiPermintaan)
     }
 }
 
