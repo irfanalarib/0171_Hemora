@@ -85,5 +85,31 @@ object PenyediaViewModel {
                 aplikasiHemora().container.repositoryPendonor
             )
         }
+        initializer {
+            PermintaanViewModel(
+                aplikasiHemora().container.repositoryPermintaan,
+                aplikasiHemora().container.sessionManager
+            )
+        }
+        initializer {
+            EntryPermintaanViewModel(
+                aplikasiHemora().container.repositoryPermintaan,
+                aplikasiHemora().container.penyimpananLokal
+            )
+        }
+        initializer {
+            DetailPermintaanViewModel(
+                this.createSavedStateHandle(),
+                aplikasiHemora().container.repositoryPermintaan,
+                aplikasiHemora().container.penyimpananLokal
+            )
+        }
+        initializer {
+            EditPermintaanViewModel(
+                this.createSavedStateHandle(),
+                aplikasiHemora().container.repositoryPermintaan,
+                aplikasiHemora().container.penyimpananLokal
+            )
+        }
     }
 }
