@@ -1,4 +1,4 @@
-package com.example.hemora.uicontroller
+﻿package com.example.hemora.uicontroller
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -12,26 +12,34 @@ import androidx.navigation.navArgument
 import com.example.hemora.repositori.AplikasiHemora
 import com.example.hemora.uicontroller.route.DestinasiBeranda
 import com.example.hemora.uicontroller.route.DestinasiDetailPendonor
+import com.example.hemora.uicontroller.route.DestinasiDetailPermintaan
 import com.example.hemora.uicontroller.route.DestinasiDetailStok
 import com.example.hemora.uicontroller.route.DestinasiEditPendonor
+import com.example.hemora.uicontroller.route.DestinasiEditPermintaan
 import com.example.hemora.uicontroller.route.DestinasiEditStok
 import com.example.hemora.uicontroller.route.DestinasiEntryPendonor
+import com.example.hemora.uicontroller.route.DestinasiEntryPermintaan
 import com.example.hemora.uicontroller.route.DestinasiEntryStok
 import com.example.hemora.uicontroller.route.DestinasiKelolaStok
 import com.example.hemora.uicontroller.route.DestinasiLogin
 import com.example.hemora.uicontroller.route.DestinasiPendonor
+import com.example.hemora.uicontroller.route.DestinasiPermintaanSaya
 import com.example.hemora.uicontroller.route.DestinasiProfil
 import com.example.hemora.uicontroller.route.DestinasiRegister
 import com.example.hemora.uicontroller.route.DestinasiStok
 import com.example.hemora.view.BerandaScreen
 import com.example.hemora.view.DetailPendonorScreen
+import com.example.hemora.view.DetailPermintaanScreen
 import com.example.hemora.view.DetailStokScreen
 import com.example.hemora.view.EditPendonorScreen
+import com.example.hemora.view.EditPermintaanScreen
 import com.example.hemora.view.EditStokScreen
 import com.example.hemora.view.EntryPendonorScreen
+import com.example.hemora.view.EntryPermintaanScreen
 import com.example.hemora.view.EntryStokScreen
 import com.example.hemora.view.LoginScreen
 import com.example.hemora.view.PendonorScreen
+import com.example.hemora.view.PermintaanScreen
 import com.example.hemora.view.ProfilScreen
 import com.example.hemora.view.RegisterScreen
 import com.example.hemora.view.StokScreen
@@ -102,7 +110,8 @@ fun HostNavigasi(
                 navigateToProfil = { navController.navigate(DestinasiProfil.route) },
                 navigateToStok = { navController.navigate(DestinasiStok.route) },
                 navigateToKelolaStok = { navController.navigate(DestinasiKelolaStok.route) },
-                navigateToDataPendonor = { navController.navigate(DestinasiPendonor.route) }
+                navigateToDataPendonor = { navController.navigate(DestinasiPendonor.route) },
+                navigateToPermintaanSaya = { navController.navigate(DestinasiPermintaanSaya.route) }
             )
         }
 
@@ -208,6 +217,51 @@ fun HostNavigasi(
         ) {
             EditPendonorScreen(
                 navigateBack = { navController.popBackStack(DestinasiPendonor.route, inclusive = false) },
+                onNavigateUp = { navController.navigateUp() }
+            )
+        }
+
+        // # Permintaan Saya (Pemohon)
+        composable(DestinasiPermintaanSaya.route) {
+            PermintaanScreen(
+                untukAdmin = false,
+                navigateBack = { navController.popBackStack() },
+                onSesiHabis = keLoginDanHapusRiwayat,
+                navigateToDetail = { navController.navigate("${DestinasiDetailPermintaan.route}/$it") },
+                navigateToEntry = { navController.navigate(DestinasiEntryPermintaan.route) }
+            )
+        }
+
+        // # Buat Permintaan
+        composable(DestinasiEntryPermintaan.route) {
+            EntryPermintaanScreen(
+                navigateBack = { navController.popBackStack() },
+                onNavigateUp = { navController.navigateUp() }
+            )
+        }
+
+        // # Detail Permintaan
+        composable(
+            route = DestinasiDetailPermintaan.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetailPermintaan.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            DetailPermintaanScreen(
+                navigateToEdit = { navController.navigate("${DestinasiEditPermintaan.route}/$it") },
+                navigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // # Ubah Permintaan
+        composable(
+            route = DestinasiEditPermintaan.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiEditPermintaan.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            EditPermintaanScreen(
+                navigateBack = { navController.popBackStack(DestinasiPermintaanSaya.route, inclusive = false) },
                 onNavigateUp = { navController.navigateUp() }
             )
         }
