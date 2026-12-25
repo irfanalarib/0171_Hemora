@@ -1,4 +1,4 @@
-package com.example.hemora.view
+﻿package com.example.hemora.view
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +60,7 @@ fun BerandaScreen(
     navigateToStok: () -> Unit = {},
     navigateToKelolaStok: () -> Unit = {},
     navigateToDataPendonor: () -> Unit = {},
+    navigateToPermintaanSaya: () -> Unit = {},
     viewModel: BerandaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     var logoutDialogVisible by rememberSaveable { mutableStateOf(false) }
@@ -144,7 +145,8 @@ fun BerandaScreen(
                             navigateToProfil = navigateToProfil,
                             navigateToStok = navigateToStok,
                             navigateToKelolaStok = navigateToKelolaStok,
-                            navigateToDataPendonor = navigateToDataPendonor
+                            navigateToDataPendonor = navigateToDataPendonor,
+                            navigateToPermintaanSaya = navigateToPermintaanSaya
                         )
                     )
                 }
@@ -273,7 +275,8 @@ private fun daftarMenuPeran(
     navigateToProfil: () -> Unit,
     navigateToStok: () -> Unit,
     navigateToKelolaStok: () -> Unit,
-    navigateToDataPendonor: () -> Unit
+    navigateToDataPendonor: () -> Unit,
+    navigateToPermintaanSaya: () -> Unit
 ): List<ItemMenu> =
     when (peran) {
         SessionManager.PERAN_PENDONOR -> listOf(
@@ -285,7 +288,7 @@ private fun daftarMenuPeran(
         )
         SessionManager.PERAN_PEMOHON -> listOf(
             ItemMenu(R.string.menu_stok, Icons.Default.Inventory2, navigateToStok),
-            ItemMenu(R.string.menu_permintaan_saya, Icons.Default.Description),
+            ItemMenu(R.string.menu_permintaan_saya, Icons.Default.Description, navigateToPermintaanSaya),
             ItemMenu(R.string.menu_profil, Icons.Default.Person, navigateToProfil)
         )
         else -> listOf(
