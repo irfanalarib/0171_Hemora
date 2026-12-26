@@ -1,4 +1,4 @@
-package com.example.hemora.viewmodel
+﻿package com.example.hemora.viewmodel
 
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.createSavedStateHandle
@@ -109,6 +109,12 @@ object PenyediaViewModel {
                 this.createSavedStateHandle(),
                 aplikasiHemora().container.repositoryPermintaan,
                 aplikasiHemora().container.penyimpananLokal
+            )
+        }
+        initializer {
+            PermintaanAktifViewModel(
+                aplikasiHemora().container.repositoryPermintaan,
+                aplikasiHemora().container.sessionManager
             )
         }
     }
