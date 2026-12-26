@@ -2,6 +2,7 @@
 
 import androidx.annotation.StringRes
 import com.example.hemora.R
+import com.example.hemora.viewmodel.StatusHasil
 import com.example.hemora.viewmodel.StatusPermintaan
 import com.example.hemora.viewmodel.StatusVerifikasi
 
@@ -21,5 +22,14 @@ fun labelStatusPermintaan(status: String?): Int = when (status) {
     StatusPermintaan.DISETUJUI -> R.string.status_disetujui
     StatusPermintaan.DITOLAK -> R.string.status_ditolak
     StatusPermintaan.TERPENUHI -> R.string.status_terpenuhi
+    else -> R.string.strip
+}
+
+// # Mengubah nilai status_hasil menjadi teks tampilan
+@StringRes
+fun labelStatusHasil(status: String?): Int = when (status) {
+    StatusHasil.BERHASIL -> R.string.hasil_berhasil
+    StatusHasil.GAGAL -> R.string.hasil_gagal
+    StatusHasil.TIDAK_LAYAK -> R.string.hasil_tidak_layak
     else -> R.string.strip
 }
