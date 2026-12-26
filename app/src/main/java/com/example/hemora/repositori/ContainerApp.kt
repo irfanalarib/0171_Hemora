@@ -1,4 +1,4 @@
-package com.example.hemora.repositori
+﻿package com.example.hemora.repositori
 
 import android.app.Application
 import android.content.Context
@@ -6,6 +6,7 @@ import com.example.hemora.apiservice.ServiceApiAuth
 import com.example.hemora.apiservice.ServiceApiPendonor
 import com.example.hemora.apiservice.ServiceApiPermintaan
 import com.example.hemora.apiservice.ServiceApiProfil
+import com.example.hemora.apiservice.ServiceApiRiwayat
 import com.example.hemora.apiservice.ServiceApiStok
 import com.example.hemora.modeldata.RefreshRequest
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -28,6 +29,7 @@ interface ContainerApp {
     val repositoryStok: RepositoryStok
     val repositoryPendonor: RepositoryPendonor
     val repositoryPermintaan: RepositoryPermintaan
+    val repositoryRiwayat: RepositoryRiwayat
     val sessionManager: SessionManager
     val penyimpananLokal: PenyimpananLokal
 }
@@ -124,6 +126,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         retrofit.create(ServiceApiPermintaan::class.java)
     }
 
+    private val serviceApiRiwayat: ServiceApiRiwayat by lazy {
+        retrofit.create(ServiceApiRiwayat::class.java)
+    }
+
     override val repositoryAuth: RepositoryAuth by lazy {
         JaringanRepositoryAuth(retrofitService)
     }
@@ -142,6 +148,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val repositoryPermintaan: RepositoryPermintaan by lazy {
         JaringanRepositoryPermintaan(serviceApiPermintaan)
+    }
+
+    override val repositoryRiwayat: RepositoryRiwayat by lazy {
+        JaringanRepositoryRiwayat(serviceApiRiwayat)
     }
 }
 
