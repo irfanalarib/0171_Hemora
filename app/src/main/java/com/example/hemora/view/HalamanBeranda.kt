@@ -63,6 +63,8 @@ fun BerandaScreen(
     navigateToPermintaanSaya: () -> Unit = {},
     navigateToKelolaPermintaan: () -> Unit = {},
     navigateToPermintaanAktif: () -> Unit = {},
+    navigateToRiwayatSaya: () -> Unit = {},
+    navigateToKelolaRiwayat: () -> Unit = {},
     viewModel: BerandaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     var logoutDialogVisible by rememberSaveable { mutableStateOf(false) }
@@ -150,7 +152,9 @@ fun BerandaScreen(
                             navigateToDataPendonor = navigateToDataPendonor,
                             navigateToPermintaanSaya = navigateToPermintaanSaya,
                             navigateToKelolaPermintaan = navigateToKelolaPermintaan,
-                            navigateToPermintaanAktif = navigateToPermintaanAktif
+                            navigateToPermintaanAktif = navigateToPermintaanAktif,
+                            navigateToRiwayatSaya = navigateToRiwayatSaya,
+                            navigateToKelolaRiwayat = navigateToKelolaRiwayat
                         )
                     )
                 }
@@ -282,13 +286,15 @@ private fun daftarMenuPeran(
     navigateToDataPendonor: () -> Unit,
     navigateToPermintaanSaya: () -> Unit,
     navigateToKelolaPermintaan: () -> Unit,
-    navigateToPermintaanAktif: () -> Unit
+    navigateToPermintaanAktif: () -> Unit,
+    navigateToRiwayatSaya: () -> Unit,
+    navigateToKelolaRiwayat: () -> Unit
 ): List<ItemMenu> =
     when (peran) {
         SessionManager.PERAN_PENDONOR -> listOf(
             ItemMenu(R.string.menu_permintaan_aktif, Icons.Default.Bloodtype, navigateToPermintaanAktif),
             ItemMenu(R.string.menu_jadwal, Icons.Default.Event),
-            ItemMenu(R.string.menu_riwayat, Icons.Default.History),
+            ItemMenu(R.string.menu_riwayat, Icons.Default.History, navigateToRiwayatSaya),
             ItemMenu(R.string.menu_dokumen, Icons.Default.Folder),
             ItemMenu(R.string.menu_profil, Icons.Default.Person, navigateToProfil)
         )
@@ -302,7 +308,7 @@ private fun daftarMenuPeran(
             ItemMenu(R.string.menu_kelola_stok, Icons.Default.Inventory2, navigateToKelolaStok),
             ItemMenu(R.string.menu_kelola_permintaan, Icons.Default.Description, navigateToKelolaPermintaan),
             ItemMenu(R.string.menu_kelola_jadwal, Icons.Default.Event),
-            ItemMenu(R.string.menu_kelola_riwayat, Icons.Default.History)
+            ItemMenu(R.string.menu_kelola_riwayat, Icons.Default.History, navigateToKelolaRiwayat)
         )
     }
 
