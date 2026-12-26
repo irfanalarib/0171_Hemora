@@ -1,0 +1,58 @@
+﻿package com.example.hemora.view
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.hemora.uicontroller.route.DestinasiEditRiwayat
+import com.example.hemora.viewmodel.EditRiwayatViewModel
+import com.example.hemora.viewmodel.PenyediaViewModel
+import kotlinx.coroutines.launch
+
+// # Halaman ubah riwayat donor; pendonor ditampilkan tetap (UC-17)
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EditRiwayatScreen(
+    navigateBack: () -> Unit,
+    onNavigateUp: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: EditRiwayatViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val coroutineScope = rememberCoroutineScope()
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            HemoraTopAppBar(
+                title = stringResource(DestinasiEditRiwayat.titleRes),
+                canNavigateBack = true,
+                navigateUp = onNavigateUp
+            )
+        }
+    ) { innerPadding ->
+        EntryRiwayatBody(
+            uiStateRiwayat = viewModel.uiStateRiwayat,
+            daftarPendonor = null,
+            pendonorBisaDipilih = false,
+            onRiwayatValueChange = viewModel::updateUiState,
+            onPilihPendonor = {},
+            onSaveClick = {
+                coroutineScope.launch {
+                    if (viewModel.editRiwayat()) {
+                        navigateBack()
+                    }
+                }
+            },
+            modifier = Modifier
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .fillMaxWidth()
+        )
+    }
+}
