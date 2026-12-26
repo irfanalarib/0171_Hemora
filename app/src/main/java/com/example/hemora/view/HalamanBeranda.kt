@@ -61,6 +61,8 @@ fun BerandaScreen(
     navigateToKelolaStok: () -> Unit = {},
     navigateToDataPendonor: () -> Unit = {},
     navigateToPermintaanSaya: () -> Unit = {},
+    navigateToKelolaPermintaan: () -> Unit = {},
+    navigateToPermintaanAktif: () -> Unit = {},
     viewModel: BerandaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     var logoutDialogVisible by rememberSaveable { mutableStateOf(false) }
@@ -146,7 +148,9 @@ fun BerandaScreen(
                             navigateToStok = navigateToStok,
                             navigateToKelolaStok = navigateToKelolaStok,
                             navigateToDataPendonor = navigateToDataPendonor,
-                            navigateToPermintaanSaya = navigateToPermintaanSaya
+                            navigateToPermintaanSaya = navigateToPermintaanSaya,
+                            navigateToKelolaPermintaan = navigateToKelolaPermintaan,
+                            navigateToPermintaanAktif = navigateToPermintaanAktif
                         )
                     )
                 }
@@ -276,11 +280,13 @@ private fun daftarMenuPeran(
     navigateToStok: () -> Unit,
     navigateToKelolaStok: () -> Unit,
     navigateToDataPendonor: () -> Unit,
-    navigateToPermintaanSaya: () -> Unit
+    navigateToPermintaanSaya: () -> Unit,
+    navigateToKelolaPermintaan: () -> Unit,
+    navigateToPermintaanAktif: () -> Unit
 ): List<ItemMenu> =
     when (peran) {
         SessionManager.PERAN_PENDONOR -> listOf(
-            ItemMenu(R.string.menu_permintaan_aktif, Icons.Default.Bloodtype),
+            ItemMenu(R.string.menu_permintaan_aktif, Icons.Default.Bloodtype, navigateToPermintaanAktif),
             ItemMenu(R.string.menu_jadwal, Icons.Default.Event),
             ItemMenu(R.string.menu_riwayat, Icons.Default.History),
             ItemMenu(R.string.menu_dokumen, Icons.Default.Folder),
@@ -294,7 +300,7 @@ private fun daftarMenuPeran(
         else -> listOf(
             ItemMenu(R.string.menu_data_pendonor, Icons.Default.Groups, navigateToDataPendonor),
             ItemMenu(R.string.menu_kelola_stok, Icons.Default.Inventory2, navigateToKelolaStok),
-            ItemMenu(R.string.menu_kelola_permintaan, Icons.Default.Description),
+            ItemMenu(R.string.menu_kelola_permintaan, Icons.Default.Description, navigateToKelolaPermintaan),
             ItemMenu(R.string.menu_kelola_jadwal, Icons.Default.Event),
             ItemMenu(R.string.menu_kelola_riwayat, Icons.Default.History)
         )
