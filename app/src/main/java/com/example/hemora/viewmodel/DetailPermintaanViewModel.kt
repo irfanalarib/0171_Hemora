@@ -1,5 +1,6 @@
-package com.example.hemora.viewmodel
+﻿package com.example.hemora.viewmodel
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,6 +15,7 @@ import com.example.hemora.uicontroller.route.DestinasiDetailPermintaan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import retrofit2.Response
 import java.io.File
 import java.net.HttpURLConnection
 
@@ -24,7 +26,7 @@ sealed interface StatusUiDetailPermintaan {
     object Loading : StatusUiDetailPermintaan
 }
 
-// # ViewModel detail, buka surat, dan hapus permintaan (REQ-42, REQ-45, REQ-93)
+// # ViewModel detail, buka surat, hapus, dan aksi Admin pada permintaan (UC-09, UC-11, UC-15)
 class DetailPermintaanViewModel(
     savedStateHandle: SavedStateHandle,
     private val repositoryPermintaan: RepositoryPermintaan,
@@ -99,8 +101,8 @@ class DetailPermintaanViewModel(
         fileSuratTampil = null
     }
 
-    // # Menghapus permintaan beserta salinan lokal suratnya; TAMBAHAN (NFR): pesan jika gagal
-    suspend fun hapusPermintaan(): Boolean {
+    // # Menghapus permintaan beserta salinan lokal suratnya; 409 = status tidak sesuai (Pemohon) atau masih dirujuk (Admin)
+    suspend fun hapusPermintaan(untukAdmin: Boolean = false): Boolean {
         val permintaan = (statusUiDetailPermintaan as? StatusUiDetailPermintaan.Success)?.permintaan
         return try {
             val response = repositoryPermintaan.hapusPermintaan(idPermintaan)
@@ -110,7 +112,7 @@ class DetailPermintaanViewModel(
                     true
                 }
                 response.code() == HttpURLConnection.HTTP_CONFLICT -> {
-                    pesanError = R.string.info_hanya_menunggu
+                    pesanError = if (untukAdmin) R.string.gagal_hapus_dipakai else R.string.info_hanya_menunggu
                     false
                 }
                 else -> {
@@ -121,6 +123,40 @@ class DetailPermintaanViewModel(
         } catch (e: Exception) {
             pesanError = R.string.gagal_koneksi
             false
+        }
+    }
+
+    // # Admin menyetujui permintaan sesuai stok tersedia (UC-15)
+    fun setujuiPermintaan() {
+        jalankanAksi(R.string.stok_tidak_tersedia) { repositoryPermintaan.setujuiPermintaan(idPermintaan) }
+    }
+
+    // # Admin menolak permintaan (UC-15)
+    fun tolakPermintaan() {
+        jalankanAksi(R.string.gagal_proses) { repositoryPermintaan.tolakPermintaan(idPermintaan) }
+    }
+
+    // # Admin menandai permintaan disetujui sebagai terpenuhi (UC-15)
+    fun tandaiTerpenuhi() {
+        jalankanAksi(R.string.gagal_proses) { repositoryPermintaan.tandaiTerpenuhi(idPermintaan) }
+    }
+
+    // # TAMBAHAN (NFR): menjalankan aksi Admin, memuat ulang detail, dan memberi pesan jika gagal
+    private fun jalankanAksi(@StringRes pesanKonflik: Int, aksi: suspend () -> Response<*>) {
+        viewModelScope.launch {
+            try {
+                val response = aksi()
+                when {
+                    response.isSuccessful -> {
+                        pesanError = null
+                        getSatuPermintaan()
+                    }
+                    response.code() == HttpURLConnection.HTTP_CONFLICT -> pesanError = pesanKonflik
+                    else -> pesanError = R.string.gagal_proses
+                }
+            } catch (e: Exception) {
+                pesanError = R.string.gagal_koneksi
+            }
         }
     }
 }
