@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -27,6 +28,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
+import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.uicontroller.route.DestinasiDetailPermintaan
 import com.example.hemora.viewmodel.DetailPermintaanViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
@@ -34,13 +36,17 @@ import com.example.hemora.viewmodel.StatusPermintaan
 import com.example.hemora.viewmodel.StatusUiDetailPermintaan
 import kotlinx.coroutines.launch
 
-// # Halaman detail permintaan Pemohon; ubah dan hapus hanya saat 'menunggu' (REQ-44, REQ-45)
+// # Aksi yang menunggu konfirmasi di halaman detail
+private enum class AksiPermintaan { HAPUS, SETUJUI, TOLAK, TERPENUHI }
+
+// # Halaman detail permintaan; untukAdmin menampilkan data Pemohon dan aksi verifikasi (UC-09, UC-15)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailPermintaanScreen(
     navigateToEdit: (Int) -> Unit,
     navigateBack: () -> Unit,
     modifier: Modifier = Modifier,
+    untukAdmin: Boolean = false,
     viewModel: DetailPermintaanViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -56,7 +62,8 @@ fun DetailPermintaanScreen(
             )
         },
         floatingActionButton = {
-            if (status is StatusUiDetailPermintaan.Success &&
+            if (!untukAdmin &&
+                status is StatusUiDetailPermintaan.Success &&
                 status.permintaan.statusPermintaan == StatusPermintaan.MENUNGGU
             ) {
                 FloatingActionButton(
@@ -76,11 +83,15 @@ fun DetailPermintaanScreen(
             statusUiDetailPermintaan = status,
             pesanError = viewModel.pesanError,
             sedangMembukaSurat = viewModel.sedangMembukaSurat,
+            untukAdmin = untukAdmin,
             retryAction = viewModel::getSatuPermintaan,
             onBukaSurat = viewModel::bukaSurat,
+            onSetujui = viewModel::setujuiPermintaan,
+            onTolak = viewModel::tolakPermintaan,
+            onTerpenuhi = viewModel::tandaiTerpenuhi,
             onDelete = {
                 coroutineScope.launch {
-                    if (viewModel.hapusPermintaan()) {
+                    if (viewModel.hapusPermintaan(untukAdmin)) {
                         navigateBack()
                     }
                 }
@@ -96,18 +107,22 @@ fun DetailPermintaanScreen(
     }
 }
 
-// # Isi halaman detail: rincian, buka surat, dan hapus dengan konfirmasi
+// # Isi halaman detail: rincian, buka surat, aksi sesuai peran, dan dialog konfirmasi
 @Composable
 private fun BodyDetailPermintaan(
     statusUiDetailPermintaan: StatusUiDetailPermintaan,
     pesanError: Int?,
     sedangMembukaSurat: Boolean,
+    untukAdmin: Boolean,
     retryAction: () -> Unit,
     onBukaSurat: () -> Unit,
+    onSetujui: () -> Unit,
+    onTolak: () -> Unit,
+    onTerpenuhi: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var konfirmasiHapus by rememberSaveable { mutableStateOf(false) }
+    var aksiDialog by rememberSaveable { mutableStateOf<AksiPermintaan?>(null) }
 
     Column(
         modifier = modifier.padding(dimensionResource(R.dimen.padding_medium)),
@@ -119,12 +134,13 @@ private fun BodyDetailPermintaan(
                 val permintaan = statusUiDetailPermintaan.permintaan
                 DetailDataPermintaan(
                     permintaan = permintaan,
-                    tampilkanDataAdmin = false,
+                    tampilkanDataAdmin = untukAdmin,
                     modifier = Modifier.fillMaxWidth()
                 )
+                // # Argumen golongan hanya dipakai pesan stok_tidak_tersedia
                 pesanError?.let { idPesan ->
                     Text(
-                        text = stringResource(idPesan),
+                        text = stringResource(idPesan, permintaan.golonganDarah),
                         color = MaterialTheme.colorScheme.error
                     )
                 }
@@ -139,9 +155,11 @@ private fun BodyDetailPermintaan(
                         Text(stringResource(R.string.buka_surat))
                     }
                 }
-                if (permintaan.statusPermintaan == StatusPermintaan.MENUNGGU) {
+                if (untukAdmin) {
+                    AksiAdmin(permintaan = permintaan, onPilihAksi = { aksiDialog = it })
+                } else if (permintaan.statusPermintaan == StatusPermintaan.MENUNGGU) {
                     OutlinedButton(
-                        onClick = { konfirmasiHapus = true },
+                        onClick = { aksiDialog = AksiPermintaan.HAPUS },
                         shape = MaterialTheme.shapes.small,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -153,18 +171,88 @@ private fun BodyDetailPermintaan(
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
-                if (konfirmasiHapus) {
+                aksiDialog?.let { aksi ->
                     DialogKonfirmasiPermintaan(
-                        pesan = stringResource(R.string.tanya),
+                        pesan = pesanAksi(aksi, permintaan),
                         onConfirm = {
-                            konfirmasiHapus = false
-                            onDelete()
+                            aksiDialog = null
+                            when (aksi) {
+                                AksiPermintaan.HAPUS -> onDelete()
+                                AksiPermintaan.SETUJUI -> onSetujui()
+                                AksiPermintaan.TOLAK -> onTolak()
+                                AksiPermintaan.TERPENUHI -> onTerpenuhi()
+                            }
                         },
-                        onCancel = { konfirmasiHapus = false }
+                        onCancel = { aksiDialog = null }
                     )
                 }
             }
             is StatusUiDetailPermintaan.Error -> ErrorScreen(retryAction = retryAction)
+        }
+    }
+}
+
+// # Tombol aksi Admin sesuai alur status: menunggu -> disetujui/ditolak, disetujui -> terpenuhi
+@Composable
+private fun AksiAdmin(
+    permintaan: PermintaanData,
+    onPilihAksi: (AksiPermintaan) -> Unit
+) {
+    when (permintaan.statusPermintaan) {
+        StatusPermintaan.MENUNGGU -> {
+            val stokKosong = permintaan.stokTersedia <= 0
+            if (stokKosong) {
+                Text(
+                    text = stringResource(R.string.stok_tidak_tersedia, permintaan.golonganDarah),
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+            Button(
+                onClick = { onPilihAksi(AksiPermintaan.SETUJUI) },
+                enabled = !stokKosong,
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.btn_setujui))
+            }
+            OutlinedButton(
+                onClick = { onPilihAksi(AksiPermintaan.TOLAK) },
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.btn_tolak))
+            }
+        }
+        StatusPermintaan.DISETUJUI -> Button(
+            onClick = { onPilihAksi(AksiPermintaan.TERPENUHI) },
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.btn_terpenuhi))
+        }
+        StatusPermintaan.DITOLAK -> OutlinedButton(
+            onClick = { onPilihAksi(AksiPermintaan.HAPUS) },
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.delete))
+        }
+    }
+}
+
+// # Teks dialog konfirmasi; setujui menampilkan jumlah diminta dan disalurkan = min(diminta, stok)
+@Composable
+private fun pesanAksi(aksi: AksiPermintaan, permintaan: PermintaanData): String = when (aksi) {
+    AksiPermintaan.HAPUS -> stringResource(R.string.tanya)
+    AksiPermintaan.TOLAK -> stringResource(R.string.tanya_tolak)
+    AksiPermintaan.TERPENUHI -> stringResource(R.string.tanya_terpenuhi)
+    AksiPermintaan.SETUJUI -> {
+        val disalurkan = minOf(permintaan.jumlahKantong, permintaan.stokTersedia)
+        val isi = stringResource(R.string.dialog_setujui_isi, permintaan.jumlahKantong, disalurkan)
+        if (disalurkan < permintaan.jumlahKantong) {
+            "$isi\n${stringResource(R.string.keterangan_sesuai_stok)}"
+        } else {
+            isi
         }
     }
 }
