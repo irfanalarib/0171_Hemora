@@ -241,4 +241,8 @@
     <!-- # REQ-96 -->
     <string name="file_tidak_ditemukan">File tidak ditemukan</string>
     <string name="gagal_proses">Aksi tidak dapat diproses. Muat ulang halaman.</string>
+    <string name="btn_simpan">Simpan</string>
+    <string name="error_format_tanggal">Format tanggal harus YYYY-MM-DD</string>
+    <string name="pendonor_terverifikasi_kosong">Belum ada pendonor terverifikasi</string>
+    <string name="info_pendonor_tetap">Pendonor tidak dapat diubah. Hapus riwayat ini jika pendonor salah.</string>
 </resources>
