@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- # Nama aplikasi -->
     <string name="app_name">Hemora</string>
@@ -240,4 +240,5 @@
     <string name="error_format_dokumen">Format file harus JPG, PNG, atau PDF</string>
     <!-- # REQ-96 -->
     <string name="file_tidak_ditemukan">File tidak ditemukan</string>
+    <string name="gagal_proses">Aksi tidak dapat diproses. Muat ulang halaman.</string>
 </resources>
