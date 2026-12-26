@@ -117,5 +117,29 @@ object PenyediaViewModel {
                 aplikasiHemora().container.sessionManager
             )
         }
+        initializer {
+            RiwayatViewModel(
+                aplikasiHemora().container.repositoryRiwayat,
+                aplikasiHemora().container.sessionManager
+            )
+        }
+        initializer {
+            EntryRiwayatViewModel(
+                aplikasiHemora().container.repositoryRiwayat,
+                aplikasiHemora().container.repositoryPendonor
+            )
+        }
+        initializer {
+            DetailRiwayatViewModel(
+                this.createSavedStateHandle(),
+                aplikasiHemora().container.repositoryRiwayat
+            )
+        }
+        initializer {
+            EditRiwayatViewModel(
+                this.createSavedStateHandle(),
+                aplikasiHemora().container.repositoryRiwayat
+            )
+        }
     }
 }
