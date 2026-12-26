@@ -14,14 +14,18 @@ import com.example.hemora.uicontroller.route.DestinasiBeranda
 import com.example.hemora.uicontroller.route.DestinasiDetailKelolaPermintaan
 import com.example.hemora.uicontroller.route.DestinasiDetailPendonor
 import com.example.hemora.uicontroller.route.DestinasiDetailPermintaan
+import com.example.hemora.uicontroller.route.DestinasiDetailRiwayat
 import com.example.hemora.uicontroller.route.DestinasiDetailStok
 import com.example.hemora.uicontroller.route.DestinasiEditPendonor
 import com.example.hemora.uicontroller.route.DestinasiEditPermintaan
+import com.example.hemora.uicontroller.route.DestinasiEditRiwayat
 import com.example.hemora.uicontroller.route.DestinasiEditStok
 import com.example.hemora.uicontroller.route.DestinasiEntryPendonor
 import com.example.hemora.uicontroller.route.DestinasiEntryPermintaan
+import com.example.hemora.uicontroller.route.DestinasiEntryRiwayat
 import com.example.hemora.uicontroller.route.DestinasiEntryStok
 import com.example.hemora.uicontroller.route.DestinasiKelolaPermintaan
+import com.example.hemora.uicontroller.route.DestinasiKelolaRiwayat
 import com.example.hemora.uicontroller.route.DestinasiKelolaStok
 import com.example.hemora.uicontroller.route.DestinasiLogin
 import com.example.hemora.uicontroller.route.DestinasiPendonor
@@ -29,16 +33,20 @@ import com.example.hemora.uicontroller.route.DestinasiPermintaanAktif
 import com.example.hemora.uicontroller.route.DestinasiPermintaanSaya
 import com.example.hemora.uicontroller.route.DestinasiProfil
 import com.example.hemora.uicontroller.route.DestinasiRegister
+import com.example.hemora.uicontroller.route.DestinasiRiwayatSaya
 import com.example.hemora.uicontroller.route.DestinasiStok
 import com.example.hemora.view.BerandaScreen
 import com.example.hemora.view.DetailPendonorScreen
 import com.example.hemora.view.DetailPermintaanScreen
+import com.example.hemora.view.DetailRiwayatScreen
 import com.example.hemora.view.DetailStokScreen
 import com.example.hemora.view.EditPendonorScreen
 import com.example.hemora.view.EditPermintaanScreen
+import com.example.hemora.view.EditRiwayatScreen
 import com.example.hemora.view.EditStokScreen
 import com.example.hemora.view.EntryPendonorScreen
 import com.example.hemora.view.EntryPermintaanScreen
+import com.example.hemora.view.EntryRiwayatScreen
 import com.example.hemora.view.EntryStokScreen
 import com.example.hemora.view.LoginScreen
 import com.example.hemora.view.PendonorScreen
@@ -46,6 +54,7 @@ import com.example.hemora.view.PermintaanAktifScreen
 import com.example.hemora.view.PermintaanScreen
 import com.example.hemora.view.ProfilScreen
 import com.example.hemora.view.RegisterScreen
+import com.example.hemora.view.RiwayatScreen
 import com.example.hemora.view.StokScreen
 
 // # Composable utama: halaman awal ditentukan dari status login
@@ -117,7 +126,9 @@ fun HostNavigasi(
                 navigateToDataPendonor = { navController.navigate(DestinasiPendonor.route) },
                 navigateToPermintaanSaya = { navController.navigate(DestinasiPermintaanSaya.route) },
                 navigateToKelolaPermintaan = { navController.navigate(DestinasiKelolaPermintaan.route) },
-                navigateToPermintaanAktif = { navController.navigate(DestinasiPermintaanAktif.route) }
+                navigateToPermintaanAktif = { navController.navigate(DestinasiPermintaanAktif.route) },
+                navigateToRiwayatSaya = { navController.navigate(DestinasiRiwayatSaya.route) },
+                navigateToKelolaRiwayat = { navController.navigate(DestinasiKelolaRiwayat.route) }
             )
         }
 
@@ -301,6 +312,60 @@ fun HostNavigasi(
             PermintaanAktifScreen(
                 navigateBack = { navController.popBackStack() },
                 onSesiHabis = keLoginDanHapusRiwayat
+            )
+        }
+
+        // # Riwayat Saya (Pendonor)
+        composable(DestinasiRiwayatSaya.route) {
+            RiwayatScreen(
+                untukAdmin = false,
+                navigateBack = { navController.popBackStack() },
+                onSesiHabis = keLoginDanHapusRiwayat
+            )
+        }
+
+        // # Kelola Riwayat (Admin)
+        composable(DestinasiKelolaRiwayat.route) {
+            RiwayatScreen(
+                untukAdmin = true,
+                navigateBack = { navController.popBackStack() },
+                onSesiHabis = keLoginDanHapusRiwayat,
+                navigateToEntry = { navController.navigate(DestinasiEntryRiwayat.route) },
+                navigateToDetail = { navController.navigate("${DestinasiDetailRiwayat.route}/$it") }
+            )
+        }
+
+        // # Tambah Riwayat
+        composable(DestinasiEntryRiwayat.route) {
+            EntryRiwayatScreen(
+                navigateBack = { navController.popBackStack() },
+                onNavigateUp = { navController.navigateUp() }
+            )
+        }
+
+        // # Detail Riwayat
+        composable(
+            route = DestinasiDetailRiwayat.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetailRiwayat.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            DetailRiwayatScreen(
+                navigateToEdit = { navController.navigate("${DestinasiEditRiwayat.route}/$it") },
+                navigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // # Ubah Riwayat
+        composable(
+            route = DestinasiEditRiwayat.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiEditRiwayat.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            EditRiwayatScreen(
+                navigateBack = { navController.popBackStack(DestinasiKelolaRiwayat.route, inclusive = false) },
+                onNavigateUp = { navController.navigateUp() }
             )
         }
     }
