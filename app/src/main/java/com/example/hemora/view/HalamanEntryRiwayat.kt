@@ -39,6 +39,8 @@ fun EntryRiwayatScreen(
         EntryRiwayatBody(
             uiStateRiwayat = viewModel.uiStateRiwayat,
             daftarPendonor = viewModel.daftarPendonor,
+            daftarJadwal = viewModel.daftarJadwal,
+            daftarPermintaan = viewModel.daftarPermintaan,
             pendonorBisaDipilih = true,
             onRiwayatValueChange = viewModel::updateUiState,
             onPilihPendonor = viewModel::pilihPendonor,
