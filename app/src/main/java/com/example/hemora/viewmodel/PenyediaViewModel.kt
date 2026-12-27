@@ -164,5 +164,10 @@ object PenyediaViewModel {
                 aplikasiHemora().container.repositoryJadwal
             )
         }
+        initializer {
+            DokumenViewModel(
+                aplikasiHemora().container.penyimpananDokumen
+            )
+        }
     }
 }
