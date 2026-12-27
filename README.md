@@ -9,7 +9,7 @@
 | Platform | Android (Kotlin, Jetpack Compose), minSdk 26 (Android 8.0) |
 | Repositori API | [0171_API_Hemora](https://github.com/irfanalarib/0171_API_Hemora) |
 | Dokumen acuan | [SRS Hemora](docs/Hemora_SRS_0171.pdf) |
-| Status | Implementasi berjalan: autentikasi, beranda per peran, profil, stok darah, dan data pendonor selesai |
+| Status | Seluruh use case UC-01 sampai UC-17 sudah diimplementasikan. Tahap berikutnya: penyempurnaan tampilan dan pengujian akhir |
 
 ---
 
@@ -34,7 +34,7 @@
 
 ## 1. Ringkasan
 
-Hemora adalah aplikasi Android untuk mengelola layanan donor darah yang menghubungkan tiga peran: **Admin**, **Pendonor**, dan **Pemohon**. Pemohon (misalnya keluarga pasien) mengajukan permintaan darah beserta foto surat pengantar. Admin memverifikasi permintaan tersebut dan menyalurkan darah sesuai stok yang tersedia. Pendonor dapat membuat jadwal donor pribadi dan memantau riwayat serta status jeda donornya. Setiap donor yang berhasil dicatat Admin otomatis menambah stok darah.
+Hemora adalah aplikasi Android untuk mengelola layanan donor darah yang menghubungkan tiga peran: **Admin**, **Pendonor**, dan **Pemohon**. Pemohon (misalnya keluarga pasien) mengajukan permintaan darah beserta foto surat pengantar. Admin memverifikasi permintaan tersebut dan menyalurkan darah sesuai stok yang tersedia. Pendonor dapat membuat jadwal donor pribadi, memantau riwayat serta status jeda donornya, dan menyimpan dokumen donor di perangkat. Setiap donor yang berhasil dicatat Admin otomatis menambah stok darah.
 
 ## 2. Tujuan
 
@@ -59,6 +59,7 @@ Hemora adalah aplikasi Android untuk mengelola layanan donor darah yang menghubu
 **Tidak termasuk**
 
 - Registrasi mandiri akun Admin (akun Admin dibuat langsung di database)
+- Pendaftaran peserta pada jadwal kegiatan (kuota bersifat informasi, status jadwal diatur manual oleh Admin)
 - Penyerahan darah secara fisik (dilakukan di luar aplikasi)
 - Penggunaan Room Database
 
@@ -67,7 +68,7 @@ Hemora adalah aplikasi Android untuk mengelola layanan donor darah yang menghubu
 | Peran | Cara akun dibuat | Kegunaan |
 |---|---|---|
 | Admin | Dibuat langsung di database (tanpa daftar) | Kelola data pendonor, stok darah, jadwal donor, dan riwayat donor. Verifikasi pendonor dan permintaan darah |
-| Pendonor | Daftar lewat aplikasi, golongan darah wajib, status awal `menunggu` | Perbarui profil, lihat permintaan aktif, buat jadwal donor pribadi, lihat riwayat dan status jeda |
+| Pendonor | Daftar lewat aplikasi, golongan darah wajib, status awal `menunggu` | Perbarui profil, lihat permintaan aktif, buat jadwal donor pribadi, lihat riwayat dan status jeda, simpan dokumen di perangkat |
 | Pemohon | Daftar lewat aplikasi, golongan darah opsional, akun langsung aktif | Perbarui profil, lihat stok darah, kelola permintaan darah beserta surat pengantar |
 
 Login memakai satu halaman untuk ketiga peran. Setelah masuk, aplikasi membaca peran dari respons login lalu menampilkan menu sesuai peran.
@@ -79,7 +80,7 @@ Login memakai satu halaman untuk ketiga peran. Setelah masuk, aplikasi membaca p
 1. Pendonor mendaftar. Status awal akun adalah **menunggu**.
 2. Admin memverifikasi data pendonor sehingga statusnya menjadi **terverifikasi**.
 3. Pendonor terverifikasi dapat membuat jadwal donor pribadi jika sudah melewati jeda [60 hari] sejak donor terakhir.
-4. Setelah donor, Admin mencatat riwayat donor. Jika hasilnya **berhasil**, stok darah bertambah dan tanggal donor terakhir diperbarui.
+4. Setelah donor, Admin mencatat riwayat donor (dapat dikaitkan dengan jadwal kegiatan atau permintaan darah). Jika hasilnya **berhasil**, stok darah bertambah dan tanggal donor terakhir diperbarui.
 
 **Alur Pemohon**
 
@@ -94,19 +95,19 @@ Alur status permintaan: `menunggu` → `disetujui` / `ditolak`, lalu `disetujui`
 
 | Bagian | Teknologi |
 |---|---|
-| UI | Jetpack Compose, Material 3 |
+| UI | Jetpack Compose, Material 3 (termasuk DatePicker, TimePicker, dan dropdown pada form) |
 | Navigasi | Navigation Compose |
 | State management | MVVM (ViewModel + Repository) |
-| REST client dan JSON | Retrofit + kotlinx.serialization, OkHttp (interceptor token dan logging) |
+| REST client dan JSON | Retrofit + kotlinx.serialization, OkHttp (interceptor token, refresh token otomatis, logging BASIC) |
 | Backend | Node.js + Express ([0171_API_Hemora](https://github.com/irfanalarib/0171_API_Hemora)) |
 | Database | MySQL |
 | Autentikasi | JWT (access token [15 menit] dan refresh token [7 hari]), kata sandi di-hash dengan bcrypt |
 | Penyimpanan sesi | SharedPreferences (access token, refresh token, peran, nama) |
-| File storage | Penyimpanan lokal aplikasi (app-specific storage). Surat pengantar juga diunggah ke server agar dapat dibuka Admin |
+| File storage | Penyimpanan lokal aplikasi (app-specific storage). Surat pengantar disalin lalu diunggah ke server agar dapat dibuka Admin. Dokumen Pendonor (JPG/PNG/PDF) hanya disimpan di perangkat, dipisah per akun, dan dibuka di dalam aplikasi |
 
 ## 7. Status Fitur terhadap Pedoman PAM 2026
 
-Keterangan: ⏳ Belum dikerjakan · 🔄 Sedang dikerjakan · ✅ Selesai
+Keterangan: ⏳ Belum selesai · ✅ Selesai
 
 | Ketentuan pedoman | Implementasi | Status |
 |---|---|---|
@@ -114,17 +115,17 @@ Keterangan: ⏳ Belum dikerjakan · 🔄 Sedang dikerjakan · ✅ Selesai
 | Otorisasi berbasis peran | Peran Admin, Pendonor, Pemohon. Menu berbeda per peran, backend menolak akses yang bukan haknya (403) | ✅ |
 | Navigasi multi-halaman | Navigation Compose | ✅ |
 | State management MVVM | ViewModel + Repository per fitur | ✅ |
-| Minimal 4 entitas saling terhubung | 7 tabel: admin, pendonor, pemohon, stok_darah, permintaan_darah, jadwal_donor, riwayat_donor | 🔄 |
-| Minimal 5 fitur CRUDS penuh | Selesai: Stok Darah, Data Pendonor. Berikutnya: Permintaan Darah, Jadwal Donor, Riwayat Donor | 🔄 |
-| REST API dan parsing JSON | Request ke backend sendiri dan parsing JSON | ✅ |
+| Minimal 4 entitas saling terhubung | 7 tabel: admin, pendonor, pemohon, stok_darah, permintaan_darah, jadwal_donor, riwayat_donor | ✅ |
+| Minimal 5 fitur CRUDS penuh | Stok Darah, Data Pendonor, Permintaan Darah, Jadwal Donor, Riwayat Donor | ✅ |
+| REST API dan parsing JSON | Request ke backend sendiri, parsing JSON, dan pesan error dari server | ✅ |
 | Database MySQL | MySQL, tanpa Room | ✅ |
-| File storage lokal | Simpan dan buka surat pengantar serta dokumen pendonor | ⏳ |
+| File storage lokal | Surat pengantar (salin, unggah, unduh ulang jika hilang) dan dokumen Pendonor (simpan, buka, hapus, terpisah per akun) | ✅ |
 | UI hanya Jetpack Compose | Seluruh layar dibuat dengan Compose | ✅ |
 | README berisi status fitur dan progress mingguan | Dokumen ini | ✅ |
 
 ## 8. Status Fitur per Use Case
 
-Keterangan: ⏳ Belum dikerjakan · 🔄 Sedang dikerjakan · ✅ Selesai
+Keterangan: ⏳ Belum selesai · ✅ Selesai
 
 | Kode | Use Case | Aktor | Status |
 |---|---|---|---|
@@ -132,21 +133,21 @@ Keterangan: ⏳ Belum dikerjakan · 🔄 Sedang dikerjakan · ✅ Selesai
 | UC-02 | Login | Admin, Pendonor, Pemohon | ✅ |
 | UC-03 | Logout | Admin, Pendonor, Pemohon | ✅ |
 | UC-04 | Perbarui Profil | Pendonor, Pemohon | ✅ |
-| UC-05 | Lihat dan Cari Permintaan Darah Aktif | Pendonor | ⏳ |
-| UC-06 | Lihat dan Buat Jadwal Donor | Pendonor | ⏳ |
-| UC-07 | Lihat Riwayat Donor dan Status Jeda | Pendonor | 🔄 |
+| UC-05 | Lihat dan Cari Permintaan Darah Aktif | Pendonor | ✅ |
+| UC-06 | Lihat dan Buat Jadwal Donor | Pendonor | ✅ |
+| UC-07 | Lihat Riwayat Donor dan Status Jeda | Pendonor | ✅ |
 | UC-08 | Lihat dan Cari Stok Darah | Pemohon | ✅ |
-| UC-09 | Kelola Permintaan Darah | Pemohon | ⏳ |
-| UC-10 | Unggah Surat Pengantar | Pemohon | ⏳ |
-| UC-11 | Simpan dan Buka File Lokal | Pendonor, Pemohon, Admin | ⏳ |
+| UC-09 | Kelola Permintaan Darah | Pemohon | ✅ |
+| UC-10 | Unggah Surat Pengantar | Pemohon | ✅ |
+| UC-11 | Simpan dan Buka File Lokal | Pendonor, Pemohon, Admin | ✅ |
 | UC-12 | Kelola Data Pendonor | Admin | ✅ |
 | UC-13 | Verifikasi Pendonor | Admin | ✅ |
 | UC-14 | Kelola Stok Darah | Admin | ✅ |
-| UC-15 | Verifikasi Permintaan Darah | Admin | ⏳ |
-| UC-16 | Kelola Jadwal Donor | Admin | ⏳ |
-| UC-17 | Kelola Riwayat Donor | Admin | ⏳ |
+| UC-15 | Verifikasi Permintaan Darah | Admin | ✅ |
+| UC-16 | Kelola Jadwal Donor | Admin | ✅ |
+| UC-17 | Kelola Riwayat Donor | Admin | ✅ |
 
-UC-07 sebagian selesai: status jeda donor sudah tampil di Beranda Pendonor, halaman riwayat belum dibuat.
+Status jeda donor ditampilkan di Beranda Pendonor, sedangkan daftar riwayat ada di menu Riwayat Donor.
 
 ## 9. Matriks CRUDS
 
@@ -156,19 +157,21 @@ Endpoint dengan prefix `/api`:
 |---|---|---|---|---|---|---|
 | Data Pendonor | `POST /pendonor` | `GET /pendonor`, `GET /pendonor/{id}` | `PUT /pendonor/{id}` | `DELETE /pendonor/{id}` | `?cari=&golongan=&status=` | ✅ |
 | Stok Darah | `POST /stok` | `GET /stok`, `GET /stok/{id}` | `PUT /stok/{id}` | `DELETE /stok/{id}` | `?cari=` | ✅ |
-| Permintaan Darah | `POST /permintaan` | `GET /permintaan` | `PUT /permintaan/{id}` | `DELETE /permintaan/{id}` | `?q=`, `?status=` | ⏳ |
-| Jadwal Donor | `POST /jadwal` | `GET /jadwal` | `PUT /jadwal/{id}` | `DELETE /jadwal/{id}` | `?q=` | ⏳ |
-| Riwayat Donor | `POST /riwayat` | `GET /riwayat` | `PUT /riwayat/{id}` | `DELETE /riwayat/{id}` | `?q=` | ⏳ |
+| Permintaan Darah | `POST /permintaan` (multipart) | `GET /permintaan`, `GET /permintaan/{id}` | `PUT /permintaan/{id}` (multipart) | `DELETE /permintaan/{id}` | `?cari=&status=` | ✅ |
+| Jadwal Donor | `POST /jadwal` | `GET /jadwal`, `GET /jadwal/{id}` | `PUT /jadwal/{id}` | `DELETE /jadwal/{id}` | `?cari=&status=` | ✅ |
+| Riwayat Donor | `POST /riwayat` | `GET /riwayat`, `GET /riwayat/{id}` | `PUT /riwayat/{id}` | `DELETE /riwayat/{id}` | `?cari=&status=` | ✅ |
 
-Endpoint tambahan: verifikasi pendonor (`PUT /pendonor/{id}/verifikasi`, selesai), persetujuan, penolakan, dan penandaan terpenuhi untuk permintaan darah, serta unduh surat pengantar. Daftar lengkap ada di repositori API.
+Pencarian di aplikasi menyaring daftar yang sudah dimuat dari API (pola UCP2). Parameter `?cari=` juga tersedia di API.
+
+Endpoint tambahan: verifikasi pendonor (`PUT /pendonor/{id}/verifikasi`), permintaan aktif untuk Pendonor (`GET /permintaan/aktif`), persetujuan, penolakan, dan penandaan terpenuhi (`PUT /permintaan/{id}/setujui`, `/tolak`, `/terpenuhi`), serta unduh surat pengantar (`GET /permintaan/{id}/surat`). Daftar lengkap ada di repositori API.
 
 **Hak akses:**
 
-- Admin mengelola Data Pendonor, Stok Darah, Jadwal Donor, dan Riwayat Donor.
+- Admin mengelola Data Pendonor, Stok Darah, Jadwal Donor, dan Riwayat Donor, serta memverifikasi permintaan darah.
 - Pemohon hanya dapat melihat dan mencari stok darah.
-- Pemohon hanya dapat mengubah atau menghapus permintaannya sendiri selama statusnya masih `menunggu`.
-- Pendonor membuat jadwal pribadi dan hanya melihat riwayat miliknya.
-- Data yang masih dirujuk tabel lain tidak dapat dihapus.
+- Pemohon hanya dapat mengubah atau menghapus permintaannya sendiri selama statusnya masih `menunggu`. Admin hanya dapat menghapus permintaan berstatus `ditolak`.
+- Pendonor melihat jadwal kegiatan, serta membuat, mengubah, dan menghapus jadwal pribadi miliknya. Pendonor hanya melihat riwayat miliknya.
+- Data yang masih dirujuk tabel lain tidak dapat dihapus (pesan dari server ditampilkan di aplikasi).
 
 ## 10. Entitas Basis Data
 
@@ -180,9 +183,9 @@ Endpoint tambahan: verifikasi pendonor (`PUT /pendonor/{id}/verifikasi`, selesai
 | `stok_darah` | golongan darah (unik), jumlah kantong, batas minimum | Tanpa foreign key, terhubung secara logika lewat golongan darah |
 | `permintaan_darah` | golongan darah, jumlah kantong, jumlah disalurkan, lokasi, path surat, status | Milik 1 `pemohon`, diverifikasi 1 `admin` |
 | `jadwal_donor` | lokasi, alamat, tanggal, waktu, kuota, status | Dibuat 1 `admin` (kegiatan) atau 1 `pendonor` (pribadi) |
-| `riwayat_donor` | golongan darah, jumlah kantong, tanggal donor, status hasil | Milik 1 `pendonor`, dapat merujuk 1 `jadwal_donor` dan 1 `permintaan_darah` |
+| `riwayat_donor` | golongan darah, jumlah kantong, tanggal donor, status hasil | Milik 1 `pendonor`, dapat merujuk 1 `jadwal_donor` (jadwal terkait) dan 1 `permintaan_darah` (permintaan terkait) |
 
-Refresh token bersifat stateless (JWT) sehingga tidak disimpan dalam tabel.
+Refresh token bersifat stateless (JWT) sehingga tidak disimpan dalam tabel. Dokumen Pendonor tidak memiliki tabel karena hanya disimpan di perangkat.
 
 **Aturan Penyaluran Sesuai Stok:** jumlah disalurkan = nilai terkecil antara jumlah diminta dan stok tersedia. Proses ini dijalankan dalam satu transaksi. Jika stok golongan darah yang diminta 0, permintaan tidak dapat disetujui.
 
@@ -193,13 +196,13 @@ Struktur folder (MVVM, mengikuti pola praktikum):
 ```
 0171_Hemora/
 ├── app/src/main/java/com/example/hemora/
-│   ├── apiservice/      # Interface Retrofit per fitur (auth, profil, stok, pendonor)
+│   ├── apiservice/      # Interface Retrofit per fitur (auth, profil, stok, pendonor, permintaan, riwayat, jadwal)
 │   ├── modeldata/       # Data class request dan response
-│   ├── repositori/      # ContainerApp, SessionManager, dan repository per fitur
+│   ├── repositori/      # ContainerApp, SessionManager, PenyimpananLokal, PenyimpananDokumen, repository per fitur
 │   ├── uicontroller/    # PetaNavigasi dan folder route/ (Destinasi tiap halaman)
 │   ├── ui/theme/        # Warna, tipografi, tema
-│   ├── util/            # Validasi input dan format waktu
-│   ├── view/            # Halaman dan komponen Jetpack Compose
+│   ├── util/            # Validasi input, format waktu dan tanggal, pembaca pesan error API
+│   ├── view/            # Halaman dan komponen Jetpack Compose (termasuk dropdown, DatePicker, TimePicker)
 │   ├── viewmodel/       # ViewModel per fitur dan PenyediaViewModel
 │   └── MainActivity.kt
 ├── docs/
@@ -213,7 +216,8 @@ Struktur folder (MVVM, mengikuti pola praktikum):
 1. Jalankan backend [0171_API_Hemora](https://github.com/irfanalarib/0171_API_Hemora) sesuai petunjuk di repositori tersebut (server berjalan di port 3000).
 2. Buka folder proyek ini di Android Studio, lalu tunggu Gradle Sync selesai.
 3. Jalankan aplikasi di emulator. Aplikasi mengakses API melalui `http://10.0.2.2:3000/api/` (alamat localhost laptop dari emulator), diatur di `repositori/ContainerApp.kt`.
-4. Akun Admin untuk demo: `admin@hemora.com` / `admin12345`. Akun Pendonor dan Pemohon dibuat lewat halaman Register.
+4. Akun Admin untuk demo: `admin@hemora.com` / `admin12345`. Akun Pendonor dan Pemohon dibuat lewat halaman Register (Pendonor juga dapat ditambahkan Admin lewat menu Data Pendonor).
+5. Untuk menguji unggah surat dan dokumen, masukkan file JPG/PNG/PDF ke folder Download emulator, misalnya dengan `adb push file.png /sdcard/Download/`.
 
 ## 13. Progress Mingguan
 
@@ -252,12 +256,27 @@ Kewajiban pedoman: minimal satu progress per minggu, disertai commit.
 - **Beranda per Peran dan Profil** (`0e32b75`–`6e4693d`): Model, service, dan repository profil, kartu status verifikasi dan jeda donor 60 hari untuk Pendonor, kartu menu sesuai peran, serta halaman Perbarui Profil untuk Pendonor dan Pemohon.
 - **Stok Darah (CRUDS)** (`f269b5e`–`bcb7d1c`): Daftar dan pencarian stok untuk Pemohon, kelola stok (tambah, detail, ubah, hapus dengan konfirmasi) untuk Admin, label Stok Menipis, dan peringatan stok menipis di Dashboard Admin.
 - **Data Pendonor (CRUDS) dan Verifikasi** (`83eb450`–`9a347be`): Daftar pendonor dengan pencarian nama/email serta filter golongan darah dan status verifikasi, tambah pendonor dengan kata sandi awal, detail, ubah, hapus, dan verifikasi/tolak pendonor.
+- **Dokumentasi Progress** (`8e043dc`): Pelengkapan progress Minggu 3 sampai 5 dan status fitur di README.
+- **Lapisan Data Permintaan Darah** (`ef4ace6`–`33f8e8c`): Model permintaan, ServiceApiPermintaan dengan multipart dan unduh surat, RepositoryPermintaan, PenyimpananLokal untuk salin dan simpan surat, serta ViewModel daftar, tambah, detail, dan ubah permintaan.
+
+### Minggu 6 (21 Desember 2026 – 27 Desember 2026)
+
+- **Permintaan Darah Pemohon** (`c201074`–`030dae5`): Daftar dan pencarian permintaan, buat permintaan dengan foto surat pengantar (JPG/PNG maksimal 2 MB), detail, buka surat di dalam aplikasi, ubah dan ganti surat, serta hapus saat status menunggu.
+- **Verifikasi Permintaan dan Permintaan Aktif** (`622a8ef`–`18d89c8`): Admin menyetujui permintaan sesuai stok tersedia (jumlah diminta dan disalurkan tampil di dialog), menolak, menandai terpenuhi, dan menghapus permintaan ditolak. Pendonor melihat dan mencari permintaan aktif tanpa data pribadi Pemohon.
+- **Lapisan Data Riwayat Donor** (`040016c`–`d4e611e`): Model, ServiceApiRiwayat, RepositoryRiwayat, dan helper pembaca pesan error dari API.
+- **Riwayat Donor (CRUDS)** (`5349389`–`2823b71`): Admin mencatat riwayat dengan pilihan pendonor terverifikasi, status hasil berhasil/gagal/tidak layak, validasi tanggal, detail, ubah, dan hapus. Penolakan karena jeda, stok belum tersedia, atau stok minus ditampilkan sesuai pesan server. Pendonor melihat riwayat miliknya.
+- **Jadwal Donor (CRUDS)** (`61b2aa8`–`677cb3f`): Admin mengelola jadwal kegiatan (kuota dan status), Pendonor melihat jadwal kegiatan serta membuat, mengubah, dan menghapus jadwal pribadi dengan pemeriksaan verifikasi dan jeda 60 hari.
+- **Dokumen Saya** (`6ac29e9`–`1392e5c`): Pendonor menyimpan dokumen JPG/PNG/PDF di penyimpanan aplikasi, membuka gambar dan PDF di dalam aplikasi, serta menghapus dokumen.
+- **Keamanan Logging** (`0e3b30e`): Logging OkHttp diubah ke BASIC agar kata sandi dan token tidak tercetak di Logcat.
+- **Penyempurnaan Form Jadwal** (`ca012d8`–`ea4a5b1`): Komponen dropdown, DatePicker, dan TimePicker 24 jam. Tanggal jadwal dipilih lewat kalender (tanggal yang sudah lewat tidak dapat dipilih), waktu lewat TimePicker berformat HH:MM, dan status jadwal lewat dropdown. Validasi di ViewModel dan API tetap berlaku.
+- **Dokumen per Akun** (`57090db`, `16da2f0`): Folder dokumen dipisah per akun Pendonor berdasarkan id pengguna dari token, sehingga akun lain di perangkat yang sama tidak melihat dokumen tersebut.
+- **Penyempurnaan Form Riwayat** (`bbad940`–`35c71e3`): Pendonor, status hasil, jadwal terkait (jadwal kegiatan dan jadwal pribadi pendonor yang dipilih, tanpa yang dibatalkan), dan permintaan terkait (disetujui atau terpenuhi) dipilih lewat dropdown. Tanggal donor dipilih lewat kalender (tanggal sesudah hari ini tidak dapat dipilih).
 
 ## 14. Rencana Pengerjaan
 
 Target: minimal 30 commit, dikerjakan bertahap. Pekerjaan backend ada di repositori [0171_API_Hemora](https://github.com/irfanalarib/0171_API_Hemora).
 
-Keterangan: ⏳ Belum dikerjakan · 🔄 Sedang dikerjakan · ✅ Selesai
+Keterangan: ⏳ Belum selesai · ✅ Selesai
 
 | No | Kelompok pekerjaan | Perkiraan commit | Target minggu | Status |
 |---|---|---|---|---|
@@ -271,14 +290,14 @@ Keterangan: ⏳ Belum dikerjakan · 🔄 Sedang dikerjakan · ✅ Selesai
 | 8 | Dashboard per peran dan peringatan stok menipis | 2 | 4 | ✅ |
 | 9 | CRUDS Data Pendonor dan verifikasi pendonor | 3 | 4 | ✅ |
 | 10 | CRUDS Stok Darah | 2 | 4 | ✅ |
-| 11 | CRUDS Permintaan Darah dan unggah surat pengantar | 3 | 5 | ⏳ |
-| 12 | Verifikasi permintaan darah (Admin) | 2 | 5 | ⏳ |
-| 13 | Jadwal Donor (Admin) dan jadwal pribadi (Pendonor) | 3 | 5 | ⏳ |
-| 14 | Riwayat Donor dan status jeda | 3 | 6 | 🔄 |
-| 15 | Lihat dan cari permintaan aktif dan stok darah | 2 | 6 | 🔄 |
-| 16 | File storage lokal (simpan dan buka file) | 2 | 6 | ⏳ |
-| 17 | Validasi input, penanganan error, dan penyempurnaan UI | 2 | 6 | 🔄 |
-| 18 | Pengujian dan perbaikan bug | 2 | 6 | ⏳ |
+| 11 | CRUDS Permintaan Darah dan unggah surat pengantar | 3 | 5 | ✅ |
+| 12 | Verifikasi permintaan darah (Admin) | 2 | 5 | ✅ |
+| 13 | Jadwal Donor (Admin) dan jadwal pribadi (Pendonor) | 3 | 5 | ✅ |
+| 14 | Riwayat Donor dan status jeda | 3 | 6 | ✅ |
+| 15 | Lihat dan cari permintaan aktif dan stok darah | 2 | 6 | ✅ |
+| 16 | File storage lokal (simpan dan buka file) | 2 | 6 | ✅ |
+| 17 | Validasi input, penanganan error, dan penyempurnaan UI | 2 | 7 | ⏳ (validasi, penanganan error, DatePicker, TimePicker, dan dropdown selesai; penyempurnaan tampilan lain di Minggu 7) |
+| 18 | Pengujian dan perbaikan bug | 2 | 7 | ⏳ (uji per fitur selesai, uji alur akhir tiga peran di Minggu 7) |
 | 19 | README final: status fitur dan cara menjalankan | 1 | 7 | ⏳ |
 
 **Jadwal minggu:**
