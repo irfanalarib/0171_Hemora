@@ -2,7 +2,9 @@
 
 import androidx.annotation.StringRes
 import com.example.hemora.R
+import com.example.hemora.viewmodel.JenisJadwal
 import com.example.hemora.viewmodel.StatusHasil
+import com.example.hemora.viewmodel.StatusJadwal
 import com.example.hemora.viewmodel.StatusPermintaan
 import com.example.hemora.viewmodel.StatusVerifikasi
 
@@ -33,3 +35,18 @@ fun labelStatusHasil(status: String?): Int = when (status) {
     StatusHasil.TIDAK_LAYAK -> R.string.hasil_tidak_layak
     else -> R.string.strip
 }
+
+// # Mengubah nilai status_jadwal menjadi teks tampilan
+@StringRes
+fun labelStatusJadwal(status: String?): Int = when (status) {
+    StatusJadwal.AKTIF -> R.string.status_aktif
+    StatusJadwal.PENUH -> R.string.status_penuh
+    StatusJadwal.SELESAI -> R.string.status_selesai
+    StatusJadwal.DIBATALKAN -> R.string.status_dibatalkan
+    else -> R.string.strip
+}
+
+// # Mengubah jenis jadwal menjadi teks tampilan
+@StringRes
+fun labelJenisJadwal(jenis: String?): Int =
+    if (jenis == JenisJadwal.PRIBADI) R.string.jenis_pribadi else R.string.jenis_kegiatan
