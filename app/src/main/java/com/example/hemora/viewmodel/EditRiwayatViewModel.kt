@@ -7,6 +7,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.hemora.R
+import com.example.hemora.modeldata.JadwalData
+import com.example.hemora.modeldata.PermintaanData
+import com.example.hemora.repositori.RepositoryJadwal
+import com.example.hemora.repositori.RepositoryPermintaan
 import com.example.hemora.repositori.RepositoryRiwayat
 import com.example.hemora.uicontroller.route.DestinasiEditRiwayat
 import com.example.hemora.util.pesanServer
@@ -15,12 +19,20 @@ import kotlinx.coroutines.launch
 // # ViewModel ubah riwayat donor; pendonor tidak dapat diganti (UC-17)
 class EditRiwayatViewModel(
     savedStateHandle: SavedStateHandle,
-    private val repositoryRiwayat: RepositoryRiwayat
+    private val repositoryRiwayat: RepositoryRiwayat,
+    private val repositoryJadwal: RepositoryJadwal,
+    private val repositoryPermintaan: RepositoryPermintaan
 ) : ViewModel() {
 
     private val idRiwayat: Int = checkNotNull(savedStateHandle[DestinasiEditRiwayat.itemIdArg])
 
     var uiStateRiwayat by mutableStateOf(UIStateRiwayat())
+        private set
+
+    var daftarJadwal: List<JadwalData> by mutableStateOf(emptyList())
+        private set
+
+    var daftarPermintaan: List<PermintaanData> by mutableStateOf(emptyList())
         private set
 
     init {
@@ -36,6 +48,8 @@ class EditRiwayatViewModel(
             } catch (e: Exception) {
                 UIStateRiwayat(pesanError = R.string.gagal_koneksi)
             }
+            daftarJadwal = muatJadwalTerkait(repositoryJadwal)
+            daftarPermintaan = muatPermintaanTerkait(repositoryPermintaan)
         }
     }
 
