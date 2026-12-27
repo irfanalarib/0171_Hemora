@@ -3,6 +3,7 @@
 import android.app.Application
 import android.content.Context
 import com.example.hemora.apiservice.ServiceApiAuth
+import com.example.hemora.apiservice.ServiceApiJadwal
 import com.example.hemora.apiservice.ServiceApiPendonor
 import com.example.hemora.apiservice.ServiceApiPermintaan
 import com.example.hemora.apiservice.ServiceApiProfil
@@ -30,6 +31,7 @@ interface ContainerApp {
     val repositoryPendonor: RepositoryPendonor
     val repositoryPermintaan: RepositoryPermintaan
     val repositoryRiwayat: RepositoryRiwayat
+    val repositoryJadwal: RepositoryJadwal
     val sessionManager: SessionManager
     val penyimpananLokal: PenyimpananLokal
 }
@@ -130,6 +132,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         retrofit.create(ServiceApiRiwayat::class.java)
     }
 
+    private val serviceApiJadwal: ServiceApiJadwal by lazy {
+        retrofit.create(ServiceApiJadwal::class.java)
+    }
+
     override val repositoryAuth: RepositoryAuth by lazy {
         JaringanRepositoryAuth(retrofitService)
     }
@@ -152,6 +158,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val repositoryRiwayat: RepositoryRiwayat by lazy {
         JaringanRepositoryRiwayat(serviceApiRiwayat)
+    }
+
+    override val repositoryJadwal: RepositoryJadwal by lazy {
+        JaringanRepositoryJadwal(serviceApiJadwal)
     }
 }
 
