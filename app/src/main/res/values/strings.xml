@@ -248,4 +248,5 @@
     <string name="error_format_waktu">Format waktu harus HH:MM</string>
     <string name="label_tanggal">Tanggal</string>
     <string name="label_waktu">Waktu</string>
+    <string name="info_dokumen_lokal">Dokumen hanya disimpan di perangkat ini dan tidak diunggah ke server.</string>
 </resources>
