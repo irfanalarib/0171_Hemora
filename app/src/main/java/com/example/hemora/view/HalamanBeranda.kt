@@ -67,6 +67,7 @@ fun BerandaScreen(
     navigateToKelolaRiwayat: () -> Unit = {},
     navigateToJadwal: () -> Unit = {},
     navigateToKelolaJadwal: () -> Unit = {},
+    navigateToDokumen: () -> Unit = {},
     viewModel: BerandaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     var logoutDialogVisible by rememberSaveable { mutableStateOf(false) }
@@ -158,7 +159,8 @@ fun BerandaScreen(
                             navigateToRiwayatSaya = navigateToRiwayatSaya,
                             navigateToKelolaRiwayat = navigateToKelolaRiwayat,
                             navigateToJadwal = navigateToJadwal,
-                            navigateToKelolaJadwal = navigateToKelolaJadwal
+                            navigateToKelolaJadwal = navigateToKelolaJadwal,
+                            navigateToDokumen = navigateToDokumen
                         )
                     )
                 }
@@ -281,7 +283,7 @@ private fun KartuPeringatanStok(
     }
 }
 
-// # Daftar kartu menu per peran; menu tanpa aksi tampil nonaktif
+// # Daftar kartu menu per peran
 private fun daftarMenuPeran(
     peran: String,
     navigateToProfil: () -> Unit,
@@ -294,14 +296,15 @@ private fun daftarMenuPeran(
     navigateToRiwayatSaya: () -> Unit,
     navigateToKelolaRiwayat: () -> Unit,
     navigateToJadwal: () -> Unit,
-    navigateToKelolaJadwal: () -> Unit
+    navigateToKelolaJadwal: () -> Unit,
+    navigateToDokumen: () -> Unit
 ): List<ItemMenu> =
     when (peran) {
         SessionManager.PERAN_PENDONOR -> listOf(
             ItemMenu(R.string.menu_permintaan_aktif, Icons.Default.Bloodtype, navigateToPermintaanAktif),
             ItemMenu(R.string.menu_jadwal, Icons.Default.Event, navigateToJadwal),
             ItemMenu(R.string.menu_riwayat, Icons.Default.History, navigateToRiwayatSaya),
-            ItemMenu(R.string.menu_dokumen, Icons.Default.Folder),
+            ItemMenu(R.string.menu_dokumen, Icons.Default.Folder, navigateToDokumen),
             ItemMenu(R.string.menu_profil, Icons.Default.Person, navigateToProfil)
         )
         SessionManager.PERAN_PEMOHON -> listOf(
