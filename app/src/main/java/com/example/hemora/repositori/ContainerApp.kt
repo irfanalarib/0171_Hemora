@@ -51,7 +51,7 @@ class DefaultContainerApp(context: Context) : ContainerApp {
     }
 
     override val penyimpananDokumen: PenyimpananDokumen by lazy {
-        PenyimpananDokumen(context)
+        PenyimpananDokumen(context, sessionManager)
     }
 
     // # Menyisipkan header Authorization: Bearer <access token> (REQ-11)

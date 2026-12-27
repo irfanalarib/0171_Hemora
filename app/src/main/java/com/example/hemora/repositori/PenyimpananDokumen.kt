@@ -13,8 +13,11 @@ sealed interface HasilSimpanDokumen {
     object Gagal : HasilSimpanDokumen
 }
 
-// # Dokumen Pendonor (JPG/PNG/PDF) hanya disimpan di app-specific storage (UC-11)
-class PenyimpananDokumen(private val context: Context) {
+// # Dokumen Pendonor (JPG/PNG/PDF) hanya disimpan di app-specific storage, dipisah per akun (UC-11)
+class PenyimpananDokumen(
+    private val context: Context,
+    private val sessionManager: SessionManager
+) {
 
     companion object {
         // # TAMBAHAN: batas 2 MB disamakan dengan surat pengantar
@@ -34,8 +37,12 @@ class PenyimpananDokumen(private val context: Context) {
         fun isPdf(file: File): Boolean = file.extension.equals("pdf", ignoreCase = true)
     }
 
+    // # TAMBAHAN: folder per akun (peran_id) agar akun lain di perangkat yang sama tidak melihat dokumen ini
     private val folder: File
-        get() = File(context.filesDir, "dokumen").apply { mkdirs() }
+        get() {
+            val akun = "${sessionManager.getPeran()}_${sessionManager.getIdPengguna() ?: "umum"}"
+            return File(context.filesDir, "dokumen/$akun").apply { mkdirs() }
+        }
 
     // # Daftar dokumen tersimpan, terbaru di atas
     fun daftar(): List<File> =
