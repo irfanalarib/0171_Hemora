@@ -11,19 +11,26 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.hemora.repositori.AplikasiHemora
 import com.example.hemora.uicontroller.route.DestinasiBeranda
+import com.example.hemora.uicontroller.route.DestinasiDetailJadwal
+import com.example.hemora.uicontroller.route.DestinasiDetailKelolaJadwal
 import com.example.hemora.uicontroller.route.DestinasiDetailKelolaPermintaan
 import com.example.hemora.uicontroller.route.DestinasiDetailPendonor
 import com.example.hemora.uicontroller.route.DestinasiDetailPermintaan
 import com.example.hemora.uicontroller.route.DestinasiDetailRiwayat
 import com.example.hemora.uicontroller.route.DestinasiDetailStok
+import com.example.hemora.uicontroller.route.DestinasiEditJadwal
 import com.example.hemora.uicontroller.route.DestinasiEditPendonor
 import com.example.hemora.uicontroller.route.DestinasiEditPermintaan
 import com.example.hemora.uicontroller.route.DestinasiEditRiwayat
 import com.example.hemora.uicontroller.route.DestinasiEditStok
+import com.example.hemora.uicontroller.route.DestinasiEntryJadwal
+import com.example.hemora.uicontroller.route.DestinasiEntryJadwalPribadi
 import com.example.hemora.uicontroller.route.DestinasiEntryPendonor
 import com.example.hemora.uicontroller.route.DestinasiEntryPermintaan
 import com.example.hemora.uicontroller.route.DestinasiEntryRiwayat
 import com.example.hemora.uicontroller.route.DestinasiEntryStok
+import com.example.hemora.uicontroller.route.DestinasiJadwal
+import com.example.hemora.uicontroller.route.DestinasiKelolaJadwal
 import com.example.hemora.uicontroller.route.DestinasiKelolaPermintaan
 import com.example.hemora.uicontroller.route.DestinasiKelolaRiwayat
 import com.example.hemora.uicontroller.route.DestinasiKelolaStok
@@ -36,18 +43,22 @@ import com.example.hemora.uicontroller.route.DestinasiRegister
 import com.example.hemora.uicontroller.route.DestinasiRiwayatSaya
 import com.example.hemora.uicontroller.route.DestinasiStok
 import com.example.hemora.view.BerandaScreen
+import com.example.hemora.view.DetailJadwalScreen
 import com.example.hemora.view.DetailPendonorScreen
 import com.example.hemora.view.DetailPermintaanScreen
 import com.example.hemora.view.DetailRiwayatScreen
 import com.example.hemora.view.DetailStokScreen
+import com.example.hemora.view.EditJadwalScreen
 import com.example.hemora.view.EditPendonorScreen
 import com.example.hemora.view.EditPermintaanScreen
 import com.example.hemora.view.EditRiwayatScreen
 import com.example.hemora.view.EditStokScreen
+import com.example.hemora.view.EntryJadwalScreen
 import com.example.hemora.view.EntryPendonorScreen
 import com.example.hemora.view.EntryPermintaanScreen
 import com.example.hemora.view.EntryRiwayatScreen
 import com.example.hemora.view.EntryStokScreen
+import com.example.hemora.view.JadwalScreen
 import com.example.hemora.view.LoginScreen
 import com.example.hemora.view.PendonorScreen
 import com.example.hemora.view.PermintaanAktifScreen
@@ -128,7 +139,9 @@ fun HostNavigasi(
                 navigateToKelolaPermintaan = { navController.navigate(DestinasiKelolaPermintaan.route) },
                 navigateToPermintaanAktif = { navController.navigate(DestinasiPermintaanAktif.route) },
                 navigateToRiwayatSaya = { navController.navigate(DestinasiRiwayatSaya.route) },
-                navigateToKelolaRiwayat = { navController.navigate(DestinasiKelolaRiwayat.route) }
+                navigateToKelolaRiwayat = { navController.navigate(DestinasiKelolaRiwayat.route) },
+                navigateToJadwal = { navController.navigate(DestinasiJadwal.route) },
+                navigateToKelolaJadwal = { navController.navigate(DestinasiKelolaJadwal.route) }
             )
         }
 
@@ -365,6 +378,91 @@ fun HostNavigasi(
         ) {
             EditRiwayatScreen(
                 navigateBack = { navController.popBackStack(DestinasiKelolaRiwayat.route, inclusive = false) },
+                onNavigateUp = { navController.navigateUp() }
+            )
+        }
+
+        // # Jadwal Donor (Pendonor)
+        composable(DestinasiJadwal.route) {
+            JadwalScreen(
+                untukAdmin = false,
+                navigateBack = { navController.popBackStack() },
+                onSesiHabis = keLoginDanHapusRiwayat,
+                navigateToEntry = { navController.navigate(DestinasiEntryJadwalPribadi.route) },
+                navigateToDetail = { navController.navigate("${DestinasiDetailJadwal.route}/$it") }
+            )
+        }
+
+        // # Kelola Jadwal (Admin)
+        composable(DestinasiKelolaJadwal.route) {
+            JadwalScreen(
+                untukAdmin = true,
+                navigateBack = { navController.popBackStack() },
+                onSesiHabis = keLoginDanHapusRiwayat,
+                navigateToEntry = { navController.navigate(DestinasiEntryJadwal.route) },
+                navigateToDetail = { navController.navigate("${DestinasiDetailKelolaJadwal.route}/$it") }
+            )
+        }
+
+        // # Tambah Jadwal Kegiatan (Admin)
+        composable(DestinasiEntryJadwal.route) {
+            EntryJadwalScreen(
+                pribadi = false,
+                navigateBack = { navController.popBackStack() },
+                onNavigateUp = { navController.navigateUp() }
+            )
+        }
+
+        // # Buat Jadwal Pribadi (Pendonor)
+        composable(DestinasiEntryJadwalPribadi.route) {
+            EntryJadwalScreen(
+                pribadi = true,
+                navigateBack = { navController.popBackStack() },
+                onNavigateUp = { navController.navigateUp() }
+            )
+        }
+
+        // # Detail Jadwal (Pendonor)
+        composable(
+            route = DestinasiDetailJadwal.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetailJadwal.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            DetailJadwalScreen(
+                untukAdmin = false,
+                navigateToEdit = { navController.navigate("${DestinasiEditJadwal.route}/$it") },
+                navigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // # Detail Jadwal (Admin)
+        composable(
+            route = DestinasiDetailKelolaJadwal.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiDetailKelolaJadwal.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            DetailJadwalScreen(
+                untukAdmin = true,
+                navigateToEdit = { navController.navigate("${DestinasiEditJadwal.route}/$it") },
+                navigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // # Ubah Jadwal: kembali ke daftar asal (Kelola Jadwal atau Jadwal Donor)
+        composable(
+            route = DestinasiEditJadwal.routeWithArgs,
+            arguments = listOf(navArgument(DestinasiEditJadwal.itemIdArg) {
+                type = NavType.IntType
+            })
+        ) {
+            EditJadwalScreen(
+                navigateBack = {
+                    if (!navController.popBackStack(DestinasiKelolaJadwal.route, inclusive = false)) {
+                        navController.popBackStack(DestinasiJadwal.route, inclusive = false)
+                    }
+                },
                 onNavigateUp = { navController.navigateUp() }
             )
         }
