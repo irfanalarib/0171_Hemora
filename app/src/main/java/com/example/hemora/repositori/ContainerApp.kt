@@ -34,6 +34,7 @@ interface ContainerApp {
     val repositoryJadwal: RepositoryJadwal
     val sessionManager: SessionManager
     val penyimpananLokal: PenyimpananLokal
+    val penyimpananDokumen: PenyimpananDokumen
 }
 
 // # Implementasi container: Retrofit, OkHttp (token + logging), SessionManager, dan penyimpanan lokal
@@ -47,6 +48,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val penyimpananLokal: PenyimpananLokal by lazy {
         PenyimpananLokal(context)
+    }
+
+    override val penyimpananDokumen: PenyimpananDokumen by lazy {
+        PenyimpananDokumen(context)
     }
 
     // # Menyisipkan header Authorization: Bearer <access token> (REQ-11)
