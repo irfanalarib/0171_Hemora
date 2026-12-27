@@ -2,16 +2,13 @@
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -29,9 +26,7 @@ import com.example.hemora.viewmodel.StatusJadwal
 import com.example.hemora.viewmodel.UIStateJadwal
 import com.example.hemora.viewmodel.errorTanggalJadwal
 import com.example.hemora.viewmodel.errorWaktuJadwal
-
-// # Panjang teks waktu HH:MM
-private const val PANJANG_WAKTU = 5
+import java.time.LocalDate
 
 // # Body form tambah dan ubah jadwal; TAMBAHAN (NFR Safety): pesan server dan indikator loading
 @Composable
@@ -73,24 +68,7 @@ fun EntryJadwalBody(
     }
 }
 
-// # Baris RadioButton status jadwal (pola DataJK Prak6)
-@Composable
-private fun PilihanStatusJadwal(
-    teks: String,
-    terpilih: Boolean,
-    onPilih: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.selectable(selected = terpilih, onClick = onPilih)
-    ) {
-        RadioButton(selected = terpilih, onClick = onPilih)
-        Text(text = teks)
-    }
-}
-
-// # Form jadwal: lokasi, alamat, tanggal, waktu; kuota dan status hanya untuk jadwal kegiatan
+// # Form jadwal: lokasi, alamat, tanggal (DatePicker), waktu (TimePicker); kuota dan status hanya untuk kegiatan
 @Composable
 fun FormJadwal(
     detailJadwal: DetailJadwal,
@@ -119,26 +97,20 @@ fun FormJadwal(
             label = { Text(stringResource(R.string.alamat_lokasi)) },
             modifier = Modifier.fillMaxWidth()
         )
-        OutlinedTextField(
-            value = detailJadwal.tanggalJadwal,
-            onValueChange = { onValueChange(detailJadwal.copy(tanggalJadwal = it.take(10))) },
-            label = { Text(stringResource(R.string.tanggal_jadwal)) },
-            isError = errorTanggal != null,
-            supportingText = {
-                errorTanggal?.let { Text(stringResource(it)) }
-            },
-            singleLine = true,
+        // # Tanggal sebelum hari ini tidak dapat dipilih (validasi tetap di ViewModel dan API)
+        KolomTanggal(
+            label = stringResource(R.string.label_tanggal),
+            tanggal = detailJadwal.tanggalJadwal,
+            onTanggalChange = { onValueChange(detailJadwal.copy(tanggalJadwal = it)) },
+            bolehDipilih = { !it.isBefore(LocalDate.now()) },
+            errorRes = errorTanggal,
             modifier = Modifier.fillMaxWidth()
         )
-        OutlinedTextField(
-            value = detailJadwal.waktuJadwal,
-            onValueChange = { onValueChange(detailJadwal.copy(waktuJadwal = it.take(PANJANG_WAKTU))) },
-            label = { Text(stringResource(R.string.waktu_jadwal)) },
-            isError = errorWaktu != null,
-            supportingText = {
-                errorWaktu?.let { Text(stringResource(it)) }
-            },
-            singleLine = true,
+        KolomWaktu(
+            label = stringResource(R.string.label_waktu),
+            waktu = detailJadwal.waktuJadwal,
+            onWaktuChange = { onValueChange(detailJadwal.copy(waktuJadwal = it)) },
+            errorRes = errorWaktu,
             modifier = Modifier.fillMaxWidth()
         )
         if (!pribadi) {
@@ -150,15 +122,14 @@ fun FormJadwal(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            Text(text = stringResource(R.string.status_jadwal), style = MaterialTheme.typography.titleSmall)
-            StatusJadwal.daftar.forEach { (nilai, idTeks) ->
-                PilihanStatusJadwal(
-                    teks = stringResource(idTeks),
-                    terpilih = detailJadwal.statusJadwal == nilai,
-                    onPilih = { onValueChange(detailJadwal.copy(statusJadwal = nilai)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            DropdownPilihan(
+                label = stringResource(R.string.status_jadwal),
+                pilihan = StatusJadwal.daftar,
+                terpilih = StatusJadwal.daftar.find { it.first == detailJadwal.statusJadwal },
+                teksPilihan = { stringResource(it.second) },
+                onPilih = { onValueChange(detailJadwal.copy(statusJadwal = it.first)) },
+                modifier = Modifier.fillMaxWidth()
+            )
         }
         Text(text = stringResource(R.string.required_field))
     }
