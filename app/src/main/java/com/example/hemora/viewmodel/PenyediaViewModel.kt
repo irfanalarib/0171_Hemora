@@ -126,7 +126,9 @@ object PenyediaViewModel {
         initializer {
             EntryRiwayatViewModel(
                 aplikasiHemora().container.repositoryRiwayat,
-                aplikasiHemora().container.repositoryPendonor
+                aplikasiHemora().container.repositoryPendonor,
+                aplikasiHemora().container.repositoryJadwal,
+                aplikasiHemora().container.repositoryPermintaan
             )
         }
         initializer {
@@ -138,7 +140,9 @@ object PenyediaViewModel {
         initializer {
             EditRiwayatViewModel(
                 this.createSavedStateHandle(),
-                aplikasiHemora().container.repositoryRiwayat
+                aplikasiHemora().container.repositoryRiwayat,
+                aplikasiHemora().container.repositoryJadwal,
+                aplikasiHemora().container.repositoryPermintaan
             )
         }
         initializer {
