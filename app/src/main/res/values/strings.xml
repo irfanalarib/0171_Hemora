@@ -245,4 +245,7 @@
     <string name="error_format_tanggal">Format tanggal harus YYYY-MM-DD</string>
     <string name="pendonor_terverifikasi_kosong">Belum ada pendonor terverifikasi</string>
     <string name="info_pendonor_tetap">Pendonor tidak dapat diubah. Hapus riwayat ini jika pendonor salah.</string>
+    <string name="error_format_waktu">Format waktu harus HH:MM</string>
+    <string name="label_tanggal">Tanggal</string>
+    <string name="label_waktu">Waktu</string>
 </resources>
