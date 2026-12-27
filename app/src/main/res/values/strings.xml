@@ -249,4 +249,8 @@
     <string name="label_tanggal">Tanggal</string>
     <string name="label_waktu">Waktu</string>
     <string name="info_dokumen_lokal">Dokumen hanya disimpan di perangkat ini dan tidak diunggah ke server.</string>
+    <string name="btn_pilih">Pilih</string>
+    <string name="btn_batal">Batal</string>
+    <string name="label_tanggal_donor">Tanggal Donor</string>
+    <string name="pilihan_tidak_ada">Tidak ada</string>
 </resources>
