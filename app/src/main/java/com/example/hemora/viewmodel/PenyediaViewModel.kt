@@ -141,5 +141,28 @@ object PenyediaViewModel {
                 aplikasiHemora().container.repositoryRiwayat
             )
         }
+        initializer {
+            JadwalViewModel(
+                aplikasiHemora().container.repositoryJadwal,
+                aplikasiHemora().container.sessionManager
+            )
+        }
+        initializer {
+            EntryJadwalViewModel(
+                aplikasiHemora().container.repositoryJadwal
+            )
+        }
+        initializer {
+            DetailJadwalViewModel(
+                this.createSavedStateHandle(),
+                aplikasiHemora().container.repositoryJadwal
+            )
+        }
+        initializer {
+            EditJadwalViewModel(
+                this.createSavedStateHandle(),
+                aplikasiHemora().container.repositoryJadwal
+            )
+        }
     }
 }
