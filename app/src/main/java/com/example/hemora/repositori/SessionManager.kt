@@ -1,7 +1,9 @@
-package com.example.hemora.repositori
+﻿package com.example.hemora.repositori
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Base64
+import org.json.JSONObject
 
 // # Pengelola sesi login di perangkat menggunakan SharedPreferences
 class SessionManager(context: Context) {
@@ -55,6 +57,18 @@ class SessionManager(context: Context) {
 
     // # Mengambil nama pengguna untuk sapaan di Beranda
     fun getNamaLengkap(): String = prefs.getString(KEY_NAMA, "") ?: ""
+
+    // # TAMBAHAN (UC-11): membaca id pengguna dari payload token JWT; null jika tidak terbaca
+    fun getIdPengguna(): String? {
+        val token = getRefreshToken() ?: getToken() ?: return null
+        return try {
+            val payload = token.split(".").getOrNull(1) ?: return null
+            val isi = String(Base64.decode(payload, Base64.URL_SAFE), Charsets.UTF_8)
+            JSONObject(isi).opt("id")?.toString()
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     // # Mengecek apakah pengguna sudah login (token tersedia)
     fun isLoggedIn(): Boolean = !getToken().isNullOrBlank()
