@@ -18,6 +18,7 @@ import com.example.hemora.uicontroller.route.DestinasiDetailPendonor
 import com.example.hemora.uicontroller.route.DestinasiDetailPermintaan
 import com.example.hemora.uicontroller.route.DestinasiDetailRiwayat
 import com.example.hemora.uicontroller.route.DestinasiDetailStok
+import com.example.hemora.uicontroller.route.DestinasiDokumen
 import com.example.hemora.uicontroller.route.DestinasiEditJadwal
 import com.example.hemora.uicontroller.route.DestinasiEditPendonor
 import com.example.hemora.uicontroller.route.DestinasiEditPermintaan
@@ -44,6 +45,7 @@ import com.example.hemora.uicontroller.route.DestinasiRiwayatSaya
 import com.example.hemora.uicontroller.route.DestinasiStok
 import com.example.hemora.view.BerandaScreen
 import com.example.hemora.view.DetailJadwalScreen
+import com.example.hemora.view.DokumenScreen
 import com.example.hemora.view.DetailPendonorScreen
 import com.example.hemora.view.DetailPermintaanScreen
 import com.example.hemora.view.DetailRiwayatScreen
@@ -141,7 +143,8 @@ fun HostNavigasi(
                 navigateToRiwayatSaya = { navController.navigate(DestinasiRiwayatSaya.route) },
                 navigateToKelolaRiwayat = { navController.navigate(DestinasiKelolaRiwayat.route) },
                 navigateToJadwal = { navController.navigate(DestinasiJadwal.route) },
-                navigateToKelolaJadwal = { navController.navigate(DestinasiKelolaJadwal.route) }
+                navigateToKelolaJadwal = { navController.navigate(DestinasiKelolaJadwal.route) },
+                navigateToDokumen = { navController.navigate(DestinasiDokumen.route) }
             )
         }
 
@@ -446,6 +449,13 @@ fun HostNavigasi(
             DetailJadwalScreen(
                 untukAdmin = true,
                 navigateToEdit = { navController.navigate("${DestinasiEditJadwal.route}/$it") },
+                navigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // # Dokumen Saya (Pendonor)
+        composable(DestinasiDokumen.route) {
+            DokumenScreen(
                 navigateBack = { navController.popBackStack() }
             )
         }
