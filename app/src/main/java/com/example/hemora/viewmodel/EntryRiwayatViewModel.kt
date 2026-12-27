@@ -7,10 +7,14 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.hemora.R
+import com.example.hemora.modeldata.JadwalData
 import com.example.hemora.modeldata.PendonorData
+import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.modeldata.RiwayatData
 import com.example.hemora.modeldata.RiwayatRequest
+import com.example.hemora.repositori.RepositoryJadwal
 import com.example.hemora.repositori.RepositoryPendonor
+import com.example.hemora.repositori.RepositoryPermintaan
 import com.example.hemora.repositori.RepositoryRiwayat
 import com.example.hemora.util.hariIni
 import com.example.hemora.util.keTanggal
@@ -21,7 +25,7 @@ import java.time.LocalDate
 // # Batas digit isian id jadwal/permintaan terkait
 const val MAKS_DIGIT_ID = 10
 
-// # Isi form riwayat donor
+// # Isi form riwayat donor; idJadwal dan idPermintaan kosong berarti tidak terkait
 data class DetailRiwayat(
     val id: Int = 0,
     val idPendonor: Int? = null,
@@ -91,10 +95,42 @@ fun validasiRiwayat(detail: DetailRiwayat, wajibPendonor: Boolean): Boolean =
             detail.idJadwal.idOpsionalValid() &&
             detail.idPermintaan.idOpsionalValid()
 
+// # Pilihan Jadwal Terkait: kegiatan dan jadwal pribadi pendonor terpilih, tanpa yang dibatalkan; pilihan lama tetap tampil
+fun opsiJadwalRiwayat(daftar: List<JadwalData>, idPendonor: Int?, idJadwalTerpilih: String): List<JadwalData> =
+    daftar.filter {
+        it.id.toString() == idJadwalTerpilih ||
+                (it.statusJadwal != StatusJadwal.DIBATALKAN &&
+                        (it.jenis == JenisJadwal.KEGIATAN || it.idPendonor == idPendonor))
+    }
+
+// # Pilihan Permintaan Terkait: permintaan disetujui atau terpenuhi; pilihan lama tetap tampil
+fun opsiPermintaanRiwayat(daftar: List<PermintaanData>, idPermintaanTerpilih: String): List<PermintaanData> =
+    daftar.filter {
+        it.id.toString() == idPermintaanTerpilih ||
+                it.statusPermintaan == StatusPermintaan.DISETUJUI ||
+                it.statusPermintaan == StatusPermintaan.TERPENUHI
+    }
+
+// # TAMBAHAN (UI): memuat jadwal untuk dropdown; gagal dimuat berarti daftar kosong
+suspend fun muatJadwalTerkait(repositoryJadwal: RepositoryJadwal): List<JadwalData> = try {
+    repositoryJadwal.getJadwal().body()?.data ?: emptyList()
+} catch (e: Exception) {
+    emptyList()
+}
+
+// # TAMBAHAN (UI): memuat permintaan untuk dropdown; gagal dimuat berarti daftar kosong
+suspend fun muatPermintaanTerkait(repositoryPermintaan: RepositoryPermintaan): List<PermintaanData> = try {
+    repositoryPermintaan.getPermintaan().body()?.data ?: emptyList()
+} catch (e: Exception) {
+    emptyList()
+}
+
 // # ViewModel tambah riwayat donor oleh Admin (UC-17)
 class EntryRiwayatViewModel(
     private val repositoryRiwayat: RepositoryRiwayat,
-    private val repositoryPendonor: RepositoryPendonor
+    private val repositoryPendonor: RepositoryPendonor,
+    private val repositoryJadwal: RepositoryJadwal,
+    private val repositoryPermintaan: RepositoryPermintaan
 ) : ViewModel() {
 
     var uiStateRiwayat by mutableStateOf(UIStateRiwayat())
@@ -104,8 +140,18 @@ class EntryRiwayatViewModel(
     var daftarPendonor: List<PendonorData>? by mutableStateOf(null)
         private set
 
+    var daftarJadwal: List<JadwalData> by mutableStateOf(emptyList())
+        private set
+
+    var daftarPermintaan: List<PermintaanData> by mutableStateOf(emptyList())
+        private set
+
     init {
         muatPendonor()
+        viewModelScope.launch {
+            daftarJadwal = muatJadwalTerkait(repositoryJadwal)
+            daftarPermintaan = muatPermintaanTerkait(repositoryPermintaan)
+        }
     }
 
     // # Memuat pendonor dan menyaring yang terverifikasi
@@ -130,13 +176,17 @@ class EntryRiwayatViewModel(
         )
     }
 
-    // # Memilih pendonor; golongan diisi dari data pendonor dan masih bisa dikoreksi
+    // # Memilih pendonor; golongan diisi dari data pendonor, jadwal pribadi pendonor lain dilepas
     fun pilihPendonor(pendonor: PendonorData) {
+        val detail = uiStateRiwayat.detailRiwayat
+        val jadwalLama = daftarJadwal.find { it.id.toString() == detail.idJadwal }
+        val lepasJadwal = jadwalLama?.jenis == JenisJadwal.PRIBADI && jadwalLama.idPendonor != pendonor.id
         updateUiState(
-            uiStateRiwayat.detailRiwayat.copy(
+            detail.copy(
                 idPendonor = pendonor.id,
                 namaPendonor = pendonor.namaLengkap,
-                golonganDarah = pendonor.golonganDarah
+                golonganDarah = pendonor.golonganDarah,
+                idJadwal = if (lepasJadwal) "" else detail.idJadwal
             )
         )
     }
