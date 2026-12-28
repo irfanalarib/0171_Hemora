@@ -1,14 +1,20 @@
-package com.example.hemora.ui.theme
+﻿package com.example.hemora.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// # Warna tema terang (warna utama Hemora #B91C35)
-val MerahHemora = Color(0xFFB91C35)      // # tombol, judul, warna utama
+// # Warna tema terang (warna utama Hemora #E3414E, mengikuti referensi desain)
+val MerahHemora = Color(0xFFE3414E)      // # tombol, header, warna utama
 val MerahMuda = Color(0xFFFFDADB)        // # latar kartu/kontainer
 val MerahGelap = Color(0xFF40000B)       // # teks di atas MerahMuda
 val CoklatKemerahan = Color(0xFF775657)  // # warna sekunder
 val KrimMuda = Color(0xFFFFDAD9)         // # kontainer sekunder
-val Putih = Color(0xFFFFFFFF)            // # teks di atas MerahHemora
+val Putih = Color(0xFFFFFFFF)            // # teks di atas MerahHemora dan latar halaman
+
+// # TAMBAHAN (UI): warna label status (kuning = menunggu/peringatan, hijau = terverifikasi/aman)
+val KuningMuda = Color(0xFFFFF1D6)
+val KuningTua = Color(0xFF8A5300)
+val HijauMuda = Color(0xFFDDF3E2)
+val HijauTua = Color(0xFF1E6B34)
 
 // # Warna tema gelap
 val MerahTerang = Color(0xFFFFB3B5)
