@@ -37,4 +37,10 @@
     <dimen name="garis_judul_tinggi">22dp</dimen>
     <dimen name="ikon_slogan">40dp</dimen>
     <dimen name="jarak_beranda">12dp</dimen>
+    <!-- # TAMBAHAN (UI): blok tanggal jadwal -->
+    <dimen name="lebar_blok_tanggal">60dp</dimen>
+    <dimen name="tinggi_strip_tanggal">8dp</dimen>
+    <!-- # TAMBAHAN (UI): kepala profil -->
+    <dimen name="avatar_profil">88dp</dimen>
+    <dimen name="ikon_avatar">48dp</dimen>
 </resources>
