@@ -1,13 +1,22 @@
-package com.example.hemora.view
+﻿package com.example.hemora.view
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -29,55 +38,73 @@ data class ItemMenu(
     val onClick: (() -> Unit)? = null
 )
 
-// # Satu kartu menu di Beranda: Card berisi ikon dan teks
+// # TAMBAHAN (UI): lingkaran merah muda berisi ikon merah
+@Composable
+fun LingkaranIkon(ikon: ImageVector, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(dimensionResource(R.dimen.ikon_lingkaran))
+            .background(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(imageVector = ikon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+    }
+}
+
+// # Satu kartu menu di Beranda; TAMBAHAN (UI): kartu putih tegak, ikon lingkaran di atas dan teks di bawah
 @Composable
 fun KartuMenu(item: ItemMenu, modifier: Modifier = Modifier) {
     Card(
         onClick = { item.onClick?.invoke() },
         enabled = item.onClick != null, // # abu-abu jika fitur belum tersedia
         modifier = modifier,
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_medium)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small)),
+                .fillMaxSize()
+                .padding(
+                    horizontal = dimensionResource(R.dimen.padding_small),
+                    vertical = dimensionResource(R.dimen.padding_medium)
+                ),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small), Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(
-                imageVector = item.ikon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(dimensionResource(R.dimen.icon_menu))
-            )
+            LingkaranIkon(ikon = item.ikon)
             Text(
                 text = stringResource(item.labelRes),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.labelLarge,
                 textAlign = TextAlign.Center
             )
         }
     }
 }
 
-// # Menyusun kartu menu menjadi 2 kolom per baris
+// # Menyusun kartu menu per baris (default 3 kolom); TAMBAHAN (UI): lebar kartu sama, baris yang belum penuh di tengah
 @Composable
-fun GridMenu(daftarMenu: List<ItemMenu>, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-    ) {
-        daftarMenu.chunked(2).forEach { baris ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-            ) {
-                baris.forEach { item ->
-                    KartuMenu(item = item, modifier = Modifier.weight(1f))
-                }
-                // # Baris berisi 1 kartu diberi ruang kosong agar lebar kartu tetap sama
-                if (baris.size == 1) {
-                    Spacer(modifier = Modifier.weight(1f))
+fun GridMenu(daftarMenu: List<ItemMenu>, modifier: Modifier = Modifier, kolom: Int = 3) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val jarak = dimensionResource(R.dimen.padding_small)
+        // # Lebar satu kartu = (lebar tersedia - jarak antarkartu) dibagi jumlah kolom
+        val lebarKartu = (maxWidth - jarak * (kolom - 1)) / kolom
+        Column(verticalArrangement = Arrangement.spacedBy(jarak)) {
+            daftarMenu.chunked(kolom).forEach { baris ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(jarak, Alignment.CenterHorizontally)
+                ) {
+                    baris.forEach { item ->
+                        KartuMenu(
+                            item = item,
+                            modifier = Modifier
+                                .width(lebarKartu)
+                                .fillMaxHeight()
+                        )
+                    }
                 }
             }
         }
