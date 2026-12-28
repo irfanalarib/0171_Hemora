@@ -1,4 +1,4 @@
-package com.example.hemora.viewmodel
+﻿package com.example.hemora.viewmodel
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,11 +30,12 @@ data class InfoJeda(
     val sisaHari: Int
 )
 
-// # Status data Beranda; TAMBAHAN (REQ-36): stokMenipis untuk Dashboard Admin
+// # Status data Beranda; TAMBAHAN (REQ-36): stokMenipis; TAMBAHAN (UI, UC-08): stok untuk Beranda Pemohon
 sealed interface StatusUiBeranda {
     data class Success(
         val profil: ProfilData? = null,
         val jeda: InfoJeda? = null,
+        val stok: List<StokData> = emptyList(),
         val stokMenipis: List<StokData> = emptyList()
     ) : StatusUiBeranda
     object Error : StatusUiBeranda
@@ -42,7 +43,7 @@ sealed interface StatusUiBeranda {
     object Unauthorized : StatusUiBeranda
 }
 
-// # ViewModel Beranda: profil, status verifikasi, jeda donor, stok menipis, dan keluar
+// # ViewModel Beranda: profil, status verifikasi, jeda donor, stok, dan keluar
 class BerandaViewModel(
     private val repositoryProfil: RepositoryProfil,
     private val repositoryStok: RepositoryStok,
@@ -90,7 +91,7 @@ class BerandaViewModel(
         }
     }
 
-    // # Mengambil profil Pendonor/Pemohon beserta jeda donor
+    // # Mengambil profil Pendonor/Pemohon beserta jeda donor; Pemohon juga memuat ringkasan stok
     private suspend fun muatProfil(): StatusUiBeranda {
         val response = repositoryProfil.getProfil()
         val profil = response.body()?.data
@@ -98,9 +99,12 @@ class BerandaViewModel(
             response.isSuccessful && profil != null -> {
                 namaLengkap = profil.namaLengkap
                 sessionManager.saveNamaLengkap(profil.namaLengkap)
+                val stok = if (peran == SessionManager.PERAN_PEMOHON) muatStokPemohon() else emptyList()
                 StatusUiBeranda.Success(
                     profil = profil,
-                    jeda = hitungJeda(profil.tanggalDonorTerakhir)
+                    jeda = hitungJeda(profil.tanggalDonorTerakhir),
+                    stok = stok,
+                    stokMenipis = stok.filter { it.stokMenipis }
                 )
             }
             response.code() == HttpURLConnection.HTTP_UNAUTHORIZED -> {
@@ -109,6 +113,13 @@ class BerandaViewModel(
             }
             else -> StatusUiBeranda.Error
         }
+    }
+
+    // # TAMBAHAN (UI, UC-08): ringkasan stok di Beranda Pemohon; gagal dimuat berarti daftar kosong
+    private suspend fun muatStokPemohon(): List<StokData> = try {
+        repositoryStok.getStok(null).body()?.data.orEmpty()
+    } catch (e: Exception) {
+        emptyList()
     }
 
     // # Tanggal boleh donor = tanggal donor terakhir + 60 hari
