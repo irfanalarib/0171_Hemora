@@ -1,0 +1,228 @@
+﻿package com.example.hemora.view
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import com.example.hemora.R
+
+// # Kedalaman lengkungan terhadap tinggi bentuk
+private const val DALAM_LENGKUNG = 0.18f
+
+// # TAMBAHAN (UI): bentuk dengan sisi bawah bergelombang untuk header merah
+class BentukLengkungBawah : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val lengkung = size.height * DALAM_LENGKUNG
+        val path = Path().apply {
+            moveTo(0f, 0f)
+            lineTo(size.width, 0f)
+            lineTo(size.width, size.height - lengkung)
+            cubicTo(
+                size.width * 0.7f, size.height + lengkung * 0.3f,
+                size.width * 0.35f, size.height - lengkung * 1.6f,
+                0f, size.height - lengkung * 0.5f
+            )
+            close()
+        }
+        return Outline.Generic(path)
+    }
+}
+
+// # Header merah melengkung berisi logo; tombol kembali muncul jika navigateUp diisi
+@Composable
+fun HeaderLengkung(
+    modifier: Modifier = Modifier,
+    navigateUp: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(dimensionResource(R.dimen.tinggi_header_auth))
+            .background(color = MaterialTheme.colorScheme.primary, shape = BentukLengkungBawah())
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .padding(bottom = dimensionResource(R.dimen.padding_extra_large)),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = content
+        )
+        navigateUp?.let {
+            IconButton(onClick = it, modifier = Modifier.statusBarsPadding()) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.back),
+                    tint = MaterialTheme.colorScheme.onPrimary
+                )
+            }
+        }
+    }
+}
+
+// # Tombol lebar bersudut membulat untuk halaman awal, Login, dan Register
+@Composable
+fun TombolAuth(
+    teks: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    warnaLatar: Color = MaterialTheme.colorScheme.primary,
+    warnaTeks: Color = MaterialTheme.colorScheme.onPrimary
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        colors = ButtonDefaults.buttonColors(containerColor = warnaLatar, contentColor = warnaTeks),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(dimensionResource(R.dimen.tinggi_tombol))
+    ) {
+        Text(text = teks, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    }
+}
+
+// # TAMBAHAN (UI): tombol bergaris tepi putih untuk dipakai di atas latar merah
+@Composable
+fun TombolGarisTepi(
+    teks: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val putih = MaterialTheme.colorScheme.onPrimary
+    OutlinedButton(
+        onClick = onClick,
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        border = BorderStroke(dimensionResource(R.dimen.garis_pilih), putih),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = putih),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(dimensionResource(R.dimen.tinggi_tombol))
+    ) {
+        Text(text = teks, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+    }
+}
+
+// # Garis pemisah bertuliskan "atau"
+@Composable
+fun PemisahAtau(modifier: Modifier = Modifier) {
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        HorizontalDivider(modifier = Modifier.weight(1f))
+        Text(
+            text = stringResource(R.string.atau),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_small))
+        )
+        HorizontalDivider(modifier = Modifier.weight(1f))
+    }
+}
+
+// # TAMBAHAN (UI): kartu pilihan peran berikon; kartu terpilih diberi garis dan tanda centang
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun KartuPeran(
+    label: String,
+    ikon: ImageVector,
+    terpilih: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val warna = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(dimensionResource(R.dimen.tinggi_kartu_peran)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        color = if (terpilih) warna.primaryContainer else warna.surfaceVariant,
+        contentColor = if (terpilih) warna.primary else warna.onSurfaceVariant,
+        border = if (terpilih) BorderStroke(dimensionResource(R.dimen.garis_pilih), warna.primary) else null
+    ) {
+        Box {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Icon(
+                    imageVector = ikon,
+                    contentDescription = null,
+                    modifier = Modifier.size(dimensionResource(R.dimen.ikon_peran))
+                )
+                Text(text = label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            }
+            if (terpilih) {
+                Icon(
+                    imageVector = Icons.Filled.CheckCircle,
+                    contentDescription = null,
+                    tint = warna.primary,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(dimensionResource(R.dimen.padding_small))
+                )
+            }
+        }
+    }
+}
+
+// # TAMBAHAN (UI): chip pilihan satu nilai, misalnya golongan darah
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ChipPilihan(
+    teks: String,
+    terpilih: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val warna = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(dimensionResource(R.dimen.tinggi_chip)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        color = if (terpilih) warna.primary else warna.surfaceVariant,
+        contentColor = if (terpilih) warna.onPrimary else warna.onSurfaceVariant
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(text = teks, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        }
+    }
+}
