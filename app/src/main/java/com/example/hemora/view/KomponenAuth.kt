@@ -204,22 +204,26 @@ fun KartuPeran(
     }
 }
 
-// # TAMBAHAN (UI): chip pilihan satu nilai, misalnya golongan darah
+// # TAMBAHAN (UI): chip pilihan satu nilai, misalnya golongan darah; enabled false untuk pilihan yang dikunci
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChipPilihan(
     teks: String,
     terpilih: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
 ) {
     val warna = MaterialTheme.colorScheme
+    val latar = if (terpilih) warna.primary else warna.surfaceVariant
+    val isi = if (terpilih) warna.onPrimary else warna.onSurfaceVariant
     Surface(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier.height(dimensionResource(R.dimen.tinggi_chip)),
         shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
-        color = if (terpilih) warna.primary else warna.surfaceVariant,
-        contentColor = if (terpilih) warna.onPrimary else warna.onSurfaceVariant
+        color = if (enabled) latar else latar.copy(alpha = 0.38f),
+        contentColor = if (enabled) isi else isi.copy(alpha = 0.6f)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(text = teks, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
