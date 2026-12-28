@@ -1,17 +1,25 @@
 ﻿package com.example.hemora.view
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -20,15 +28,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import com.example.hemora.R
 import com.example.hemora.modeldata.JadwalData
-import com.example.hemora.util.formatTanggal
+import com.example.hemora.util.keTanggal
 import com.example.hemora.viewmodel.JenisJadwal
 import com.example.hemora.viewmodel.StatusJadwal
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+// # Format nama bulan singkat bahasa Indonesia untuk blok tanggal
+private val FORMAT_BULAN: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM", Locale.forLanguageTag("id-ID"))
 
 // # Warna teks status jadwal
 @Composable
@@ -39,80 +55,138 @@ fun warnaStatusJadwal(status: String): Color = when (status) {
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
-// # Baris label dan nilai pada kartu jadwal
+// # TAMBAHAN (UI): blok tanggal bergaya kalender (bulan, tanggal, tahun)
 @Composable
-private fun BarisInfoJadwal(
-    @StringRes labelResID: Int,
-    nilai: String,
-    modifier: Modifier = Modifier
-) {
-    Row(modifier = modifier.fillMaxWidth()) {
-        Text(text = stringResource(labelResID), style = MaterialTheme.typography.bodyMedium)
-        Spacer(modifier = Modifier.weight(1f))
-        Text(text = nilai, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+fun BlokTanggal(tanggal: String, modifier: Modifier = Modifier) {
+    val tgl = tanggal.keTanggal()
+    Column(
+        modifier = modifier
+            .width(dimensionResource(R.dimen.lebar_blok_tanggal))
+            .clip(RoundedCornerShape(dimensionResource(R.dimen.sudut_field)))
+            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(dimensionResource(R.dimen.tinggi_strip_tanggal))
+                .background(MaterialTheme.colorScheme.primary)
+        )
+        if (tgl != null) {
+            Text(
+                text = tgl.format(FORMAT_BULAN).uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_small))
+            )
+            Text(
+                text = tgl.dayOfMonth.toString(),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold
+            )
+            Text(
+                text = tgl.year.toString(),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(bottom = dimensionResource(R.dimen.padding_small))
+            )
+        } else {
+            Text(
+                text = tanggal,
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(dimensionResource(R.dimen.padding_small))
+            )
+        }
     }
 }
 
-// # Kartu satu jadwal; kuota tampil untuk kegiatan, nama pendonor untuk pribadi (Admin)
+// # TAMBAHAN (UI): baris info kecil berikon pada kartu jadwal
+@Composable
+private fun BarisIkonJadwal(ikon: ImageVector, teks: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+    ) {
+        Icon(
+            imageVector = ikon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(dimensionResource(R.dimen.ikon_pil))
+        )
+        Text(
+            text = teks,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+// # Kartu satu jadwal; kuota untuk kegiatan, nama pendonor untuk pribadi (Admin); TAMBAHAN (UI): blok tanggal dan pil status
 @Composable
 fun ItemJadwal(
     jadwal: JadwalData,
     tampilkanPendonor: Boolean,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val pribadi = jadwal.jenis == JenisJadwal.PRIBADI
+    val warna = warnaPilJadwal(jadwal.statusJadwal)
     Card(
-        modifier = modifier,
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = dimensionResource(R.dimen.card_elevation)
-        )
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_large)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                .padding(dimensionResource(R.dimen.padding_medium)),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+            BlokTanggal(tanggal = jadwal.tanggalJadwal)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
-                Icon(
-                    imageVector = Icons.Default.Event,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = jadwal.namaLokasi,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    PilStatus(
+                        teks = stringResource(labelStatusJadwal(jadwal.statusJadwal)),
+                        latar = warna.latar,
+                        isi = warna.isi
+                    )
+                }
                 Text(
-                    text = jadwal.namaLokasi,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = dimensionResource(R.dimen.padding_small))
+                    text = stringResource(labelJenisJadwal(jadwal.jenis)),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
                 )
-                Text(
-                    text = stringResource(labelStatusJadwal(jadwal.statusJadwal)),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = warnaStatusJadwal(jadwal.statusJadwal)
-                )
+                if (pribadi && tampilkanPendonor) {
+                    BarisIkonJadwal(ikon = Icons.Filled.Person, teks = jadwal.namaPendonor.orEmpty())
+                }
+                BarisIkonJadwal(ikon = Icons.Filled.LocationOn, teks = jadwal.alamatLokasi)
+                BarisIkonJadwal(ikon = Icons.Filled.Schedule, teks = jadwal.waktuJadwal)
+                if (!pribadi) {
+                    BarisIkonJadwal(
+                        ikon = Icons.Filled.Groups,
+                        teks = stringResource(R.string.info_kuota, jadwal.kuota.toString())
+                    )
+                }
             }
-            Text(
-                text = stringResource(labelJenisJadwal(jadwal.jenis)),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (pribadi && tampilkanPendonor) {
-                Text(text = jadwal.namaPendonor.orEmpty(), style = MaterialTheme.typography.titleSmall)
-            }
-            Text(text = jadwal.alamatLokasi, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = "${formatTanggal(jadwal.tanggalJadwal)}, ${jadwal.waktuJadwal}",
-                style = MaterialTheme.typography.bodySmall
-            )
-            if (!pribadi) {
-                BarisInfoJadwal(R.string.kuota, jadwal.kuota.toString())
-            }
         }
     }
 }
@@ -126,15 +200,15 @@ fun DaftarJadwal(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
-        modifier = modifier.padding(horizontal = dimensionResource(R.dimen.padding_small))
+        modifier = modifier,
+        contentPadding = PaddingValues(dimensionResource(R.dimen.padding_medium)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
     ) {
         items(items = itemJadwal, key = { it.id }) { jadwal ->
             ItemJadwal(
                 jadwal = jadwal,
                 tampilkanPendonor = tampilkanPendonor,
-                modifier = Modifier
-                    .padding(dimensionResource(R.dimen.padding_small))
-                    .clickable { onJadwalClick(jadwal) }
+                onClick = { onJadwalClick(jadwal) }
             )
         }
     }
