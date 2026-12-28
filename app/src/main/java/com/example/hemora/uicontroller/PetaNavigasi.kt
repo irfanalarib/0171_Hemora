@@ -48,29 +48,29 @@ import com.example.hemora.view.auth.AwalScreen
 import com.example.hemora.view.beranda.BerandaScreen
 import com.example.hemora.view.jadwal.DetailJadwalScreen
 import com.example.hemora.view.dokumen.DokumenScreen
-import com.example.hemora.view.DetailPendonorScreen
+import com.example.hemora.view.pendonor.DetailPendonorScreen
 import com.example.hemora.view.permintaan.DetailPermintaanScreen
 import com.example.hemora.view.riwayat.DetailRiwayatScreen
-import com.example.hemora.view.DetailStokScreen
+import com.example.hemora.view.stok.DetailStokScreen
 import com.example.hemora.view.jadwal.EditJadwalScreen
-import com.example.hemora.view.EditPendonorScreen
+import com.example.hemora.view.pendonor.EditPendonorScreen
 import com.example.hemora.view.permintaan.EditPermintaanScreen
 import com.example.hemora.view.riwayat.EditRiwayatScreen
-import com.example.hemora.view.EditStokScreen
+import com.example.hemora.view.stok.EditStokScreen
 import com.example.hemora.view.jadwal.EntryJadwalScreen
-import com.example.hemora.view.EntryPendonorScreen
+import com.example.hemora.view.pendonor.EntryPendonorScreen
 import com.example.hemora.view.permintaan.EntryPermintaanScreen
 import com.example.hemora.view.riwayat.EntryRiwayatScreen
-import com.example.hemora.view.EntryStokScreen
+import com.example.hemora.view.stok.EntryStokScreen
 import com.example.hemora.view.jadwal.JadwalScreen
 import com.example.hemora.view.auth.LoginScreen
-import com.example.hemora.view.PendonorScreen
+import com.example.hemora.view.pendonor.PendonorScreen
 import com.example.hemora.view.permintaan.PermintaanAktifScreen
 import com.example.hemora.view.permintaan.PermintaanScreen
 import com.example.hemora.view.profil.ProfilScreen
 import com.example.hemora.view.auth.RegisterScreen
 import com.example.hemora.view.riwayat.RiwayatScreen
-import com.example.hemora.view.StokScreen
+import com.example.hemora.view.stok.StokScreen
 
 // # Composable utama: halaman awal ditentukan dari status login
 @Composable

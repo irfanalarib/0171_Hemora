@@ -1,4 +1,4 @@
-package com.example.hemora.view
+package com.example.hemora.view.pendonor
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,20 +11,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.hemora.uicontroller.route.DestinasiEditPendonor
+import com.example.hemora.uicontroller.route.DestinasiEntryPendonor
 import com.example.hemora.view.komponen.HemoraTopAppBar
-import com.example.hemora.viewmodel.EditPendonorViewModel
+import com.example.hemora.viewmodel.EntryPendonorViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 
-// # Halaman ubah data pendonor (REQ-19)
+// # Halaman tambah pendonor (REQ-16)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditPendonorScreen(
+fun EntryPendonorScreen(
     navigateBack: () -> Unit,
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: EditPendonorViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    viewModel: EntryPendonorViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val coroutineScope = rememberCoroutineScope()
 
@@ -32,7 +32,7 @@ fun EditPendonorScreen(
         modifier = modifier,
         topBar = {
             HemoraTopAppBar(
-                title = stringResource(DestinasiEditPendonor.titleRes),
+                title = stringResource(DestinasiEntryPendonor.titleRes),
                 canNavigateBack = true,
                 navigateUp = onNavigateUp
             )
@@ -43,12 +43,12 @@ fun EditPendonorScreen(
             onPendonorValueChange = viewModel::updateUiState,
             onSaveClick = {
                 coroutineScope.launch {
-                    if (viewModel.editPendonor()) {
+                    if (viewModel.simpanPendonor()) {
                         navigateBack()
                     }
                 }
             },
-            tampilkanSandi = false,
+            tampilkanSandi = true,
             modifier = Modifier
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())

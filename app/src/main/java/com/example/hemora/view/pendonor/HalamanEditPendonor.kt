@@ -1,4 +1,4 @@
-package com.example.hemora.view
+package com.example.hemora.view.pendonor
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,20 +11,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.hemora.uicontroller.route.DestinasiEntryStok
+import com.example.hemora.uicontroller.route.DestinasiEditPendonor
 import com.example.hemora.view.komponen.HemoraTopAppBar
-import com.example.hemora.viewmodel.EntryStokViewModel
+import com.example.hemora.viewmodel.EditPendonorViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 
-// # Halaman tambah stok (REQ-28)
+// # Halaman ubah data pendonor (REQ-19)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EntryStokScreen(
+fun EditPendonorScreen(
     navigateBack: () -> Unit,
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: EntryStokViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    viewModel: EditPendonorViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val coroutineScope = rememberCoroutineScope()
 
@@ -32,23 +32,23 @@ fun EntryStokScreen(
         modifier = modifier,
         topBar = {
             HemoraTopAppBar(
-                title = stringResource(DestinasiEntryStok.titleRes),
+                title = stringResource(DestinasiEditPendonor.titleRes),
                 canNavigateBack = true,
                 navigateUp = onNavigateUp
             )
         }
     ) { innerPadding ->
-        EntryStokBody(
-            uiStateStok = viewModel.uiStateStok,
-            onStokValueChange = viewModel::updateUiState,
+        EntryPendonorBody(
+            uiStatePendonor = viewModel.uiStatePendonor,
+            onPendonorValueChange = viewModel::updateUiState,
             onSaveClick = {
                 coroutineScope.launch {
-                    if (viewModel.simpanStok()) {
+                    if (viewModel.editPendonor()) {
                         navigateBack()
                     }
                 }
             },
-            golonganBisaDiubah = true,
+            tampilkanSandi = false,
             modifier = Modifier
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())

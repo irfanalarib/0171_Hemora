@@ -1,4 +1,4 @@
-package com.example.hemora.view
+package com.example.hemora.view.stok
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

@@ -1,4 +1,4 @@
-package com.example.hemora.view
+package com.example.hemora.view.stok
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,20 +11,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.hemora.uicontroller.route.DestinasiEditStok
+import com.example.hemora.uicontroller.route.DestinasiEntryStok
 import com.example.hemora.view.komponen.HemoraTopAppBar
-import com.example.hemora.viewmodel.EditStokViewModel
+import com.example.hemora.viewmodel.EntryStokViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 
-// # Halaman ubah stok; TAMBAHAN (REQ-29): golongan dikunci
+// # Halaman tambah stok (REQ-28)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditStokScreen(
+fun EntryStokScreen(
     navigateBack: () -> Unit,
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: EditStokViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    viewModel: EntryStokViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val coroutineScope = rememberCoroutineScope()
 
@@ -32,7 +32,7 @@ fun EditStokScreen(
         modifier = modifier,
         topBar = {
             HemoraTopAppBar(
-                title = stringResource(DestinasiEditStok.titleRes),
+                title = stringResource(DestinasiEntryStok.titleRes),
                 canNavigateBack = true,
                 navigateUp = onNavigateUp
             )
@@ -43,12 +43,12 @@ fun EditStokScreen(
             onStokValueChange = viewModel::updateUiState,
             onSaveClick = {
                 coroutineScope.launch {
-                    if (viewModel.editStok()) {
+                    if (viewModel.simpanStok()) {
                         navigateBack()
                     }
                 }
             },
-            golonganBisaDiubah = false,
+            golonganBisaDiubah = true,
             modifier = Modifier
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
