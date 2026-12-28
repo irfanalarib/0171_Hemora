@@ -1,26 +1,26 @@
-package com.example.hemora.view
+﻿package com.example.hemora.view
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,10 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
-import com.example.hemora.modeldata.DataGolonganDarah
 import com.example.hemora.repositori.SessionManager
 import com.example.hemora.uicontroller.route.DestinasiProfil
 import com.example.hemora.util.BatasInput
@@ -46,7 +46,7 @@ import com.example.hemora.viewmodel.ProfilViewModel
 import com.example.hemora.viewmodel.StatusUiProfil
 import com.example.hemora.viewmodel.UIStateProfil
 
-// # Halaman Profil Pendonor/Pemohon (UC-04)
+// # Halaman Profil Pendonor/Pemohon (UC-04); TAMBAHAN (UI): kepala profil dan form bergaya seragam
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfilScreen(
@@ -78,23 +78,62 @@ fun ProfilScreen(
                 .padding(dimensionResource(R.dimen.padding_medium))
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large))
         ) {
             when (statusUi) {
                 is StatusUiProfil.Loading, is StatusUiProfil.Unauthorized -> LoadingScreen()
                 is StatusUiProfil.Error -> ErrorScreen(retryAction = viewModel::loadProfil)
-                is StatusUiProfil.Success -> FormProfil(
-                    uiState = viewModel.uiStateProfil,
-                    peran = viewModel.peran,
-                    onValueChange = viewModel::updateUiState,
-                    onSimpan = { viewModel.simpanProfil(onSuccess = navigateBack) }
-                )
+                is StatusUiProfil.Success -> {
+                    KepalaProfil(
+                        nama = viewModel.uiStateProfil.detailProfil.namaLengkap,
+                        peran = viewModel.peran
+                    )
+                    FormProfil(
+                        uiState = viewModel.uiStateProfil,
+                        peran = viewModel.peran,
+                        onValueChange = viewModel::updateUiState,
+                        onSimpan = { viewModel.simpanProfil(onSuccess = navigateBack) }
+                    )
+                }
             }
         }
     }
 }
 
-// # Form isian profil: email (tidak bisa diubah), nama, telepon, dan golongan darah
+// # TAMBAHAN (UI): kepala profil berisi lingkaran ikon orang, nama, dan peran
+@Composable
+private fun KepalaProfil(nama: String, peran: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+    ) {
+        Box(
+            modifier = Modifier
+                .size(dimensionResource(R.dimen.avatar_profil))
+                .background(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Person,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(dimensionResource(R.dimen.ikon_avatar))
+            )
+        }
+        Text(text = nama, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(
+            text = stringResource(
+                if (peran == SessionManager.PERAN_PEMOHON) R.string.peran_pemohon else R.string.peran_pendonor
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+// # Form isian profil: email (tidak bisa diubah), nama, telepon, dan golongan darah; TAMBAHAN (UI): chip golongan dan field membulat
 @Composable
 fun FormProfil(
     uiState: UIStateProfil,
@@ -120,6 +159,7 @@ fun FormProfil(
             leadingIcon = { Icon(imageVector = Icons.Default.Email, contentDescription = null) },
             supportingText = { Text(stringResource(R.string.email_tidak_dapat_diubah)) },
             enabled = false,
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
@@ -134,6 +174,7 @@ fun FormProfil(
             supportingText = if (namaSalah) {
                 { Text(stringResource(R.string.error_nama)) }
             } else null,
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
@@ -149,6 +190,7 @@ fun FormProfil(
                 { Text(stringResource(R.string.error_telepon)) }
             } else null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
@@ -162,24 +204,10 @@ fun FormProfil(
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.fillMaxWidth()
         )
-        Row(modifier = Modifier.fillMaxWidth()) {
-            DataGolonganDarah.daftarGolongan.forEach { idGolongan ->
-                val golongan = stringResource(idGolongan)
-                Row(
-                    modifier = Modifier.selectable(
-                        selected = detail.golonganDarah == golongan,
-                        onClick = { onValueChange(detail.copy(golonganDarah = golongan)) }
-                    ),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(
-                        selected = detail.golonganDarah == golongan,
-                        onClick = { onValueChange(detail.copy(golonganDarah = golongan)) }
-                    )
-                    Text(golongan)
-                }
-            }
-        }
+        PilihanGolongan(
+            terpilih = detail.golonganDarah,
+            onPilih = { onValueChange(detail.copy(golonganDarah = it)) }
+        )
         // # Pemohon boleh mengosongkan kembali golongan darah (REQ-25)
         if (peran == SessionManager.PERAN_PEMOHON && detail.golonganDarah.isNotBlank()) {
             TextButton(onClick = { onValueChange(detail.copy(golonganDarah = "")) }) {
@@ -200,14 +228,11 @@ fun FormProfil(
         if (uiState.isLoading) {
             CircularProgressIndicator()
         } else {
-            Button(
+            TombolAuth(
+                teks = stringResource(R.string.btn_submit),
                 onClick = onSimpan,
-                enabled = uiState.isEntryValid,
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.btn_submit))
-            }
+                enabled = uiState.isEntryValid
+            )
         }
     }
 }
