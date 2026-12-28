@@ -1,28 +1,23 @@
-package com.example.hemora.view
+﻿package com.example.hemora.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -30,7 +25,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.example.hemora.R
-import com.example.hemora.modeldata.DataGolonganDarah
 import com.example.hemora.util.BatasInput
 import com.example.hemora.util.hanyaAngka
 import com.example.hemora.util.isValidEmail
@@ -41,7 +35,7 @@ import com.example.hemora.util.tanpaSpasi
 import com.example.hemora.viewmodel.DetailPendonor
 import com.example.hemora.viewmodel.UIStatePendonor
 
-// # Body form tambah dan ubah pendonor; TAMBAHAN (NFR): menampilkan pesanError
+// # Body form tambah dan ubah pendonor; TAMBAHAN (NFR): menampilkan pesanError; TAMBAHAN (UI): tombol membulat
 @Composable
 fun EntryPendonorBody(
     uiStatePendonor: UIStatePendonor,
@@ -66,18 +60,15 @@ fun EntryPendonorBody(
                 color = MaterialTheme.colorScheme.error
             )
         }
-        Button(
+        TombolAuth(
+            teks = stringResource(R.string.btn_submit),
             onClick = onSaveClick,
-            enabled = uiStatePendonor.isEntryValid,
-            shape = MaterialTheme.shapes.small,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(stringResource(R.string.btn_submit))
-        }
+            enabled = uiStatePendonor.isEntryValid
+        )
     }
 }
 
-// # Form input pendonor; kata sandi awal hanya tampil saat tambah (REQ-16)
+// # Form input pendonor; kata sandi awal hanya tampil saat tambah (REQ-16); TAMBAHAN (UI): chip golongan dan field membulat
 @Composable
 fun FormPendonor(
     detailPendonor: DetailPendonor,
@@ -102,6 +93,7 @@ fun FormPendonor(
             isError = namaSalah,
             supportingText = { if (namaSalah) Text(stringResource(R.string.error_nama)) },
             singleLine = true,
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
@@ -112,6 +104,7 @@ fun FormPendonor(
             supportingText = { if (emailSalah) Text(stringResource(R.string.error_email)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             singleLine = true,
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth()
         )
         if (tampilkanSandi) {
@@ -132,6 +125,7 @@ fun FormPendonor(
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 singleLine = true,
+                shape = bentukField(),
                 modifier = Modifier.fillMaxWidth()
             )
         }
@@ -143,30 +137,17 @@ fun FormPendonor(
             supportingText = { if (teleponSalah) Text(stringResource(R.string.error_telepon)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth()
         )
         Text(
             text = stringResource(R.string.golongan_darah),
             style = MaterialTheme.typography.titleSmall
         )
-        Row(modifier = Modifier.fillMaxWidth()) {
-            DataGolonganDarah.daftarGolongan.forEach { idTeks ->
-                val pilihan = stringResource(idTeks)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.selectable(
-                        selected = detailPendonor.golonganDarah == pilihan,
-                        onClick = { onValueChange(detailPendonor.copy(golonganDarah = pilihan)) }
-                    )
-                ) {
-                    RadioButton(
-                        selected = detailPendonor.golonganDarah == pilihan,
-                        onClick = { onValueChange(detailPendonor.copy(golonganDarah = pilihan)) }
-                    )
-                    Text(text = pilihan)
-                }
-            }
-        }
+        PilihanGolongan(
+            terpilih = detailPendonor.golonganDarah,
+            onPilih = { onValueChange(detailPendonor.copy(golonganDarah = it)) }
+        )
         Text(text = stringResource(R.string.required_field))
     }
 }
