@@ -5,9 +5,18 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bloodtype
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.LocalHospital
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -16,89 +25,118 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.example.hemora.R
 import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.util.formatWaktu
+import com.example.hemora.viewmodel.StatusPermintaan
 import java.io.File
 
-// # Baris label dan nilai pada kartu detail permintaan
-@Composable
-private fun BarisDetailPermintaan(
-    @StringRes labelResID: Int,
-    itemDetail: String,
-    modifier: Modifier = Modifier
-) {
-    Row(modifier = modifier.fillMaxWidth()) {
-        Text(text = stringResource(labelResID), modifier = Modifier.weight(1f))
-        Text(
-            text = itemDetail,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.End,
-            modifier = Modifier.weight(1f)
-        )
-    }
+// # TAMBAHAN (UI): keterangan singkat status permintaan untuk Pemohon
+@StringRes
+private fun infoStatusPermintaan(status: String?): Int = when (status) {
+    StatusPermintaan.MENUNGGU -> R.string.info_status_menunggu
+    StatusPermintaan.DISETUJUI -> R.string.info_status_disetujui
+    StatusPermintaan.DITOLAK -> R.string.info_status_ditolak
+    StatusPermintaan.TERPENUHI -> R.string.info_status_terpenuhi
+    else -> R.string.strip
 }
 
-// # Kartu rincian permintaan; data Pemohon dan stok tampil untuk Admin (REQ-47, REQ-52)
+// # Rincian permintaan; data Pemohon dan stok tampil untuk Admin (REQ-47, REQ-52); TAMBAHAN (UI): kotak status dan baris berikon
 @Composable
 fun DetailDataPermintaan(
     permintaan: PermintaanData,
     tampilkanDataAdmin: Boolean,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    val warna = warnaPilPermintaan(permintaan.statusPermintaan)
+    Column(
         modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        )
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_medium)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
-        ) {
-            if (tampilkanDataAdmin) {
-                BarisDetailPermintaan(R.string.nama_pemohon, permintaan.namaPemohon)
-                BarisDetailPermintaan(R.string.telepon_pemohon, permintaan.teleponPemohon)
-            }
-            BarisDetailPermintaan(R.string.golongan_darah, permintaan.golonganDarah)
-            BarisDetailPermintaan(
-                R.string.jumlah_diminta,
-                stringResource(R.string.satuan_kantong, permintaan.jumlahKantong)
+        // # Kotak status: pil berwarna, keterangan hanya untuk Pemohon
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                contentColor = MaterialTheme.colorScheme.onSurface
             )
-            permintaan.jumlahDisalurkan?.let { disalurkan ->
-                BarisDetailPermintaan(
-                    R.string.jumlah_disalurkan,
-                    stringResource(R.string.satuan_kantong, disalurkan)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_medium)),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+            ) {
+                PilStatus(
+                    teks = stringResource(labelStatusPermintaan(permintaan.statusPermintaan)),
+                    latar = warna.latar,
+                    isi = warna.isi
                 )
-                if (disalurkan < permintaan.jumlahKantong) {
+                if (!tampilkanDataAdmin) {
                     Text(
-                        text = stringResource(R.string.keterangan_sesuai_stok),
-                        style = MaterialTheme.typography.bodySmall
+                        text = stringResource(infoStatusPermintaan(permintaan.statusPermintaan)),
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center
                     )
                 }
             }
-            BarisDetailPermintaan(R.string.lokasi_rs, permintaan.lokasi)
-            BarisDetailPermintaan(
-                R.string.status_permintaan,
-                stringResource(labelStatusPermintaan(permintaan.statusPermintaan))
-            )
-            BarisDetailPermintaan(R.string.tanggal_dibuat, formatWaktu(permintaan.tanggalDibuat))
-            if (tampilkanDataAdmin) {
-                BarisDetailPermintaan(
-                    R.string.stok_tersedia,
-                    stringResource(R.string.satuan_kantong, permintaan.stokTersedia)
+        }
+
+        // # Rincian berikon
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_medium)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+            ) {
+                if (tampilkanDataAdmin) {
+                    BarisDetailIkon(Icons.Filled.Person, stringResource(R.string.nama_pemohon), permintaan.namaPemohon)
+                    BarisDetailIkon(Icons.Filled.Phone, stringResource(R.string.telepon_pemohon), permintaan.teleponPemohon)
+                }
+                BarisDetailIkon(Icons.Filled.Bloodtype, stringResource(R.string.golongan_darah), permintaan.golonganDarah)
+                BarisDetailIkon(
+                    Icons.Filled.Inventory2,
+                    stringResource(R.string.jumlah_diminta),
+                    stringResource(R.string.satuan_kantong, permintaan.jumlahKantong)
                 )
+                permintaan.jumlahDisalurkan?.let { disalurkan ->
+                    BarisDetailIkon(
+                        Icons.Filled.CheckCircle,
+                        stringResource(R.string.jumlah_disalurkan),
+                        stringResource(R.string.satuan_kantong, disalurkan)
+                    )
+                    if (disalurkan < permintaan.jumlahKantong) {
+                        Text(
+                            text = stringResource(R.string.keterangan_sesuai_stok),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+                BarisDetailIkon(Icons.Filled.LocalHospital, stringResource(R.string.lokasi_rs), permintaan.lokasi)
+                BarisDetailIkon(Icons.Filled.Event, stringResource(R.string.tanggal_dibuat), formatWaktu(permintaan.tanggalDibuat))
+                if (tampilkanDataAdmin) {
+                    BarisDetailIkon(
+                        Icons.Filled.Storage,
+                        stringResource(R.string.stok_tersedia),
+                        stringResource(R.string.satuan_kantong, permintaan.stokTersedia)
+                    )
+                }
             }
         }
     }
