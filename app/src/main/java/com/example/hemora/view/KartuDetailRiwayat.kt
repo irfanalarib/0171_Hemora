@@ -25,6 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.hemora.R
 import com.example.hemora.modeldata.RiwayatData
 import com.example.hemora.util.formatTanggal
+import com.example.hemora.view.komponen.BarisDetailIkon
+import com.example.hemora.view.komponen.PilStatus
+import com.example.hemora.view.komponen.TetesGolongan
+import com.example.hemora.view.komponen.labelStatusHasil
+import com.example.hemora.view.komponen.warnaPilHasil
 
 // # Rincian riwayat donor; id terkait tampil jika diisi; TAMBAHAN (UI): kepala bertetes dan baris berikon
 @Composable
@@ -87,18 +92,34 @@ fun DetailDataRiwayat(
                     .padding(dimensionResource(R.dimen.padding_medium)),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
             ) {
-                BarisDetailIkon(Icons.Filled.Person, stringResource(R.string.pendonor), riwayat.namaPendonor)
+                BarisDetailIkon(
+                    Icons.Filled.Person,
+                    stringResource(R.string.pendonor),
+                    riwayat.namaPendonor
+                )
                 BarisDetailIkon(
                     Icons.Filled.Inventory2,
                     stringResource(R.string.jumlah_kantong),
                     stringResource(R.string.satuan_kantong, riwayat.jumlahKantong)
                 )
-                BarisDetailIkon(Icons.Filled.Event, stringResource(R.string.label_tanggal_donor), formatTanggal(riwayat.tanggalDonor))
+                BarisDetailIkon(
+                    Icons.Filled.Event,
+                    stringResource(R.string.label_tanggal_donor),
+                    formatTanggal(riwayat.tanggalDonor)
+                )
                 riwayat.idJadwal?.let {
-                    BarisDetailIkon(Icons.Filled.EventNote, stringResource(R.string.jadwal_terkait), it.toString())
+                    BarisDetailIkon(
+                        Icons.Filled.EventNote,
+                        stringResource(R.string.jadwal_terkait),
+                        it.toString()
+                    )
                 }
                 riwayat.idPermintaan?.let {
-                    BarisDetailIkon(Icons.Filled.Description, stringResource(R.string.permintaan_terkait), it.toString())
+                    BarisDetailIkon(
+                        Icons.Filled.Description,
+                        stringResource(R.string.permintaan_terkait),
+                        it.toString()
+                    )
                 }
             }
         }

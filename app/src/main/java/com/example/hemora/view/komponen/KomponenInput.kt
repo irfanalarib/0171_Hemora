@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.komponen
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable

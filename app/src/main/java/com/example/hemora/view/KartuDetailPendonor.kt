@@ -28,6 +28,11 @@ import com.example.hemora.R
 import com.example.hemora.modeldata.PendonorData
 import com.example.hemora.util.formatTanggal
 import com.example.hemora.util.formatWaktu
+import com.example.hemora.view.komponen.BarisDetailIkon
+import com.example.hemora.view.komponen.PilStatus
+import com.example.hemora.view.komponen.TetesGolongan
+import com.example.hemora.view.komponen.labelStatusVerifikasi
+import com.example.hemora.view.komponen.warnaPilVerifikasi
 
 // # Rincian data pendonor (REQ-18); TAMBAHAN (UI): kepala bertetes dengan pil verifikasi dan baris berikon
 @Composable
@@ -89,14 +94,27 @@ fun DetailDataPendonor(
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
             ) {
                 BarisDetailIkon(Icons.Filled.Email, stringResource(R.string.email), pendonor.email)
-                BarisDetailIkon(Icons.Filled.Phone, stringResource(R.string.no_telepon), pendonor.noTelepon)
-                BarisDetailIkon(Icons.Filled.Bloodtype, stringResource(R.string.golongan_darah), pendonor.golonganDarah)
+                BarisDetailIkon(
+                    Icons.Filled.Phone,
+                    stringResource(R.string.no_telepon),
+                    pendonor.noTelepon
+                )
+                BarisDetailIkon(
+                    Icons.Filled.Bloodtype,
+                    stringResource(R.string.golongan_darah),
+                    pendonor.golonganDarah
+                )
                 BarisDetailIkon(
                     Icons.Filled.History,
                     stringResource(R.string.tanggal_donor_terakhir),
-                    pendonor.tanggalDonorTerakhir?.let { formatTanggal(it) } ?: stringResource(R.string.strip)
+                    pendonor.tanggalDonorTerakhir?.let { formatTanggal(it) }
+                        ?: stringResource(R.string.strip)
                 )
-                BarisDetailIkon(Icons.Filled.Event, stringResource(R.string.tanggal_dibuat), formatWaktu(pendonor.tanggalDibuat))
+                BarisDetailIkon(
+                    Icons.Filled.Event,
+                    stringResource(R.string.tanggal_dibuat),
+                    formatWaktu(pendonor.tanggalDibuat)
+                )
             }
         }
     }

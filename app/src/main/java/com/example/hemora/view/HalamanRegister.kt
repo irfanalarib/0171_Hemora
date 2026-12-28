@@ -55,6 +55,10 @@ import com.example.hemora.util.isValidKataSandi
 import com.example.hemora.util.isValidNama
 import com.example.hemora.util.isValidTelepon
 import com.example.hemora.util.tanpaSpasi
+import com.example.hemora.view.komponen.ChipPilihan
+import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.komponen.KartuPeran
+import com.example.hemora.view.komponen.TombolAuth
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.RegisterViewModel
 

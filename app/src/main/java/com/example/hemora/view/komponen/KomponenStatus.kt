@@ -1,4 +1,4 @@
-package com.example.hemora.view
+package com.example.hemora.view.komponen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement

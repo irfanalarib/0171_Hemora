@@ -26,6 +26,9 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.hemora.R
 import com.example.hemora.modeldata.StokData
 import com.example.hemora.util.formatWaktu
+import com.example.hemora.view.komponen.BarisDetailIkon
+import com.example.hemora.view.komponen.PilStatus
+import com.example.hemora.view.komponen.TetesGolongan
 
 // # Rincian stok; TAMBAHAN (REQ-35, REQ-37): pil menipis dan waktu diperbarui; TAMBAHAN (UI): kepala bertetes dan baris berikon
 @Composable

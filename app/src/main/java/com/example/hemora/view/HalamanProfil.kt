@@ -40,6 +40,12 @@ import com.example.hemora.util.BatasInput
 import com.example.hemora.util.hanyaAngka
 import com.example.hemora.util.isValidNama
 import com.example.hemora.util.isValidTelepon
+import com.example.hemora.view.komponen.ErrorScreen
+import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.komponen.LoadingScreen
+import com.example.hemora.view.komponen.PilihanGolongan
+import com.example.hemora.view.komponen.TombolAuth
+import com.example.hemora.view.komponen.bentukField
 import com.example.hemora.viewmodel.DetailProfil
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.ProfilViewModel

@@ -33,6 +33,10 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.hemora.R
 import com.example.hemora.modeldata.DataGolonganDarah
 import com.example.hemora.modeldata.PendonorData
+import com.example.hemora.view.komponen.PilStatus
+import com.example.hemora.view.komponen.TetesGolongan
+import com.example.hemora.view.komponen.labelStatusVerifikasi
+import com.example.hemora.view.komponen.warnaPilVerifikasi
 import com.example.hemora.viewmodel.StatusVerifikasi
 
 private val DAFTAR_STATUS = listOf(

@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.hemora.R
 import com.example.hemora.modeldata.StokData
 import com.example.hemora.util.formatWaktu
+import com.example.hemora.view.komponen.PilStatus
+import com.example.hemora.view.komponen.TetesGolongan
 
 // # TAMBAHAN (REQ-35): label merah "Stok Menipis"
 @Composable

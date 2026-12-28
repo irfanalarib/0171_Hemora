@@ -58,16 +58,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
 import com.example.hemora.modeldata.StokData
@@ -76,6 +70,15 @@ import com.example.hemora.ui.theme.HijauMuda
 import com.example.hemora.ui.theme.HijauTua
 import com.example.hemora.ui.theme.KuningMuda
 import com.example.hemora.ui.theme.KuningTua
+import com.example.hemora.view.komponen.BentukLengkungBawah
+import com.example.hemora.view.komponen.ErrorScreen
+import com.example.hemora.view.komponen.GridMenu
+import com.example.hemora.view.komponen.ItemMenu
+import com.example.hemora.view.komponen.LingkaranIkon
+import com.example.hemora.view.komponen.LoadingScreen
+import com.example.hemora.view.komponen.PilStatus
+import com.example.hemora.view.komponen.TetesGolongan
+import com.example.hemora.view.komponen.labelStatusVerifikasi
 import com.example.hemora.viewmodel.BerandaViewModel
 import com.example.hemora.viewmodel.InfoJeda
 import com.example.hemora.viewmodel.PenyediaViewModel
@@ -596,7 +599,11 @@ private fun daftarMenuPeran(
 ): List<ItemMenu> =
     when (peran) {
         SessionManager.PERAN_PENDONOR -> listOf(
-            ItemMenu(R.string.menu_permintaan_aktif, Icons.Default.Bloodtype, navigateToPermintaanAktif),
+            ItemMenu(
+                R.string.menu_permintaan_aktif,
+                Icons.Default.Bloodtype,
+                navigateToPermintaanAktif
+            ),
             ItemMenu(R.string.menu_jadwal, Icons.Default.Event, navigateToJadwal),
             ItemMenu(R.string.menu_riwayat, Icons.Default.History, navigateToRiwayatSaya),
             ItemMenu(R.string.menu_dokumen, Icons.Default.Folder, navigateToDokumen),
@@ -604,13 +611,21 @@ private fun daftarMenuPeran(
         )
         SessionManager.PERAN_PEMOHON -> listOf(
             ItemMenu(R.string.menu_stok, Icons.Default.Inventory2, navigateToStok),
-            ItemMenu(R.string.menu_permintaan_saya, Icons.Default.Description, navigateToPermintaanSaya),
+            ItemMenu(
+                R.string.menu_permintaan_saya,
+                Icons.Default.Description,
+                navigateToPermintaanSaya
+            ),
             ItemMenu(R.string.menu_profil, Icons.Default.Person, navigateToProfil)
         )
         else -> listOf(
             ItemMenu(R.string.menu_data_pendonor, Icons.Default.Groups, navigateToDataPendonor),
             ItemMenu(R.string.menu_kelola_stok, Icons.Default.Inventory2, navigateToKelolaStok),
-            ItemMenu(R.string.menu_kelola_permintaan, Icons.Default.Description, navigateToKelolaPermintaan),
+            ItemMenu(
+                R.string.menu_kelola_permintaan,
+                Icons.Default.Description,
+                navigateToKelolaPermintaan
+            ),
             ItemMenu(R.string.menu_kelola_jadwal, Icons.Default.Event, navigateToKelolaJadwal),
             ItemMenu(R.string.menu_kelola_riwayat, Icons.Default.History, navigateToKelolaRiwayat)
         )

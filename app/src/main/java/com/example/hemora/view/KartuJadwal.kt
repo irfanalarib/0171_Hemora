@@ -38,6 +38,10 @@ import androidx.compose.ui.text.style.TextAlign
 import com.example.hemora.R
 import com.example.hemora.modeldata.JadwalData
 import com.example.hemora.util.keTanggal
+import com.example.hemora.view.komponen.PilStatus
+import com.example.hemora.view.komponen.labelJenisJadwal
+import com.example.hemora.view.komponen.labelStatusJadwal
+import com.example.hemora.view.komponen.warnaPilJadwal
 import com.example.hemora.viewmodel.JenisJadwal
 import com.example.hemora.viewmodel.StatusJadwal
 import java.time.format.DateTimeFormatter

@@ -22,6 +22,12 @@ import com.example.hemora.modeldata.PendonorData
 import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.util.formatTanggal
 import com.example.hemora.util.hanyaAngka
+import com.example.hemora.view.komponen.DropdownPilihan
+import com.example.hemora.view.komponen.KolomTanggal
+import com.example.hemora.view.komponen.PilihanGolongan
+import com.example.hemora.view.komponen.TombolAuth
+import com.example.hemora.view.komponen.bentukField
+import com.example.hemora.view.komponen.labelJenisJadwal
 import com.example.hemora.viewmodel.DetailRiwayat
 import com.example.hemora.viewmodel.MAKS_DIGIT_STOK
 import com.example.hemora.viewmodel.StatusHasil
@@ -96,7 +102,9 @@ fun FormRiwayat(
     val opsiJadwal = listOf("" to tidakAda) +
             opsiJadwalRiwayat(daftarJadwal, detailRiwayat.idPendonor, detailRiwayat.idJadwal).map { jadwal ->
                 jadwal.id.toString() to
-                        "${jadwal.namaLokasi} · ${formatTanggal(jadwal.tanggalJadwal)} · ${stringResource(labelJenisJadwal(jadwal.jenis))}"
+                        "${jadwal.namaLokasi} · ${formatTanggal(jadwal.tanggalJadwal)} · ${stringResource(
+                            labelJenisJadwal(jadwal.jenis)
+                        )}"
             }
     val opsiPermintaan = listOf("" to tidakAda) +
             opsiPermintaanRiwayat(daftarPermintaan, detailRiwayat.idPermintaan).map { permintaan ->
@@ -198,7 +206,8 @@ fun FormRiwayat(
         DropdownPilihan(
             label = stringResource(R.string.permintaan_terkait),
             pilihan = opsiPermintaan,
-            terpilih = opsiPermintaan.find { it.first == detailRiwayat.idPermintaan } ?: opsiPermintaan.first(),
+            terpilih = opsiPermintaan.find { it.first == detailRiwayat.idPermintaan }
+                ?: opsiPermintaan.first(),
             teksPilihan = { it.second },
             onPilih = { onValueChange(detailRiwayat.copy(idPermintaan = it.first)) },
             modifier = Modifier.fillMaxWidth()

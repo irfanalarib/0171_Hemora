@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.hemora.R
 import com.example.hemora.repositori.PenyimpananDokumen
+import com.example.hemora.view.komponen.LingkaranIkon
 import java.io.File
 
 // # Membaca gambar dengan ukuran diperkecil agar tidak kehabisan memori

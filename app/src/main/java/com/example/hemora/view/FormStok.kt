@@ -14,6 +14,9 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.hemora.R
+import com.example.hemora.view.komponen.PilihanGolongan
+import com.example.hemora.view.komponen.TombolAuth
+import com.example.hemora.view.komponen.bentukField
 import com.example.hemora.viewmodel.DetailStok
 import com.example.hemora.viewmodel.MAKS_DIGIT_STOK
 import com.example.hemora.viewmodel.UIStateStok

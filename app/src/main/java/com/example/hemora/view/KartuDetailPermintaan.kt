@@ -36,6 +36,10 @@ import androidx.compose.ui.text.style.TextAlign
 import com.example.hemora.R
 import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.util.formatWaktu
+import com.example.hemora.view.komponen.BarisDetailIkon
+import com.example.hemora.view.komponen.PilStatus
+import com.example.hemora.view.komponen.labelStatusPermintaan
+import com.example.hemora.view.komponen.warnaPilPermintaan
 import com.example.hemora.viewmodel.StatusPermintaan
 import java.io.File
 
@@ -106,10 +110,22 @@ fun DetailDataPermintaan(
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
             ) {
                 if (tampilkanDataAdmin) {
-                    BarisDetailIkon(Icons.Filled.Person, stringResource(R.string.nama_pemohon), permintaan.namaPemohon)
-                    BarisDetailIkon(Icons.Filled.Phone, stringResource(R.string.telepon_pemohon), permintaan.teleponPemohon)
+                    BarisDetailIkon(
+                        Icons.Filled.Person,
+                        stringResource(R.string.nama_pemohon),
+                        permintaan.namaPemohon
+                    )
+                    BarisDetailIkon(
+                        Icons.Filled.Phone,
+                        stringResource(R.string.telepon_pemohon),
+                        permintaan.teleponPemohon
+                    )
                 }
-                BarisDetailIkon(Icons.Filled.Bloodtype, stringResource(R.string.golongan_darah), permintaan.golonganDarah)
+                BarisDetailIkon(
+                    Icons.Filled.Bloodtype,
+                    stringResource(R.string.golongan_darah),
+                    permintaan.golonganDarah
+                )
                 BarisDetailIkon(
                     Icons.Filled.Inventory2,
                     stringResource(R.string.jumlah_diminta),
@@ -128,8 +144,16 @@ fun DetailDataPermintaan(
                         )
                     }
                 }
-                BarisDetailIkon(Icons.Filled.LocalHospital, stringResource(R.string.lokasi_rs), permintaan.lokasi)
-                BarisDetailIkon(Icons.Filled.Event, stringResource(R.string.tanggal_dibuat), formatWaktu(permintaan.tanggalDibuat))
+                BarisDetailIkon(
+                    Icons.Filled.LocalHospital,
+                    stringResource(R.string.lokasi_rs),
+                    permintaan.lokasi
+                )
+                BarisDetailIkon(
+                    Icons.Filled.Event,
+                    stringResource(R.string.tanggal_dibuat),
+                    formatWaktu(permintaan.tanggalDibuat)
+                )
                 if (tampilkanDataAdmin) {
                     BarisDetailIkon(
                         Icons.Filled.Storage,

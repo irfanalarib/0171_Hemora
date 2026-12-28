@@ -32,6 +32,10 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.hemora.R
 import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.util.formatWaktu
+import com.example.hemora.view.komponen.PilStatus
+import com.example.hemora.view.komponen.TetesGolongan
+import com.example.hemora.view.komponen.labelStatusPermintaan
+import com.example.hemora.view.komponen.warnaPilPermintaan
 import com.example.hemora.viewmodel.StatusPermintaan
 
 // # Warna teks status permintaan

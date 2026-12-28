@@ -20,6 +20,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.example.hemora.R
+import com.example.hemora.view.komponen.TombolAuth
+import com.example.hemora.view.komponen.TombolGarisTepi
 
 // # TAMBAHAN (UI): layar awal merah penuh untuk pengguna yang belum login, berisi tombol Masuk dan Daftar
 @Composable

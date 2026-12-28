@@ -32,6 +32,9 @@ import com.example.hemora.util.isValidKataSandi
 import com.example.hemora.util.isValidNama
 import com.example.hemora.util.isValidTelepon
 import com.example.hemora.util.tanpaSpasi
+import com.example.hemora.view.komponen.PilihanGolongan
+import com.example.hemora.view.komponen.TombolAuth
+import com.example.hemora.view.komponen.bentukField
 import com.example.hemora.viewmodel.DetailPendonor
 import com.example.hemora.viewmodel.UIStatePendonor
 

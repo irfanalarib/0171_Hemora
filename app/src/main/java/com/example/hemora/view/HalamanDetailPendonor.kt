@@ -30,6 +30,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
 import com.example.hemora.uicontroller.route.DestinasiDetailPendonor
+import com.example.hemora.view.komponen.ErrorScreen
+import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.komponen.labelStatusVerifikasi
 import com.example.hemora.viewmodel.DetailPendonorViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.StatusUiDetailPendonor

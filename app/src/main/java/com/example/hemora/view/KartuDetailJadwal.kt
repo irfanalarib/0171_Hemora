@@ -25,6 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.hemora.R
 import com.example.hemora.modeldata.JadwalData
 import com.example.hemora.util.formatTanggal
+import com.example.hemora.view.komponen.BarisDetailIkon
+import com.example.hemora.view.komponen.PilStatus
+import com.example.hemora.view.komponen.labelJenisJadwal
+import com.example.hemora.view.komponen.labelStatusJadwal
+import com.example.hemora.view.komponen.warnaPilJadwal
 import com.example.hemora.viewmodel.JenisJadwal
 
 // # Rincian jadwal; kuota untuk kegiatan, nama pendonor untuk pribadi (Admin); TAMBAHAN (UI): kepala blok tanggal dan baris berikon
@@ -94,13 +99,33 @@ fun DetailDataJadwal(
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
             ) {
                 if (pribadi && tampilkanPendonor) {
-                    BarisDetailIkon(Icons.Filled.Person, stringResource(R.string.pendonor), jadwal.namaPendonor.orEmpty())
+                    BarisDetailIkon(
+                        Icons.Filled.Person,
+                        stringResource(R.string.pendonor),
+                        jadwal.namaPendonor.orEmpty()
+                    )
                 }
-                BarisDetailIkon(Icons.Filled.LocationOn, stringResource(R.string.alamat_lokasi), jadwal.alamatLokasi)
-                BarisDetailIkon(Icons.Filled.Event, stringResource(R.string.label_tanggal), formatTanggal(jadwal.tanggalJadwal))
-                BarisDetailIkon(Icons.Filled.Schedule, stringResource(R.string.label_waktu), jadwal.waktuJadwal)
+                BarisDetailIkon(
+                    Icons.Filled.LocationOn,
+                    stringResource(R.string.alamat_lokasi),
+                    jadwal.alamatLokasi
+                )
+                BarisDetailIkon(
+                    Icons.Filled.Event,
+                    stringResource(R.string.label_tanggal),
+                    formatTanggal(jadwal.tanggalJadwal)
+                )
+                BarisDetailIkon(
+                    Icons.Filled.Schedule,
+                    stringResource(R.string.label_waktu),
+                    jadwal.waktuJadwal
+                )
                 if (!pribadi) {
-                    BarisDetailIkon(Icons.Filled.Groups, stringResource(R.string.kuota), jadwal.kuota.toString())
+                    BarisDetailIkon(
+                        Icons.Filled.Groups,
+                        stringResource(R.string.kuota),
+                        jadwal.kuota.toString()
+                    )
                 }
             }
         }

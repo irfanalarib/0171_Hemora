@@ -30,6 +30,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
 import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.uicontroller.route.DestinasiDetailPermintaan
+import com.example.hemora.view.komponen.ErrorScreen
+import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.viewmodel.DetailPermintaanViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.StatusPermintaan

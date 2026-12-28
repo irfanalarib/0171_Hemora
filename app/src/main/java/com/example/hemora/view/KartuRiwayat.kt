@@ -30,6 +30,10 @@ import androidx.compose.ui.text.font.FontWeight
 import com.example.hemora.R
 import com.example.hemora.modeldata.RiwayatData
 import com.example.hemora.util.formatTanggal
+import com.example.hemora.view.komponen.PilStatus
+import com.example.hemora.view.komponen.TetesGolongan
+import com.example.hemora.view.komponen.labelStatusHasil
+import com.example.hemora.view.komponen.warnaPilHasil
 import com.example.hemora.viewmodel.StatusHasil
 
 // # Warna teks status hasil donor
