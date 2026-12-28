@@ -2,16 +2,12 @@
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,7 +17,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.hemora.R
-import com.example.hemora.modeldata.DataGolonganDarah
 import com.example.hemora.modeldata.JadwalData
 import com.example.hemora.modeldata.PendonorData
 import com.example.hemora.modeldata.PermintaanData
@@ -37,7 +32,7 @@ import com.example.hemora.viewmodel.opsiJadwalRiwayat
 import com.example.hemora.viewmodel.opsiPermintaanRiwayat
 import java.time.LocalDate
 
-// # Body form tambah dan ubah riwayat; TAMBAHAN (NFR Safety): pesan server dan indikator loading
+// # Body form tambah dan ubah riwayat; TAMBAHAN (NFR Safety): pesan server dan indikator loading; TAMBAHAN (UI): tombol membulat
 @Composable
 fun EntryRiwayatBody(
     uiStateRiwayat: UIStateRiwayat,
@@ -71,36 +66,16 @@ fun EntryRiwayatBody(
         if (uiStateRiwayat.isLoading) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
         } else {
-            Button(
+            TombolAuth(
+                teks = stringResource(R.string.btn_simpan),
                 onClick = onSaveClick,
-                enabled = uiStateRiwayat.isEntryValid,
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.btn_simpan))
-            }
+                enabled = uiStateRiwayat.isEntryValid
+            )
         }
     }
 }
 
-// # Baris RadioButton golongan darah (pola DataJK Prak6)
-@Composable
-private fun PilihanRadio(
-    teks: String,
-    terpilih: Boolean,
-    onPilih: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.selectable(selected = terpilih, onClick = onPilih)
-    ) {
-        RadioButton(selected = terpilih, onClick = onPilih)
-        Text(text = teks)
-    }
-}
-
-// # Form riwayat: pendonor, status hasil, jadwal, dan permintaan memakai dropdown; tanggal memakai DatePicker (UC-17)
+// # Form riwayat: pendonor, status hasil, jadwal, dan permintaan memakai dropdown; tanggal memakai DatePicker (UC-17); TAMBAHAN (UI): chip golongan
 @Composable
 fun FormRiwayat(
     detailRiwayat: DetailRiwayat,
@@ -163,16 +138,10 @@ fun FormRiwayat(
         }
 
         Text(text = stringResource(R.string.golongan_darah), style = MaterialTheme.typography.titleSmall)
-        Row(modifier = Modifier.fillMaxWidth()) {
-            DataGolonganDarah.daftarGolongan.forEach { idTeks ->
-                val pilihan = stringResource(idTeks)
-                PilihanRadio(
-                    teks = pilihan,
-                    terpilih = detailRiwayat.golonganDarah == pilihan,
-                    onPilih = { onValueChange(detailRiwayat.copy(golonganDarah = pilihan)) }
-                )
-            }
-        }
+        PilihanGolongan(
+            terpilih = detailRiwayat.golonganDarah,
+            onPilih = { onValueChange(detailRiwayat.copy(golonganDarah = it)) }
+        )
 
         DropdownPilihan(
             label = stringResource(R.string.status_hasil),
@@ -203,6 +172,7 @@ fun FormRiwayat(
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth()
         )
 
