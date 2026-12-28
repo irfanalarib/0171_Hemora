@@ -121,9 +121,9 @@
     <string name="hasil_tidak_layak">Tidak Layak</string>
 
     <!-- # Beranda dan menu per peran -->
-    <string name="sapaan">Halo, %1$s</string>
+    <string name="sapaan">Halo, %1$s &#x1F44B;</string>
     <string name="sapaan_pendonor">Terima kasih telah menjadi pendonor</string>
-    <string name="sapaan_pemohon">Informasi stok darah terkini</string>
+    <string name="sapaan_pemohon">Informasi dan layanan donor darah untuk Anda</string>
     <string name="label_status_verifikasi">Status verifikasi: %1$s</string>
     <string name="info_menunggu_verifikasi">Akun Anda sedang menunggu verifikasi Admin.</string>
     <string name="info_ditolak_verifikasi">Verifikasi akun Anda ditolak. Hubungi Admin.</string>
@@ -141,7 +141,7 @@
     <string name="menu_kelola_riwayat">Riwayat Donor</string>
     <string name="stok_aman">Semua stok darah dalam kondisi aman</string>
     <string name="judul_status_donor">Status Donor</string>
-    <string name="judul_menu">Menu</string>
+    <string name="judul_menu">Menu Utama</string>
     <string name="kosongkan_golongan">Kosongkan golongan darah</string>
 
     <!-- # Profil (UC-04) -->
@@ -253,4 +253,19 @@
     <string name="btn_batal">Batal</string>
     <string name="label_tanggal_donor">Tanggal Donor</string>
     <string name="pilihan_tidak_ada">Tidak ada</string>
+    <!-- # TAMBAHAN (UI): layar awal, Login, dan Register -->
+    <string name="nama_header">HEMORA</string>
+    <string name="judul_masuk">Masuk ke Akun Anda</string>
+    <string name="subjudul_masuk">Silakan login untuk melanjutkan</string>
+    <string name="atau">atau</string>
+    <string name="tanya_belum_punya">Belum punya akun?</string>
+    <string name="tanya_sudah_punya">Sudah punya akun?</string>
+    <!-- # TAMBAHAN (UI): Beranda -->
+    <string name="btn_lihat_jadwal">Lihat Jadwal</string>
+    <string name="info_aturan_jeda">Donor berikutnya hanya dapat dilakukan setelah 60 hari dari donor terakhir.</string>
+    <!-- # TAMBAHAN (UI): Beranda -->
+    <string name="label_kantong">Kantong</string>
+    <string name="info_lihat_stok">Lihat detail stok darah</string>
+    <string name="slogan_judul">Setetes Darah, Sejuta Harapan</string>
+    <string name="slogan_isi">Mari bersama wujudkan kepedulian untuk sesama melalui donor darah.</string>
 </resources>
