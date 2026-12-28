@@ -1,12 +1,17 @@
-package com.example.hemora.view
+﻿package com.example.hemora.view
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bloodtype
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -14,60 +19,85 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.example.hemora.R
 import com.example.hemora.modeldata.PendonorData
+import com.example.hemora.util.formatTanggal
 import com.example.hemora.util.formatWaktu
 
-// # Baris label dan nilai pada kartu detail pendonor
-@Composable
-private fun BarisDetailPendonor(
-    @StringRes labelResID: Int,
-    itemDetail: String,
-    modifier: Modifier = Modifier
-) {
-    Row(modifier = modifier) {
-        Text(stringResource(labelResID))
-        Spacer(modifier = Modifier.weight(1f))
-        Text(text = itemDetail, fontWeight = FontWeight.Bold)
-    }
-}
-
-// # Kartu rincian data pendonor (REQ-18)
+// # Rincian data pendonor (REQ-18); TAMBAHAN (UI): kepala bertetes dengan pil verifikasi dan baris berikon
 @Composable
 fun DetailDataPendonor(
     pendonor: PendonorData,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    val warna = warnaPilVerifikasi(pendonor.statusVerifikasi)
+    Column(
         modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        )
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_medium)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+        // # Kepala: tetes golongan, nama, dan status verifikasi
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                contentColor = MaterialTheme.colorScheme.onSurface
+            )
         ) {
-            BarisDetailPendonor(R.string.nama_lengkap, pendonor.namaLengkap)
-            BarisDetailPendonor(R.string.email, pendonor.email)
-            BarisDetailPendonor(R.string.no_telepon, pendonor.noTelepon)
-            BarisDetailPendonor(R.string.golongan_darah, pendonor.golonganDarah)
-            BarisDetailPendonor(
-                R.string.status_verifikasi,
-                stringResource(labelStatusVerifikasi(pendonor.statusVerifikasi))
-            )
-            BarisDetailPendonor(
-                R.string.tanggal_donor_terakhir,
-                pendonor.tanggalDonorTerakhir ?: stringResource(R.string.strip)
-            )
-            BarisDetailPendonor(R.string.tanggal_dibuat, formatWaktu(pendonor.tanggalDibuat))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_medium)),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+            ) {
+                TetesGolongan(golongan = pendonor.golonganDarah)
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                ) {
+                    Text(
+                        text = pendonor.namaLengkap,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    PilStatus(
+                        teks = stringResource(labelStatusVerifikasi(pendonor.statusVerifikasi)),
+                        latar = warna.latar,
+                        isi = warna.isi
+                    )
+                }
+            }
+        }
+
+        // # Rincian berikon
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_medium)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+            ) {
+                BarisDetailIkon(Icons.Filled.Email, stringResource(R.string.email), pendonor.email)
+                BarisDetailIkon(Icons.Filled.Phone, stringResource(R.string.no_telepon), pendonor.noTelepon)
+                BarisDetailIkon(Icons.Filled.Bloodtype, stringResource(R.string.golongan_darah), pendonor.golonganDarah)
+                BarisDetailIkon(
+                    Icons.Filled.History,
+                    stringResource(R.string.tanggal_donor_terakhir),
+                    pendonor.tanggalDonorTerakhir?.let { formatTanggal(it) } ?: stringResource(R.string.strip)
+                )
+                BarisDetailIkon(Icons.Filled.Event, stringResource(R.string.tanggal_dibuat), formatWaktu(pendonor.tanggalDibuat))
+            }
         }
     }
 }
