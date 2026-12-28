@@ -44,10 +44,10 @@ import com.example.hemora.uicontroller.route.DestinasiProfil
 import com.example.hemora.uicontroller.route.DestinasiRegister
 import com.example.hemora.uicontroller.route.DestinasiRiwayatSaya
 import com.example.hemora.uicontroller.route.DestinasiStok
-import com.example.hemora.view.AwalScreen
-import com.example.hemora.view.BerandaScreen
+import com.example.hemora.view.auth.AwalScreen
+import com.example.hemora.view.beranda.BerandaScreen
 import com.example.hemora.view.DetailJadwalScreen
-import com.example.hemora.view.DokumenScreen
+import com.example.hemora.view.dokumen.DokumenScreen
 import com.example.hemora.view.DetailPendonorScreen
 import com.example.hemora.view.DetailPermintaanScreen
 import com.example.hemora.view.DetailRiwayatScreen
@@ -63,12 +63,12 @@ import com.example.hemora.view.EntryPermintaanScreen
 import com.example.hemora.view.EntryRiwayatScreen
 import com.example.hemora.view.EntryStokScreen
 import com.example.hemora.view.JadwalScreen
-import com.example.hemora.view.LoginScreen
+import com.example.hemora.view.auth.LoginScreen
 import com.example.hemora.view.PendonorScreen
 import com.example.hemora.view.PermintaanAktifScreen
 import com.example.hemora.view.PermintaanScreen
-import com.example.hemora.view.ProfilScreen
-import com.example.hemora.view.RegisterScreen
+import com.example.hemora.view.profil.ProfilScreen
+import com.example.hemora.view.auth.RegisterScreen
 import com.example.hemora.view.RiwayatScreen
 import com.example.hemora.view.StokScreen
 

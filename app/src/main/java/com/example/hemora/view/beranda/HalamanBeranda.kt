@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.beranda
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke

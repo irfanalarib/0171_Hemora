@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.auth
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

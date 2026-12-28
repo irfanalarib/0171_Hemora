@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.dokumen
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
