@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- #ukuran jarak yang dipakai semua halaman -->
     <dimen name="padding_small">8dp</dimen>
@@ -13,4 +13,28 @@
     <dimen name="icon_menu">36dp</dimen>
     <dimen name="gambar_status">160dp</dimen>
     <dimen name="card_elevation">2dp</dimen>
+    <!-- # TAMBAHAN (UI): ukuran layar awal, Login, dan Register -->
+    <dimen name="tinggi_header_auth">240dp</dimen>
+    <dimen name="logo_header">72dp</dimen>
+    <dimen name="logo_awal">200dp</dimen>
+    <dimen name="sudut_field">12dp</dimen>
+    <dimen name="tinggi_tombol">52dp</dimen>
+    <dimen name="tinggi_kartu_peran">96dp</dimen>
+    <dimen name="tinggi_chip">44dp</dimen>
+    <dimen name="ikon_peran">32dp</dimen>
+    <dimen name="garis_pilih">2dp</dimen>
+    <!-- # TAMBAHAN (UI): ukuran Beranda -->
+    <dimen name="ikon_topbar">28dp</dimen>
+    <dimen name="ikon_pil">18dp</dimen>
+    <!-- # TAMBAHAN (UI): ukuran Beranda -->
+    <dimen name="tinggi_header_beranda">140dp</dimen>
+    <dimen name="logo_beranda">48dp</dimen>
+    <dimen name="ikon_lingkaran">44dp</dimen>
+    <dimen name="ikon_lingkaran_kecil">32dp</dimen>
+    <dimen name="tetes_lebar">44dp</dimen>
+    <dimen name="tetes_tinggi">56dp</dimen>
+    <dimen name="garis_judul_lebar">4dp</dimen>
+    <dimen name="garis_judul_tinggi">22dp</dimen>
+    <dimen name="ikon_slogan">40dp</dimen>
+    <dimen name="jarak_beranda">12dp</dimen>
 </resources>
