@@ -9,7 +9,7 @@
 | Platform | Android (Kotlin, Jetpack Compose), minSdk 26 (Android 8.0) |
 | Repositori API | [0171_API_Hemora](https://github.com/irfanalarib/0171_API_Hemora) |
 | Dokumen acuan | [SRS Hemora](docs/Hemora_SRS_0171.pdf) |
-| Status | Seluruh use case UC-01 sampai UC-17 sudah diimplementasikan. Tahap berikutnya: penyempurnaan tampilan dan pengujian akhir |
+| Status | Seluruh use case UC-01 sampai UC-17 sudah diimplementasikan dan tampilan seluruh halaman sudah diseragamkan. Tahap berikutnya: pengujian alur akhir tiga peran |
 
 ---
 
@@ -191,7 +191,7 @@ Refresh token bersifat stateless (JWT) sehingga tidak disimpan dalam tabel. Doku
 
 ## 11. Struktur Proyek
 
-Struktur folder (MVVM, mengikuti pola praktikum):
+Pola MVVM mengikuti praktikum. Folder `view`, `viewmodel`, dan `uicontroller/route` dikelompokkan **per fitur sesuai use case SRS**, bukan per peran, karena beberapa halaman dipakai lebih dari satu peran. Perbedaan per peran diatur lewat parameter (misalnya `untukAdmin` dan `bisaKelola`) yang diisi di `uicontroller/PetaNavigasi.kt`. Rute khusus Admin memakai awalan `Kelola`.
 
 ```
 0171_Hemora/
@@ -199,17 +199,37 @@ Struktur folder (MVVM, mengikuti pola praktikum):
 │   ├── apiservice/      # Interface Retrofit per fitur (auth, profil, stok, pendonor, permintaan, riwayat, jadwal)
 │   ├── modeldata/       # Data class request dan response
 │   ├── repositori/      # ContainerApp, SessionManager, PenyimpananLokal, PenyimpananDokumen, repository per fitur
-│   ├── uicontroller/    # PetaNavigasi dan folder route/ (Destinasi tiap halaman)
+│   ├── uicontroller/
+│   │   ├── PetaNavigasi.kt
+│   │   └── route/       # DestinasiNavigasi dan folder Destinasi per fitur
 │   ├── ui/theme/        # Warna, tipografi, tema
 │   ├── util/            # Validasi input, format waktu dan tanggal, pembaca pesan error API
-│   ├── view/            # Halaman dan komponen Jetpack Compose (termasuk dropdown, DatePicker, TimePicker)
-│   ├── viewmodel/       # ViewModel per fitur dan PenyediaViewModel
+│   ├── view/
+│   │   ├── komponen/    # Komponen bersama (TopAppBar, header, tombol, chip golongan, pil status, dropdown, DatePicker, TimePicker, loading/error)
+│   │   └── <fitur>/     # Halaman, kartu, dan form per fitur
+│   ├── viewmodel/
+│   │   ├── PenyediaViewModel.kt
+│   │   └── <fitur>/     # ViewModel per fitur
 │   └── MainActivity.kt
 ├── docs/
 │   ├── Hemora_SRS_0171.pdf
 │   └── diagram/         # Use Case, Activity Diagram, ERD
 └── README.md
 ```
+
+Folder `<fitur>` sama di ketiga lapisan:
+
+| Folder fitur | Use case | Pendonor | Pemohon | Admin |
+|---|---|---|---|---|
+| `auth` | UC-01 Register, UC-02 Login, UC-03 Logout (diawali Layar Awal) | ✓ | ✓ | Login dan Logout |
+| `beranda` | Beranda sesuai peran | ✓ | ✓ | ✓ (Dashboard Admin) |
+| `profil` | UC-04 Perbarui Profil | ✓ | ✓ | — |
+| `stok` | UC-08 Lihat dan Cari Stok Darah, UC-14 Kelola Stok Darah | — | Lihat dan cari | Kelola |
+| `pendonor` | UC-12 Kelola Data Pendonor, UC-13 Verifikasi Pendonor | — | — | ✓ |
+| `permintaan` | UC-05 Permintaan Aktif, UC-09 Kelola Permintaan, UC-10 Unggah Surat, UC-15 Verifikasi Permintaan | Permintaan aktif | Permintaan saya dan surat | Verifikasi |
+| `jadwal` | UC-06 Lihat dan Buat Jadwal, UC-16 Kelola Jadwal | Lihat dan jadwal pribadi | — | Kelola |
+| `riwayat` | UC-07 Riwayat dan Status Jeda, UC-17 Kelola Riwayat | Riwayat saya | — | Kelola |
+| `dokumen` | UC-11 Simpan dan Buka File Lokal | Dokumen pribadi | Buka surat | Buka surat |
 
 ## 12. Cara Menjalankan
 
@@ -272,6 +292,18 @@ Kewajiban pedoman: minimal satu progress per minggu, disertai commit.
 - **Dokumen per Akun** (`57090db`, `16da2f0`): Folder dokumen dipisah per akun Pendonor berdasarkan id pengguna dari token, sehingga akun lain di perangkat yang sama tidak melihat dokumen tersebut.
 - **Penyempurnaan Form Riwayat** (`bbad940`–`35c71e3`): Pendonor, status hasil, jadwal terkait (jadwal kegiatan dan jadwal pribadi pendonor yang dipilih, tanpa yang dibatalkan), dan permintaan terkait (disetujui atau terpenuhi) dipilih lewat dropdown. Tanggal donor dipilih lewat kalender (tanggal sesudah hari ini tidak dapat dipilih).
 
+### Minggu 7 (28 Desember 2026 – 29 Desember 2026)
+
+- **Resource Desain** (`f71f71a`–`9ad2a20`): Logo putih untuk header, string dan ukuran baru untuk layar awal, login, register, dan beranda, warna utama merah dengan latar putih, serta warna label status.
+- **Layar Awal, Login, dan Register** (`4092092`–`3f5ddfc`): Komponen header lengkung, tombol, kartu peran, dan chip pilihan. Layar Awal (merah penuh dengan logo putih, tombol Masuk dan Daftar) menjadi halaman pertama sebelum login. Login memakai header merah melengkung, sedangkan Register memakai kartu jenis akun dan chip golongan darah.
+- **Beranda dan Komponen Bersama** (`bf05f96`–`68384fc`): Pil status, kartu menu tegak 3 kolom dengan ikon lingkaran, ringkasan stok di Beranda Pemohon, header melengkung dan slogan, TopAppBar merah untuk semua halaman, warna pil per status, baris detail berikon, dan tetes golongan darah.
+- **Tampilan Stok Darah** (`8238219`–`58fec1f`): Kartu daftar stok dengan tetes golongan dan pil Stok Menipis, rincian stok berikon, serta kotak pencarian membulat.
+- **Tampilan Permintaan Darah** (`c177065`–`6afe29b`): String keterangan status, jumlah disalurkan, dan kuota, serta ukuran blok tanggal dan kepala profil. Kartu permintaan memakai tetes golongan dan pil status, rincian permintaan memakai kotak status, pencarian membulat, dan kartu Permintaan Aktif tidak dapat diklik.
+- **Tampilan Jadwal Donor** (`ec80ced`–`70ff63a`): Kartu jadwal dengan blok tanggal, pil status, dan baris berikon, rincian jadwal, serta kotak pencarian membulat.
+- **Tampilan Riwayat Donor dan Data Pendonor** (`4a48f3c`–`b514aa5`): Kartu dan rincian riwayat dengan pil hasil, kartu dan rincian pendonor dengan pil verifikasi, kotak pencarian membulat, dan bayangan kartu tetap tampil saat kartu tidak dapat diklik.
+- **Penyeragaman Form, Profil, dan Dokumen** (`b22bc76`–`1b485d4`): Golongan darah dipilih lewat chip (terkunci saat ubah stok), field dan tombol membulat di form stok, pendonor, permintaan, riwayat, dan jadwal, kepala profil, kotak info dan kartu putih di halaman Dokumen, serta sudut dropdown, tanggal, dan waktu yang seragam.
+- **Struktur Package per Fitur** (`865fb77`–`edd69ad`): Folder `view`, `viewmodel`, dan `uicontroller/route` dikelompokkan per fitur (auth, beranda, profil, dokumen, stok, pendonor, permintaan, jadwal, riwayat), dan komponen bersama dipindahkan ke `view/komponen`. Pemindahan dilakukan dengan Refactor → Move, sehingga logika kode dan nama rute tidak berubah.
+
 ## 14. Rencana Pengerjaan
 
 Target: minimal 30 commit, dikerjakan bertahap. Pekerjaan backend ada di repositori [0171_API_Hemora](https://github.com/irfanalarib/0171_API_Hemora).
@@ -296,9 +328,10 @@ Keterangan: ⏳ Belum selesai · ✅ Selesai
 | 14 | Riwayat Donor dan status jeda | 3 | 6 | ✅ |
 | 15 | Lihat dan cari permintaan aktif dan stok darah | 2 | 6 | ✅ |
 | 16 | File storage lokal (simpan dan buka file) | 2 | 6 | ✅ |
-| 17 | Validasi input, penanganan error, dan penyempurnaan UI | 2 | 7 | ⏳ (validasi, penanganan error, DatePicker, TimePicker, dan dropdown selesai; penyempurnaan tampilan lain di Minggu 7) |
+| 17 | Validasi input, penanganan error, dan penyempurnaan UI | 2 | 7 | ✅ |
 | 18 | Pengujian dan perbaikan bug | 2 | 7 | ⏳ (uji per fitur selesai, uji alur akhir tiga peran di Minggu 7) |
 | 19 | README final: status fitur dan cara menjalankan | 1 | 7 | ⏳ |
+| 20 | Struktur package per fitur | 6 | 7 | ✅ |
 
 **Jadwal minggu:**
 
