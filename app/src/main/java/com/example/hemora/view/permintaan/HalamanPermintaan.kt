@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.permintaan
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,40 +27,38 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
-import com.example.hemora.modeldata.JadwalData
-import com.example.hemora.uicontroller.route.DestinasiJadwal
-import com.example.hemora.uicontroller.route.DestinasiKelolaJadwal
+import com.example.hemora.modeldata.PermintaanData
+import com.example.hemora.uicontroller.route.DestinasiPermintaanSaya
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.komponen.LoadingScreen
-import com.example.hemora.viewmodel.JadwalViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.StatusUiJadwal
+import com.example.hemora.viewmodel.PermintaanViewModel
+import com.example.hemora.viewmodel.StatusUiPermintaan
 
-// # Halaman daftar dan pencarian jadwal; untukAdmin membedakan Kelola Jadwal dan Jadwal Donor (UC-06, UC-16)
+// # Halaman daftar dan pencarian permintaan; TAMBAHAN (REQ-42, REQ-46): untukAdmin membedakan Admin dan Pemohon
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun JadwalScreen(
+fun PermintaanScreen(
     untukAdmin: Boolean,
     navigateBack: () -> Unit,
     onSesiHabis: () -> Unit,
-    navigateToEntry: () -> Unit,
     navigateToDetail: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: JadwalViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    navigateToEntry: () -> Unit = {},
+    viewModel: PermintaanViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     LaunchedEffect(Unit) {
-        viewModel.loadJadwal()
+        viewModel.loadPermintaan()
     }
 
-    LaunchedEffect(viewModel.statusUiJadwal) {
-        if (viewModel.statusUiJadwal is StatusUiJadwal.Unauthorized) {
+    LaunchedEffect(viewModel.statusUiPermintaan) {
+        if (viewModel.statusUiPermintaan is StatusUiPermintaan.Unauthorized) {
             onSesiHabis()
         }
     }
 
-    val judul = if (untukAdmin) DestinasiKelolaJadwal.titleRes else DestinasiJadwal.titleRes
-    val labelTambah = if (untukAdmin) R.string.title_entry_jadwal else R.string.btn_jadwal_pribadi
+    val judul = if (untukAdmin) R.string.title_kelola_permintaan else DestinasiPermintaanSaya.titleRes
 
     Scaffold(
         modifier = modifier,
@@ -72,15 +70,17 @@ fun JadwalScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = navigateToEntry,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(labelTambah)
-                )
+            if (!untukAdmin) {
+                FloatingActionButton(
+                    onClick = navigateToEntry,
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.title_entry_permintaan)
+                    )
+                }
             }
         }
     ) { innerPadding ->
@@ -92,7 +92,7 @@ fun JadwalScreen(
             OutlinedTextField(
                 value = viewModel.searchQuery,
                 onValueChange = viewModel::updateSearchQuery,
-                placeholder = { Text(stringResource(R.string.search_jadwal)) },
+                placeholder = { Text(stringResource(R.string.search_permintaan)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (viewModel.searchQuery.isNotEmpty()) {
@@ -111,35 +111,36 @@ fun JadwalScreen(
                     .padding(horizontal = dimensionResource(R.dimen.padding_medium))
                     .padding(top = dimensionResource(R.dimen.padding_small))
             )
-            JadwalBody(
-                statusUiJadwal = viewModel.statusUiJadwal,
-                tampilkanPendonor = untukAdmin,
-                onJadwalClick = { navigateToDetail(it.id) },
-                retryAction = viewModel::loadJadwal,
+            PermintaanBody(
+                statusUiPermintaan = viewModel.statusUiPermintaan,
+                tampilkanPemohon = untukAdmin,
+                onPermintaanClick = { navigateToDetail(it.id) },
+                retryAction = viewModel::loadPermintaan,
                 modifier = Modifier.fillMaxSize()
             )
         }
     }
 }
 
-// # Isi halaman jadwal sesuai status Loading, Success, Error
+// # Isi halaman permintaan sesuai status Loading, Success, Error; bisaKlik false untuk Permintaan Aktif
 @Composable
-fun JadwalBody(
-    statusUiJadwal: StatusUiJadwal,
-    tampilkanPendonor: Boolean,
-    onJadwalClick: (JadwalData) -> Unit,
+fun PermintaanBody(
+    statusUiPermintaan: StatusUiPermintaan,
+    tampilkanPemohon: Boolean,
+    onPermintaanClick: (PermintaanData) -> Unit,
     retryAction: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    bisaKlik: Boolean = true
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
     ) {
-        when (statusUiJadwal) {
-            is StatusUiJadwal.Loading -> LoadingScreen()
-            is StatusUiJadwal.Success -> {
-                if (statusUiJadwal.jadwal.isEmpty()) {
+        when (statusUiPermintaan) {
+            is StatusUiPermintaan.Loading -> LoadingScreen()
+            is StatusUiPermintaan.Success -> {
+                if (statusUiPermintaan.permintaan.isEmpty()) {
                     Text(
                         text = stringResource(R.string.deskripsi_no_item),
                         textAlign = TextAlign.Center,
@@ -147,19 +148,20 @@ fun JadwalBody(
                         modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium))
                     )
                 } else {
-                    DaftarJadwal(
-                        itemJadwal = statusUiJadwal.jadwal,
-                        tampilkanPendonor = tampilkanPendonor,
-                        onJadwalClick = onJadwalClick,
+                    DaftarPermintaan(
+                        itemPermintaan = statusUiPermintaan.permintaan,
+                        tampilkanPemohon = tampilkanPemohon,
+                        onPermintaanClick = onPermintaanClick,
+                        bisaKlik = bisaKlik,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
             }
-            is StatusUiJadwal.Error -> ErrorScreen(
+            is StatusUiPermintaan.Error -> ErrorScreen(
                 retryAction = retryAction,
                 modifier = Modifier.fillMaxSize()
             )
-            is StatusUiJadwal.Unauthorized -> LoadingScreen()
+            is StatusUiPermintaan.Unauthorized -> LoadingScreen()
         }
     }
 }

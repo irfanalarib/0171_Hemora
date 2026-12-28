@@ -1,5 +1,8 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.permintaan
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -11,44 +14,43 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.hemora.uicontroller.route.DestinasiEntryJadwal
-import com.example.hemora.uicontroller.route.DestinasiEntryJadwalPribadi
+import com.example.hemora.uicontroller.route.DestinasiEditPermintaan
 import com.example.hemora.view.komponen.HemoraTopAppBar
-import com.example.hemora.viewmodel.EntryJadwalViewModel
+import com.example.hemora.viewmodel.EditPermintaanViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 
-// # Halaman tambah jadwal: kegiatan (Admin, UC-16) atau pribadi (Pendonor, UC-06)
+// # Halaman ubah permintaan dan ganti surat (REQ-44)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EntryJadwalScreen(
-    pribadi: Boolean,
+fun EditPermintaanScreen(
     navigateBack: () -> Unit,
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: EntryJadwalViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    viewModel: EditPermintaanViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val judul = if (pribadi) DestinasiEntryJadwalPribadi.titleRes else DestinasiEntryJadwal.titleRes
+    val pilihFoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        uri?.let { viewModel.pilihSurat(it) }
+    }
 
     Scaffold(
         modifier = modifier,
         topBar = {
             HemoraTopAppBar(
-                title = stringResource(judul),
+                title = stringResource(DestinasiEditPermintaan.titleRes),
                 canNavigateBack = true,
                 navigateUp = onNavigateUp
             )
         }
     ) { innerPadding ->
-        EntryJadwalBody(
-            uiStateJadwal = viewModel.uiStateJadwal,
-            pribadi = pribadi,
-            cekTanggalLewat = true,
-            onJadwalValueChange = { viewModel.updateUiState(it, pribadi) },
+        EntryPermintaanBody(
+            uiStatePermintaan = viewModel.uiStatePermintaan,
+            onPermintaanValueChange = viewModel::updateUiState,
+            onPilihSurat = { pilihFoto.launch("image/*") },
             onSaveClick = {
                 coroutineScope.launch {
-                    if (viewModel.simpanJadwal(pribadi)) {
+                    if (viewModel.editPermintaan()) {
                         navigateBack()
                     }
                 }

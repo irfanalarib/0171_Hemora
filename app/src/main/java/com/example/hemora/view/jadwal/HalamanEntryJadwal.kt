@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.jadwal
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,43 +11,44 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.hemora.uicontroller.route.DestinasiEditRiwayat
+import com.example.hemora.uicontroller.route.DestinasiEntryJadwal
+import com.example.hemora.uicontroller.route.DestinasiEntryJadwalPribadi
 import com.example.hemora.view.komponen.HemoraTopAppBar
-import com.example.hemora.viewmodel.EditRiwayatViewModel
+import com.example.hemora.viewmodel.EntryJadwalViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 
-// # Halaman ubah riwayat donor; pendonor ditampilkan tetap (UC-17)
+// # Halaman tambah jadwal: kegiatan (Admin, UC-16) atau pribadi (Pendonor, UC-06)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditRiwayatScreen(
+fun EntryJadwalScreen(
+    pribadi: Boolean,
     navigateBack: () -> Unit,
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: EditRiwayatViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    viewModel: EntryJadwalViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val judul = if (pribadi) DestinasiEntryJadwalPribadi.titleRes else DestinasiEntryJadwal.titleRes
+
     Scaffold(
         modifier = modifier,
         topBar = {
             HemoraTopAppBar(
-                title = stringResource(DestinasiEditRiwayat.titleRes),
+                title = stringResource(judul),
                 canNavigateBack = true,
                 navigateUp = onNavigateUp
             )
         }
     ) { innerPadding ->
-        EntryRiwayatBody(
-            uiStateRiwayat = viewModel.uiStateRiwayat,
-            daftarPendonor = null,
-            daftarJadwal = viewModel.daftarJadwal,
-            daftarPermintaan = viewModel.daftarPermintaan,
-            pendonorBisaDipilih = false,
-            onRiwayatValueChange = viewModel::updateUiState,
-            onPilihPendonor = {},
+        EntryJadwalBody(
+            uiStateJadwal = viewModel.uiStateJadwal,
+            pribadi = pribadi,
+            cekTanggalLewat = true,
+            onJadwalValueChange = { viewModel.updateUiState(it, pribadi) },
             onSaveClick = {
                 coroutineScope.launch {
-                    if (viewModel.editRiwayat()) {
+                    if (viewModel.simpanJadwal(pribadi)) {
                         navigateBack()
                     }
                 }

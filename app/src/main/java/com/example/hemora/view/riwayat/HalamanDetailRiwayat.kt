@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.riwayat
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,6 +30,7 @@ import com.example.hemora.R
 import com.example.hemora.uicontroller.route.DestinasiDetailRiwayat
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.permintaan.DialogKonfirmasiPermintaan
 import com.example.hemora.viewmodel.DetailRiwayatViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.StatusUiDetailRiwayat

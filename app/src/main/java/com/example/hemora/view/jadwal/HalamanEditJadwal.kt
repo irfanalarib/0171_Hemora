@@ -1,8 +1,5 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.jadwal
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -14,43 +11,42 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.hemora.uicontroller.route.DestinasiEntryPermintaan
+import com.example.hemora.uicontroller.route.DestinasiEditJadwal
 import com.example.hemora.view.komponen.HemoraTopAppBar
-import com.example.hemora.viewmodel.EntryPermintaanViewModel
+import com.example.hemora.viewmodel.EditJadwalViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 
-// # Halaman buat permintaan; TAMBAHAN (REQ-87): pemilih foto surat bawaan Android
+// # Halaman ubah jadwal; kuota dan status hanya tampil untuk jadwal kegiatan
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EntryPermintaanScreen(
+fun EditJadwalScreen(
     navigateBack: () -> Unit,
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: EntryPermintaanViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    viewModel: EditJadwalViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val pilihFoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        uri?.let { viewModel.pilihSurat(it) }
-    }
+    val uiState = viewModel.uiStateJadwal
 
     Scaffold(
         modifier = modifier,
         topBar = {
             HemoraTopAppBar(
-                title = stringResource(DestinasiEntryPermintaan.titleRes),
+                title = stringResource(DestinasiEditJadwal.titleRes),
                 canNavigateBack = true,
                 navigateUp = onNavigateUp
             )
         }
     ) { innerPadding ->
-        EntryPermintaanBody(
-            uiStatePermintaan = viewModel.uiStatePermintaan,
-            onPermintaanValueChange = viewModel::updateUiState,
-            onPilihSurat = { pilihFoto.launch("image/*") },
+        EntryJadwalBody(
+            uiStateJadwal = uiState,
+            pribadi = viewModel.pribadi,
+            cekTanggalLewat = viewModel.tanggalDiubah(uiState.detailJadwal),
+            onJadwalValueChange = viewModel::updateUiState,
             onSaveClick = {
                 coroutineScope.launch {
-                    if (viewModel.simpanPermintaan()) {
+                    if (viewModel.editJadwal()) {
                         navigateBack()
                     }
                 }

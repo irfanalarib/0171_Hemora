@@ -1,8 +1,5 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.riwayat
 
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -14,43 +11,43 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.hemora.uicontroller.route.DestinasiEditPermintaan
+import com.example.hemora.uicontroller.route.DestinasiEditRiwayat
 import com.example.hemora.view.komponen.HemoraTopAppBar
-import com.example.hemora.viewmodel.EditPermintaanViewModel
+import com.example.hemora.viewmodel.EditRiwayatViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 
-// # Halaman ubah permintaan dan ganti surat (REQ-44)
+// # Halaman ubah riwayat donor; pendonor ditampilkan tetap (UC-17)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditPermintaanScreen(
+fun EditRiwayatScreen(
     navigateBack: () -> Unit,
     onNavigateUp: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: EditPermintaanViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    viewModel: EditRiwayatViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val pilihFoto = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
-        uri?.let { viewModel.pilihSurat(it) }
-    }
-
     Scaffold(
         modifier = modifier,
         topBar = {
             HemoraTopAppBar(
-                title = stringResource(DestinasiEditPermintaan.titleRes),
+                title = stringResource(DestinasiEditRiwayat.titleRes),
                 canNavigateBack = true,
                 navigateUp = onNavigateUp
             )
         }
     ) { innerPadding ->
-        EntryPermintaanBody(
-            uiStatePermintaan = viewModel.uiStatePermintaan,
-            onPermintaanValueChange = viewModel::updateUiState,
-            onPilihSurat = { pilihFoto.launch("image/*") },
+        EntryRiwayatBody(
+            uiStateRiwayat = viewModel.uiStateRiwayat,
+            daftarPendonor = null,
+            daftarJadwal = viewModel.daftarJadwal,
+            daftarPermintaan = viewModel.daftarPermintaan,
+            pendonorBisaDipilih = false,
+            onRiwayatValueChange = viewModel::updateUiState,
+            onPilihPendonor = {},
             onSaveClick = {
                 coroutineScope.launch {
-                    if (viewModel.editPermintaan()) {
+                    if (viewModel.editRiwayat()) {
                         navigateBack()
                     }
                 }

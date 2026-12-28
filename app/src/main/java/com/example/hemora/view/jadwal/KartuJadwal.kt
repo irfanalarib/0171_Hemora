@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.jadwal
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

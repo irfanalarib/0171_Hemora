@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.jadwal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,39 +27,40 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
-import com.example.hemora.modeldata.RiwayatData
-import com.example.hemora.uicontroller.route.DestinasiKelolaRiwayat
-import com.example.hemora.uicontroller.route.DestinasiRiwayatSaya
+import com.example.hemora.modeldata.JadwalData
+import com.example.hemora.uicontroller.route.DestinasiJadwal
+import com.example.hemora.uicontroller.route.DestinasiKelolaJadwal
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.komponen.LoadingScreen
+import com.example.hemora.viewmodel.JadwalViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.RiwayatViewModel
-import com.example.hemora.viewmodel.StatusUiRiwayat
+import com.example.hemora.viewmodel.StatusUiJadwal
 
-// # Halaman daftar dan pencarian riwayat; untukAdmin membedakan Kelola Riwayat dan Riwayat Saya (UC-07, UC-17)
+// # Halaman daftar dan pencarian jadwal; untukAdmin membedakan Kelola Jadwal dan Jadwal Donor (UC-06, UC-16)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun RiwayatScreen(
+fun JadwalScreen(
     untukAdmin: Boolean,
     navigateBack: () -> Unit,
     onSesiHabis: () -> Unit,
+    navigateToEntry: () -> Unit,
+    navigateToDetail: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    navigateToEntry: () -> Unit = {},
-    navigateToDetail: (Int) -> Unit = {},
-    viewModel: RiwayatViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    viewModel: JadwalViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     LaunchedEffect(Unit) {
-        viewModel.loadRiwayat()
+        viewModel.loadJadwal()
     }
 
-    LaunchedEffect(viewModel.statusUiRiwayat) {
-        if (viewModel.statusUiRiwayat is StatusUiRiwayat.Unauthorized) {
+    LaunchedEffect(viewModel.statusUiJadwal) {
+        if (viewModel.statusUiJadwal is StatusUiJadwal.Unauthorized) {
             onSesiHabis()
         }
     }
 
-    val judul = if (untukAdmin) DestinasiKelolaRiwayat.titleRes else DestinasiRiwayatSaya.titleRes
+    val judul = if (untukAdmin) DestinasiKelolaJadwal.titleRes else DestinasiJadwal.titleRes
+    val labelTambah = if (untukAdmin) R.string.title_entry_jadwal else R.string.btn_jadwal_pribadi
 
     Scaffold(
         modifier = modifier,
@@ -71,17 +72,15 @@ fun RiwayatScreen(
             )
         },
         floatingActionButton = {
-            if (untukAdmin) {
-                FloatingActionButton(
-                    onClick = navigateToEntry,
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(R.string.title_entry_riwayat)
-                    )
-                }
+            FloatingActionButton(
+                onClick = navigateToEntry,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = stringResource(labelTambah)
+                )
             }
         }
     ) { innerPadding ->
@@ -93,7 +92,7 @@ fun RiwayatScreen(
             OutlinedTextField(
                 value = viewModel.searchQuery,
                 onValueChange = viewModel::updateSearchQuery,
-                placeholder = { Text(stringResource(R.string.search_riwayat)) },
+                placeholder = { Text(stringResource(R.string.search_jadwal)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (viewModel.searchQuery.isNotEmpty()) {
@@ -112,23 +111,23 @@ fun RiwayatScreen(
                     .padding(horizontal = dimensionResource(R.dimen.padding_medium))
                     .padding(top = dimensionResource(R.dimen.padding_small))
             )
-            RiwayatBody(
-                statusUiRiwayat = viewModel.statusUiRiwayat,
-                untukAdmin = untukAdmin,
-                onRiwayatClick = { navigateToDetail(it.id) },
-                retryAction = viewModel::loadRiwayat,
+            JadwalBody(
+                statusUiJadwal = viewModel.statusUiJadwal,
+                tampilkanPendonor = untukAdmin,
+                onJadwalClick = { navigateToDetail(it.id) },
+                retryAction = viewModel::loadJadwal,
                 modifier = Modifier.fillMaxSize()
             )
         }
     }
 }
 
-// # Isi halaman riwayat sesuai status Loading, Success, Error
+// # Isi halaman jadwal sesuai status Loading, Success, Error
 @Composable
-fun RiwayatBody(
-    statusUiRiwayat: StatusUiRiwayat,
-    untukAdmin: Boolean,
-    onRiwayatClick: (RiwayatData) -> Unit,
+fun JadwalBody(
+    statusUiJadwal: StatusUiJadwal,
+    tampilkanPendonor: Boolean,
+    onJadwalClick: (JadwalData) -> Unit,
     retryAction: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -137,10 +136,10 @@ fun RiwayatBody(
         verticalArrangement = Arrangement.Center,
         modifier = modifier
     ) {
-        when (statusUiRiwayat) {
-            is StatusUiRiwayat.Loading -> LoadingScreen()
-            is StatusUiRiwayat.Success -> {
-                if (statusUiRiwayat.riwayat.isEmpty()) {
+        when (statusUiJadwal) {
+            is StatusUiJadwal.Loading -> LoadingScreen()
+            is StatusUiJadwal.Success -> {
+                if (statusUiJadwal.jadwal.isEmpty()) {
                     Text(
                         text = stringResource(R.string.deskripsi_no_item),
                         textAlign = TextAlign.Center,
@@ -148,20 +147,19 @@ fun RiwayatBody(
                         modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium))
                     )
                 } else {
-                    DaftarRiwayat(
-                        itemRiwayat = statusUiRiwayat.riwayat,
-                        tampilkanPendonor = untukAdmin,
-                        bisaKlik = untukAdmin,
-                        onRiwayatClick = onRiwayatClick,
+                    DaftarJadwal(
+                        itemJadwal = statusUiJadwal.jadwal,
+                        tampilkanPendonor = tampilkanPendonor,
+                        onJadwalClick = onJadwalClick,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
             }
-            is StatusUiRiwayat.Error -> ErrorScreen(
+            is StatusUiJadwal.Error -> ErrorScreen(
                 retryAction = retryAction,
                 modifier = Modifier.fillMaxSize()
             )
-            is StatusUiRiwayat.Unauthorized -> LoadingScreen()
+            is StatusUiJadwal.Unauthorized -> LoadingScreen()
         }
     }
 }

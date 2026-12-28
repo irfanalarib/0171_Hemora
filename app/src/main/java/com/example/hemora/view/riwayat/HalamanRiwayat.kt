@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view
+﻿package com.example.hemora.view.riwayat
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,38 +27,39 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
-import com.example.hemora.modeldata.PermintaanData
-import com.example.hemora.uicontroller.route.DestinasiPermintaanSaya
+import com.example.hemora.modeldata.RiwayatData
+import com.example.hemora.uicontroller.route.DestinasiKelolaRiwayat
+import com.example.hemora.uicontroller.route.DestinasiRiwayatSaya
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.komponen.LoadingScreen
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.PermintaanViewModel
-import com.example.hemora.viewmodel.StatusUiPermintaan
+import com.example.hemora.viewmodel.RiwayatViewModel
+import com.example.hemora.viewmodel.StatusUiRiwayat
 
-// # Halaman daftar dan pencarian permintaan; TAMBAHAN (REQ-42, REQ-46): untukAdmin membedakan Admin dan Pemohon
+// # Halaman daftar dan pencarian riwayat; untukAdmin membedakan Kelola Riwayat dan Riwayat Saya (UC-07, UC-17)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PermintaanScreen(
+fun RiwayatScreen(
     untukAdmin: Boolean,
     navigateBack: () -> Unit,
     onSesiHabis: () -> Unit,
-    navigateToDetail: (Int) -> Unit,
     modifier: Modifier = Modifier,
     navigateToEntry: () -> Unit = {},
-    viewModel: PermintaanViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    navigateToDetail: (Int) -> Unit = {},
+    viewModel: RiwayatViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     LaunchedEffect(Unit) {
-        viewModel.loadPermintaan()
+        viewModel.loadRiwayat()
     }
 
-    LaunchedEffect(viewModel.statusUiPermintaan) {
-        if (viewModel.statusUiPermintaan is StatusUiPermintaan.Unauthorized) {
+    LaunchedEffect(viewModel.statusUiRiwayat) {
+        if (viewModel.statusUiRiwayat is StatusUiRiwayat.Unauthorized) {
             onSesiHabis()
         }
     }
 
-    val judul = if (untukAdmin) R.string.title_kelola_permintaan else DestinasiPermintaanSaya.titleRes
+    val judul = if (untukAdmin) DestinasiKelolaRiwayat.titleRes else DestinasiRiwayatSaya.titleRes
 
     Scaffold(
         modifier = modifier,
@@ -70,7 +71,7 @@ fun PermintaanScreen(
             )
         },
         floatingActionButton = {
-            if (!untukAdmin) {
+            if (untukAdmin) {
                 FloatingActionButton(
                     onClick = navigateToEntry,
                     shape = MaterialTheme.shapes.medium,
@@ -78,7 +79,7 @@ fun PermintaanScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(R.string.title_entry_permintaan)
+                        contentDescription = stringResource(R.string.title_entry_riwayat)
                     )
                 }
             }
@@ -92,7 +93,7 @@ fun PermintaanScreen(
             OutlinedTextField(
                 value = viewModel.searchQuery,
                 onValueChange = viewModel::updateSearchQuery,
-                placeholder = { Text(stringResource(R.string.search_permintaan)) },
+                placeholder = { Text(stringResource(R.string.search_riwayat)) },
                 leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (viewModel.searchQuery.isNotEmpty()) {
@@ -111,36 +112,35 @@ fun PermintaanScreen(
                     .padding(horizontal = dimensionResource(R.dimen.padding_medium))
                     .padding(top = dimensionResource(R.dimen.padding_small))
             )
-            PermintaanBody(
-                statusUiPermintaan = viewModel.statusUiPermintaan,
-                tampilkanPemohon = untukAdmin,
-                onPermintaanClick = { navigateToDetail(it.id) },
-                retryAction = viewModel::loadPermintaan,
+            RiwayatBody(
+                statusUiRiwayat = viewModel.statusUiRiwayat,
+                untukAdmin = untukAdmin,
+                onRiwayatClick = { navigateToDetail(it.id) },
+                retryAction = viewModel::loadRiwayat,
                 modifier = Modifier.fillMaxSize()
             )
         }
     }
 }
 
-// # Isi halaman permintaan sesuai status Loading, Success, Error; bisaKlik false untuk Permintaan Aktif
+// # Isi halaman riwayat sesuai status Loading, Success, Error
 @Composable
-fun PermintaanBody(
-    statusUiPermintaan: StatusUiPermintaan,
-    tampilkanPemohon: Boolean,
-    onPermintaanClick: (PermintaanData) -> Unit,
+fun RiwayatBody(
+    statusUiRiwayat: StatusUiRiwayat,
+    untukAdmin: Boolean,
+    onRiwayatClick: (RiwayatData) -> Unit,
     retryAction: () -> Unit,
-    modifier: Modifier = Modifier,
-    bisaKlik: Boolean = true
+    modifier: Modifier = Modifier
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
     ) {
-        when (statusUiPermintaan) {
-            is StatusUiPermintaan.Loading -> LoadingScreen()
-            is StatusUiPermintaan.Success -> {
-                if (statusUiPermintaan.permintaan.isEmpty()) {
+        when (statusUiRiwayat) {
+            is StatusUiRiwayat.Loading -> LoadingScreen()
+            is StatusUiRiwayat.Success -> {
+                if (statusUiRiwayat.riwayat.isEmpty()) {
                     Text(
                         text = stringResource(R.string.deskripsi_no_item),
                         textAlign = TextAlign.Center,
@@ -148,20 +148,20 @@ fun PermintaanBody(
                         modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium))
                     )
                 } else {
-                    DaftarPermintaan(
-                        itemPermintaan = statusUiPermintaan.permintaan,
-                        tampilkanPemohon = tampilkanPemohon,
-                        onPermintaanClick = onPermintaanClick,
-                        bisaKlik = bisaKlik,
+                    DaftarRiwayat(
+                        itemRiwayat = statusUiRiwayat.riwayat,
+                        tampilkanPendonor = untukAdmin,
+                        bisaKlik = untukAdmin,
+                        onRiwayatClick = onRiwayatClick,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
             }
-            is StatusUiPermintaan.Error -> ErrorScreen(
+            is StatusUiRiwayat.Error -> ErrorScreen(
                 retryAction = retryAction,
                 modifier = Modifier.fillMaxSize()
             )
-            is StatusUiPermintaan.Unauthorized -> LoadingScreen()
+            is StatusUiRiwayat.Unauthorized -> LoadingScreen()
         }
     }
 }
