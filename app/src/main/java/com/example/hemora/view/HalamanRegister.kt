@@ -1,4 +1,4 @@
-package com.example.hemora.view
+﻿package com.example.hemora.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,27 +7,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -56,12 +58,13 @@ import com.example.hemora.util.tanpaSpasi
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.RegisterViewModel
 
-// # Halaman Register akun Pendonor/Pemohon (UC-01)
+// # Halaman Register akun Pendonor/Pemohon (UC-01); TAMBAHAN (UI): kartu peran dan chip golongan darah
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterScreen(
     onRegisterSuccess: () -> Unit,
     navigateBack: () -> Unit,
+    navigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RegisterViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
@@ -69,6 +72,7 @@ fun RegisterScreen(
     val detail = uiState.detailRegister
     // # true = kata sandi ditampilkan, false = disamarkan
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
+    val bentukField = RoundedCornerShape(dimensionResource(R.dimen.sudut_field))
 
     // # Status salah tiap kolom: pesan baru muncul setelah kolom mulai diisi
     val namaSalah = detail.namaLengkap.isNotEmpty() && !detail.namaLengkap.isValidNama()
@@ -81,7 +85,13 @@ fun RegisterScreen(
             HemoraTopAppBar(
                 title = stringResource(DestinasiRegister.titleRes),
                 canNavigateBack = true,
-                navigateUp = navigateBack
+                navigateUp = navigateBack,
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                    actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+                )
             )
         },
         modifier = modifier
@@ -95,27 +105,24 @@ fun RegisterScreen(
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium)),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // # Pilihan jenis akun: Pendonor atau Pemohon (RadioButton, pola Praktikum 6)
+            // # Pilihan jenis akun: Pendonor atau Pemohon dalam bentuk kartu
             Text(
                 text = stringResource(R.string.pilih_peran),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.fillMaxWidth()
             )
-            Row(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+            ) {
                 DataPeran.daftarPeran.forEach { (nilai, labelRes) ->
-                    Row(
-                        modifier = Modifier.selectable(
-                            selected = detail.peran == nilai,
-                            onClick = { viewModel.updateUiState(detail.copy(peran = nilai)) }
-                        ),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = detail.peran == nilai,
-                            onClick = { viewModel.updateUiState(detail.copy(peran = nilai)) }
-                        )
-                        Text(stringResource(labelRes))
-                    }
+                    KartuPeran(
+                        label = stringResource(labelRes),
+                        ikon = if (nilai == SessionManager.PERAN_PENDONOR) Icons.Filled.WaterDrop else Icons.Filled.Groups,
+                        terpilih = detail.peran == nilai,
+                        onClick = { viewModel.updateUiState(detail.copy(peran = nilai)) },
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
 
@@ -131,6 +138,7 @@ fun RegisterScreen(
                 supportingText = if (namaSalah) {
                     { Text(stringResource(R.string.error_nama)) }
                 } else null,
+                shape = bentukField,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -148,6 +156,7 @@ fun RegisterScreen(
                     { Text(stringResource(R.string.error_email)) }
                 } else null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                shape = bentukField,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -174,6 +183,7 @@ fun RegisterScreen(
                 } else null,
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                shape = bentukField,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -191,6 +201,7 @@ fun RegisterScreen(
                     { Text(stringResource(R.string.error_telepon)) }
                 } else null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                shape = bentukField,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -204,22 +215,18 @@ fun RegisterScreen(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.fillMaxWidth()
             )
-            Row(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+            ) {
                 DataGolonganDarah.daftarGolongan.forEach { idGolongan ->
                     val golongan = stringResource(idGolongan)
-                    Row(
-                        modifier = Modifier.selectable(
-                            selected = detail.golonganDarah == golongan,
-                            onClick = { viewModel.updateUiState(detail.copy(golonganDarah = golongan)) }
-                        ),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioButton(
-                            selected = detail.golonganDarah == golongan,
-                            onClick = { viewModel.updateUiState(detail.copy(golonganDarah = golongan)) }
-                        )
-                        Text(golongan)
-                    }
+                    ChipPilihan(
+                        teks = golongan,
+                        terpilih = detail.golonganDarah == golongan,
+                        onClick = { viewModel.updateUiState(detail.copy(golonganDarah = golongan)) },
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
 
@@ -243,19 +250,22 @@ fun RegisterScreen(
             if (uiState.isLoading) {
                 CircularProgressIndicator()
             } else {
-                Button(
+                TombolAuth(
+                    teks = stringResource(R.string.btn_register),
                     onClick = { viewModel.register(onSuccess = onRegisterSuccess) },
-                    enabled = uiState.isEntryValid,
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.btn_register))
-                }
+                    enabled = uiState.isEntryValid
+                )
             }
 
-            // # Kembali ke halaman Login
-            TextButton(onClick = navigateBack) {
-                Text(stringResource(R.string.sudah_punya_akun))
+            // # Pindah ke halaman Login
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.tanya_sudah_punya),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                TextButton(onClick = navigateToLogin) {
+                    Text(text = stringResource(R.string.btn_login), fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
