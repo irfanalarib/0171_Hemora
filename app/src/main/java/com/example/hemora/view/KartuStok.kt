@@ -1,21 +1,25 @@
-package com.example.hemora.view
+﻿package com.example.hemora.view
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bloodtype
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,51 +52,64 @@ fun LabelStokMenipis(modifier: Modifier = Modifier) {
     }
 }
 
-// # Kartu satu stok golongan darah; TAMBAHAN (REQ-35, REQ-37): label menipis dan waktu diperbarui
+// # Kartu satu stok; TAMBAHAN (REQ-35, REQ-37): pil menipis dan waktu diperbarui; TAMBAHAN (UI): tetes golongan
 @Composable
 fun ItemStok(
     stok: StokData,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
 ) {
     Card(
-        modifier = modifier,
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = dimensionResource(R.dimen.card_elevation)
-        )
+        onClick = { onClick?.invoke() },
+        enabled = onClick != null, // # hanya Admin yang dapat membuka detail (REQ-38)
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            disabledContainerColor = MaterialTheme.colorScheme.surface,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_large)),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(dimensionResource(R.dimen.padding_medium))
+                .height(IntrinsicSize.Min),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
-            Icon(
-                imageVector = Icons.Default.Bloodtype,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
+            TetesGolongan(golongan = stok.golonganDarah)
+            VerticalDivider(color = MaterialTheme.colorScheme.primaryContainer)
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = dimensionResource(R.dimen.padding_medium)),
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
                 Text(
-                    text = stok.golonganDarah,
+                    text = stringResource(R.string.satuan_kantong, stok.jumlahKantong),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = stringResource(R.string.satuan_kantong, stok.jumlahKantong),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                Text(
                     text = stringResource(R.string.info_diperbarui, formatWaktu(stok.terakhirDiperbarui)),
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (stok.stokMenipis) {
+                    PilStatus(
+                        teks = stringResource(R.string.label_stok_menipis),
+                        latar = MaterialTheme.colorScheme.errorContainer,
+                        isi = MaterialTheme.colorScheme.onErrorContainer,
+                        ikon = Icons.Default.Warning
+                    )
+                }
             }
-            if (stok.stokMenipis) {
-                LabelStokMenipis()
+            if (onClick != null) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
@@ -107,14 +124,14 @@ fun DaftarStok(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
-        modifier = modifier.padding(horizontal = dimensionResource(R.dimen.padding_small))
+        modifier = modifier,
+        contentPadding = PaddingValues(dimensionResource(R.dimen.padding_medium)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
     ) {
         items(items = itemStok, key = { it.id }) { stok ->
             ItemStok(
                 stok = stok,
-                modifier = Modifier
-                    .padding(dimensionResource(R.dimen.padding_small))
-                    .then(if (bisaKlik) Modifier.clickable { onStokClick(stok) } else Modifier)
+                onClick = if (bisaKlik) ({ onStokClick(stok) }) else null
             )
         }
     }
