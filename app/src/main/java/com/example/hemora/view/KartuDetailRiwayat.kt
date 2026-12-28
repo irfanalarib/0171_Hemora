@@ -1,72 +1,106 @@
 ﻿package com.example.hemora.view
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.EventNote
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import com.example.hemora.R
 import com.example.hemora.modeldata.RiwayatData
 import com.example.hemora.util.formatTanggal
 
-// # Baris label dan nilai pada kartu detail riwayat
-@Composable
-private fun BarisDetailRiwayat(
-    @StringRes labelResID: Int,
-    itemDetail: String,
-    modifier: Modifier = Modifier
-) {
-    Row(modifier = modifier.fillMaxWidth()) {
-        Text(text = stringResource(labelResID), modifier = Modifier.weight(1f))
-        Text(
-            text = itemDetail,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.End,
-            modifier = Modifier.weight(1f)
-        )
-    }
-}
-
-// # Kartu rincian riwayat donor; id terkait tampil jika diisi
+// # Rincian riwayat donor; id terkait tampil jika diisi; TAMBAHAN (UI): kepala bertetes dan baris berikon
 @Composable
 fun DetailDataRiwayat(
     riwayat: RiwayatData,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    val warna = warnaPilHasil(riwayat.statusHasil)
+    Column(
         modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        )
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_medium)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
-        ) {
-            BarisDetailRiwayat(R.string.pendonor, riwayat.namaPendonor)
-            BarisDetailRiwayat(R.string.golongan_darah, riwayat.golonganDarah)
-            BarisDetailRiwayat(R.string.status_hasil, stringResource(labelStatusHasil(riwayat.statusHasil)))
-            BarisDetailRiwayat(
-                R.string.jumlah_kantong,
-                stringResource(R.string.satuan_kantong, riwayat.jumlahKantong)
+        // # Kepala: tetes golongan dan status hasil
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                contentColor = MaterialTheme.colorScheme.onSurface
             )
-            BarisDetailRiwayat(R.string.tanggal_donor, formatTanggal(riwayat.tanggalDonor))
-            riwayat.idJadwal?.let { BarisDetailRiwayat(R.string.jadwal_terkait, it.toString()) }
-            riwayat.idPermintaan?.let { BarisDetailRiwayat(R.string.permintaan_terkait, it.toString()) }
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_medium)),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+            ) {
+                TetesGolongan(golongan = riwayat.golonganDarah)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.golongan_darah),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = riwayat.golonganDarah,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                }
+                PilStatus(
+                    teks = stringResource(labelStatusHasil(riwayat.statusHasil)),
+                    latar = warna.latar,
+                    isi = warna.isi
+                )
+            }
+        }
+
+        // # Rincian berikon
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_medium)),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+            ) {
+                BarisDetailIkon(Icons.Filled.Person, stringResource(R.string.pendonor), riwayat.namaPendonor)
+                BarisDetailIkon(
+                    Icons.Filled.Inventory2,
+                    stringResource(R.string.jumlah_kantong),
+                    stringResource(R.string.satuan_kantong, riwayat.jumlahKantong)
+                )
+                BarisDetailIkon(Icons.Filled.Event, stringResource(R.string.label_tanggal_donor), formatTanggal(riwayat.tanggalDonor))
+                riwayat.idJadwal?.let {
+                    BarisDetailIkon(Icons.Filled.EventNote, stringResource(R.string.jadwal_terkait), it.toString())
+                }
+                riwayat.idPermintaan?.let {
+                    BarisDetailIkon(Icons.Filled.Description, stringResource(R.string.permintaan_terkait), it.toString())
+                }
+            }
         }
     }
 }
