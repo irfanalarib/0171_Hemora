@@ -1,10 +1,11 @@
-package com.example.hemora.view
+﻿package com.example.hemora.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
@@ -96,6 +97,7 @@ fun PendonorScreen(
                     }
                 },
                 singleLine = true,
+                shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = dimensionResource(R.dimen.padding_medium))
