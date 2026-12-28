@@ -2,20 +2,16 @@
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,14 +20,13 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.hemora.R
-import com.example.hemora.modeldata.DataGolonganDarah
 import com.example.hemora.util.hanyaAngka
 import com.example.hemora.viewmodel.DetailPermintaan
 import com.example.hemora.viewmodel.LOKASI_MAX
 import com.example.hemora.viewmodel.MAKS_DIGIT_STOK
 import com.example.hemora.viewmodel.UIStatePermintaan
 
-// # Body form buat dan ubah permintaan; TAMBAHAN (NFR): pesanError dan indikator loading
+// # Body form buat dan ubah permintaan; TAMBAHAN (NFR): pesanError dan indikator loading; TAMBAHAN (UI): tombol membulat
 @Composable
 fun EntryPermintaanBody(
     uiStatePermintaan: UIStatePermintaan,
@@ -59,19 +54,16 @@ fun EntryPermintaanBody(
         if (uiStatePermintaan.isLoading) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
         } else {
-            Button(
+            TombolAuth(
+                teks = stringResource(R.string.btn_kirim),
                 onClick = onSaveClick,
-                enabled = uiStatePermintaan.isEntryValid,
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.btn_kirim))
-            }
+                enabled = uiStatePermintaan.isEntryValid
+            )
         }
     }
 }
 
-// # Form permintaan: golongan, jumlah, lokasi, dan foto surat (REQ-39, REQ-40)
+// # Form permintaan: golongan, jumlah, lokasi, dan foto surat (REQ-39, REQ-40); TAMBAHAN (UI): chip golongan dan field membulat
 @Composable
 fun FormPermintaan(
     detailPermintaan: DetailPermintaan,
@@ -90,24 +82,10 @@ fun FormPermintaan(
             text = stringResource(R.string.golongan_darah),
             style = MaterialTheme.typography.titleSmall
         )
-        Row(modifier = Modifier.fillMaxWidth()) {
-            DataGolonganDarah.daftarGolongan.forEach { idTeks ->
-                val pilihan = stringResource(idTeks)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.selectable(
-                        selected = detailPermintaan.golonganDarah == pilihan,
-                        onClick = { onValueChange(detailPermintaan.copy(golonganDarah = pilihan)) }
-                    )
-                ) {
-                    RadioButton(
-                        selected = detailPermintaan.golonganDarah == pilihan,
-                        onClick = { onValueChange(detailPermintaan.copy(golonganDarah = pilihan)) }
-                    )
-                    Text(text = pilihan)
-                }
-            }
-        }
+        PilihanGolongan(
+            terpilih = detailPermintaan.golonganDarah,
+            onPilih = { onValueChange(detailPermintaan.copy(golonganDarah = it)) }
+        )
         OutlinedTextField(
             value = detailPermintaan.jumlahKantong,
             onValueChange = {
@@ -116,6 +94,7 @@ fun FormPermintaan(
             label = { Text(stringResource(R.string.jumlah_diminta)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             singleLine = true,
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
@@ -123,6 +102,7 @@ fun FormPermintaan(
             onValueChange = { onValueChange(detailPermintaan.copy(lokasi = it.take(LOKASI_MAX))) },
             label = { Text(stringResource(R.string.lokasi_rs)) },
             singleLine = true,
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth()
         )
         Text(
@@ -135,7 +115,7 @@ fun FormPermintaan(
         )
         OutlinedButton(
             onClick = onPilihSurat,
-            shape = MaterialTheme.shapes.small,
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth()
         ) {
             Icon(imageVector = Icons.Default.Image, contentDescription = null)
