@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.hemora.R
 import com.example.hemora.modeldata.RiwayatData
 import com.example.hemora.repositori.RepositoryRiwayat
-import com.example.hemora.uicontroller.route.DestinasiDetailRiwayat
+import com.example.hemora.uicontroller.route.riwayat.DestinasiDetailRiwayat
 import com.example.hemora.util.pesanServer
 import kotlinx.coroutines.launch
 

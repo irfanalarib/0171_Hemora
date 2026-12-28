@@ -11,7 +11,7 @@ import com.example.hemora.R
 import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.repositori.PenyimpananLokal
 import com.example.hemora.repositori.RepositoryPermintaan
-import com.example.hemora.uicontroller.route.DestinasiDetailPermintaan
+import com.example.hemora.uicontroller.route.permintaan.DestinasiDetailPermintaan
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

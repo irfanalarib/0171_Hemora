@@ -11,8 +11,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.hemora.uicontroller.route.DestinasiEntryJadwal
-import com.example.hemora.uicontroller.route.DestinasiEntryJadwalPribadi
+import com.example.hemora.uicontroller.route.jadwal.DestinasiEntryJadwal
+import com.example.hemora.uicontroller.route.jadwal.DestinasiEntryJadwalPribadi
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.viewmodel.jadwal.EntryJadwalViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel

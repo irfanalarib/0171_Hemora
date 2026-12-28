@@ -11,7 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.hemora.uicontroller.route.DestinasiEditPendonor
+import com.example.hemora.uicontroller.route.pendonor.DestinasiEditPendonor
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.viewmodel.pendonor.EditPendonorViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel

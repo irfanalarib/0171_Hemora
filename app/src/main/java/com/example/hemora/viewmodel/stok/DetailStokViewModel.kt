@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.hemora.modeldata.StokData
 import com.example.hemora.repositori.RepositoryStok
-import com.example.hemora.uicontroller.route.DestinasiDetailStok
+import com.example.hemora.uicontroller.route.stok.DestinasiDetailStok
 import kotlinx.coroutines.launch
 
 // # Status halaman detail stok

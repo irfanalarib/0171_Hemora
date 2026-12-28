@@ -28,7 +28,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
 import com.example.hemora.modeldata.PendonorData
-import com.example.hemora.uicontroller.route.DestinasiPendonor
+import com.example.hemora.uicontroller.route.pendonor.DestinasiPendonor
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.komponen.LoadingScreen

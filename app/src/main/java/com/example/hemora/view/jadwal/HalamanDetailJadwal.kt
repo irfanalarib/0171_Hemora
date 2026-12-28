@@ -27,7 +27,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
-import com.example.hemora.uicontroller.route.DestinasiDetailJadwal
+import com.example.hemora.uicontroller.route.jadwal.DestinasiDetailJadwal
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.permintaan.DialogKonfirmasiPermintaan

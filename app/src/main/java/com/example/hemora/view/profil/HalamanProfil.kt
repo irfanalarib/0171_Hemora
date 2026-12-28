@@ -35,7 +35,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
 import com.example.hemora.repositori.SessionManager
-import com.example.hemora.uicontroller.route.DestinasiProfil
+import com.example.hemora.uicontroller.route.profil.DestinasiProfil
 import com.example.hemora.util.BatasInput
 import com.example.hemora.util.hanyaAngka
 import com.example.hemora.util.isValidNama

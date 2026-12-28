@@ -12,7 +12,7 @@ import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.repositori.RepositoryJadwal
 import com.example.hemora.repositori.RepositoryPermintaan
 import com.example.hemora.repositori.RepositoryRiwayat
-import com.example.hemora.uicontroller.route.DestinasiEditRiwayat
+import com.example.hemora.uicontroller.route.riwayat.DestinasiEditRiwayat
 import com.example.hemora.util.pesanServer
 import kotlinx.coroutines.launch
 

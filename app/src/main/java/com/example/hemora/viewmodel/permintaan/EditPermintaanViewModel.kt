@@ -11,7 +11,7 @@ import com.example.hemora.R
 import com.example.hemora.repositori.HasilSalinFile
 import com.example.hemora.repositori.PenyimpananLokal
 import com.example.hemora.repositori.RepositoryPermintaan
-import com.example.hemora.uicontroller.route.DestinasiEditPermintaan
+import com.example.hemora.uicontroller.route.permintaan.DestinasiEditPermintaan
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 

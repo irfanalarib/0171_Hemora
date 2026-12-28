@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.hemora.R
 import com.example.hemora.repositori.RepositoryStok
-import com.example.hemora.uicontroller.route.DestinasiEditStok
+import com.example.hemora.uicontroller.route.stok.DestinasiEditStok
 import kotlinx.coroutines.launch
 
 // # ViewModel ubah jumlah dan batas stok (REQ-32)

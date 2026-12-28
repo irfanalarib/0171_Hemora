@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.hemora.R
 import com.example.hemora.repositori.RepositoryJadwal
-import com.example.hemora.uicontroller.route.DestinasiEditJadwal
+import com.example.hemora.uicontroller.route.jadwal.DestinasiEditJadwal
 import com.example.hemora.util.pesanServer
 import kotlinx.coroutines.launch
 

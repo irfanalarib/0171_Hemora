@@ -10,7 +10,7 @@ import com.example.hemora.R
 import com.example.hemora.modeldata.PendonorData
 import com.example.hemora.modeldata.VerifikasiRequest
 import com.example.hemora.repositori.RepositoryPendonor
-import com.example.hemora.uicontroller.route.DestinasiDetailPendonor
+import com.example.hemora.uicontroller.route.pendonor.DestinasiDetailPendonor
 import kotlinx.coroutines.launch
 import java.net.HttpURLConnection
 

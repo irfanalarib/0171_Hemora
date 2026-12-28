@@ -47,7 +47,7 @@ import com.example.hemora.R
 import com.example.hemora.modeldata.DataGolonganDarah
 import com.example.hemora.modeldata.DataPeran
 import com.example.hemora.repositori.SessionManager
-import com.example.hemora.uicontroller.route.DestinasiRegister
+import com.example.hemora.uicontroller.route.auth.DestinasiRegister
 import com.example.hemora.util.BatasInput
 import com.example.hemora.util.hanyaAngka
 import com.example.hemora.util.isValidEmail
