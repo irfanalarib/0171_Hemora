@@ -491,45 +491,6 @@ private fun KartuStokRingkas(stok: StokData, onClick: () -> Unit, modifier: Modi
     }
 }
 
-// # TAMBAHAN (UI): tetes darah merah berisi huruf golongan
-@Composable
-private fun TetesGolongan(golongan: String, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .size(
-                width = dimensionResource(R.dimen.tetes_lebar),
-                height = dimensionResource(R.dimen.tetes_tinggi)
-            )
-            .background(color = MaterialTheme.colorScheme.primary, shape = BentukTetes()),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = golongan,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.ExtraBold,
-            color = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_medium))
-        )
-    }
-}
-
-// # TAMBAHAN (UI): bentuk tetes darah (ujung lancip di atas, bulat di bawah)
-private class BentukTetes : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val w = size.width
-        val h = size.height
-        val path = Path().apply {
-            moveTo(w / 2f, 0f)
-            cubicTo(w * 0.6f, h * 0.2f, w, h * 0.42f, w, h * 0.66f)
-            cubicTo(w, h * 0.88f, w * 0.78f, h, w / 2f, h)
-            cubicTo(w * 0.22f, h, 0f, h * 0.88f, 0f, h * 0.66f)
-            cubicTo(0f, h * 0.42f, w * 0.4f, h * 0.2f, w / 2f, 0f)
-            close()
-        }
-        return Outline.Generic(path)
-    }
-}
-
 // # TAMBAHAN (UI): kartu slogan donor darah, tanpa tombol
 @Composable
 private fun KartuSlogan(modifier: Modifier = Modifier) {
