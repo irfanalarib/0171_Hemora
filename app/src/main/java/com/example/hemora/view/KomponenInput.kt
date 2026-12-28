@@ -45,7 +45,7 @@ private fun Long.keLocalDateUtc(): LocalDate = Instant.ofEpochMilli(this).atZone
 // # Mengubah LocalDate menjadi milidetik UTC untuk DatePicker
 private fun LocalDate.keMilidetikUtc(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
-// # TAMBAHAN (UI): dropdown pilihan agar form tidak memanjang ke bawah
+// # TAMBAHAN (UI): dropdown pilihan agar form tidak memanjang ke bawah; kotak membulat seragam
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> DropdownPilihan(
@@ -71,6 +71,7 @@ fun <T> DropdownPilihan(
             label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = terbuka) },
             singleLine = true,
+            shape = bentukField(),
             modifier = Modifier
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
                 .fillMaxWidth()
@@ -115,6 +116,7 @@ fun KolomTanggal(
             isError = errorRes != null,
             supportingText = { errorRes?.let { Text(stringResource(it)) } },
             singleLine = true,
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth()
         )
         Box(
@@ -175,6 +177,7 @@ fun KolomWaktu(
             isError = errorRes != null,
             supportingText = { errorRes?.let { Text(stringResource(it)) } },
             singleLine = true,
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth()
         )
         Box(
