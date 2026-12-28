@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
@@ -101,6 +102,7 @@ fun PermintaanScreen(
                     }
                 },
                 singleLine = true,
+                shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = dimensionResource(R.dimen.padding_medium))
@@ -117,14 +119,15 @@ fun PermintaanScreen(
     }
 }
 
-// # Isi halaman permintaan sesuai status Loading, Success, Error
+// # Isi halaman permintaan sesuai status Loading, Success, Error; bisaKlik false untuk Permintaan Aktif
 @Composable
 fun PermintaanBody(
     statusUiPermintaan: StatusUiPermintaan,
     tampilkanPemohon: Boolean,
     onPermintaanClick: (PermintaanData) -> Unit,
     retryAction: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    bisaKlik: Boolean = true
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -146,6 +149,7 @@ fun PermintaanBody(
                         itemPermintaan = statusUiPermintaan.permintaan,
                         tampilkanPemohon = tampilkanPemohon,
                         onPermintaanClick = onPermintaanClick,
+                        bisaKlik = bisaKlik,
                         modifier = Modifier.fillMaxSize()
                     )
                 }

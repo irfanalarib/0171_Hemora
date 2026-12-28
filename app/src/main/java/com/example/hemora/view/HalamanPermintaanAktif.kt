@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
@@ -25,7 +26,7 @@ import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.PermintaanAktifViewModel
 import com.example.hemora.viewmodel.StatusUiPermintaan
 
-// # Halaman permintaan aktif untuk Pendonor, tanpa surat dan nomor telepon Pemohon (UC-05)
+// # Halaman permintaan aktif untuk Pendonor, tanpa surat dan nomor telepon Pemohon, kartu tidak dapat diklik (UC-05)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PermintaanAktifScreen(
@@ -75,6 +76,7 @@ fun PermintaanAktifScreen(
                     }
                 },
                 singleLine = true,
+                shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = dimensionResource(R.dimen.padding_medium))
@@ -85,6 +87,7 @@ fun PermintaanAktifScreen(
                 tampilkanPemohon = false,
                 onPermintaanClick = {},
                 retryAction = viewModel::loadPermintaan,
+                bisaKlik = false,
                 modifier = Modifier.fillMaxSize()
             )
         }
