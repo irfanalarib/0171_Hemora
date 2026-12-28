@@ -69,7 +69,7 @@ fun ItemStok(
             disabledContainerColor = MaterialTheme.colorScheme.surface,
             disabledContentColor = MaterialTheme.colorScheme.onSurface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation), disabledElevation = dimensionResource(R.dimen.card_elevation))
     ) {
         Row(
             modifier = Modifier
