@@ -1,17 +1,21 @@
 ﻿package com.example.hemora.view
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bloodtype
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -21,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -38,102 +43,116 @@ fun warnaStatusPermintaan(status: String): Color = when (status) {
     else -> MaterialTheme.colorScheme.onSurfaceVariant
 }
 
-// # Baris label dan nilai pada kartu permintaan
+// # TAMBAHAN (UI): baris info kecil berikon pada kartu permintaan
 @Composable
-private fun BarisInfoPermintaan(
-    @StringRes labelResID: Int,
-    nilai: String,
-    modifier: Modifier = Modifier
-) {
-    Row(modifier = modifier.fillMaxWidth()) {
-        Text(text = stringResource(labelResID), style = MaterialTheme.typography.bodyMedium)
-        Spacer(modifier = Modifier.weight(1f))
-        Text(text = nilai, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+private fun BarisIkonPermintaan(ikon: ImageVector, teks: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+    ) {
+        Icon(
+            imageVector = ikon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(dimensionResource(R.dimen.ikon_pil))
+        )
+        Text(
+            text = teks,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
-// # Kartu satu permintaan; jumlah disalurkan tampil setelah disetujui (REQ-52)
+// # Kartu satu permintaan; jumlah disalurkan tampil setelah disetujui (REQ-52); TAMBAHAN (UI): tetes golongan dan pil status
 @Composable
 fun ItemPermintaan(
     permintaan: PermintaanData,
     tampilkanPemohon: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
 ) {
+    val warna = warnaPilPermintaan(permintaan.statusPermintaan)
     Card(
-        modifier = modifier,
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = dimensionResource(R.dimen.card_elevation)
-        )
+        onClick = { onClick?.invoke() },
+        enabled = onClick != null,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            disabledContainerColor = MaterialTheme.colorScheme.surface,
+            disabledContentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation), disabledElevation = dimensionResource(R.dimen.card_elevation))
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_large)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+                .padding(dimensionResource(R.dimen.padding_medium)),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+            TetesGolongan(golongan = permintaan.golonganDarah)
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
             ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.satuan_kantong, permintaan.jumlahKantong),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    PilStatus(
+                        teks = stringResource(labelStatusPermintaan(permintaan.statusPermintaan)),
+                        latar = warna.latar,
+                        isi = warna.isi
+                    )
+                }
+                if (tampilkanPemohon) {
+                    BarisIkonPermintaan(ikon = Icons.Filled.Person, teks = permintaan.namaPemohon)
+                }
+                BarisIkonPermintaan(ikon = Icons.Filled.LocationOn, teks = permintaan.lokasi)
+                BarisIkonPermintaan(ikon = Icons.Filled.Event, teks = formatWaktu(permintaan.tanggalDibuat))
+                permintaan.jumlahDisalurkan?.let { disalurkan ->
+                    BarisIkonPermintaan(
+                        ikon = Icons.Filled.CheckCircle,
+                        teks = stringResource(R.string.info_disalurkan, disalurkan)
+                    )
+                }
+            }
+            if (onClick != null) {
                 Icon(
-                    imageVector = Icons.Default.Bloodtype,
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = permintaan.golonganDarah,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = dimensionResource(R.dimen.padding_small))
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    text = stringResource(labelStatusPermintaan(permintaan.statusPermintaan)),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = warnaStatusPermintaan(permintaan.statusPermintaan)
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (tampilkanPemohon) {
-                Text(text = permintaan.namaPemohon, style = MaterialTheme.typography.titleMedium)
-            }
-            Text(text = permintaan.lokasi, style = MaterialTheme.typography.bodyMedium)
-            BarisInfoPermintaan(
-                R.string.jumlah_diminta,
-                stringResource(R.string.satuan_kantong, permintaan.jumlahKantong)
-            )
-            permintaan.jumlahDisalurkan?.let { disalurkan ->
-                BarisInfoPermintaan(
-                    R.string.jumlah_disalurkan,
-                    stringResource(R.string.satuan_kantong, disalurkan)
-                )
-            }
-            Text(
-                text = formatWaktu(permintaan.tanggalDibuat),
-                style = MaterialTheme.typography.bodySmall
-            )
         }
     }
 }
 
-// # Daftar kartu permintaan
+// # Daftar kartu permintaan; bisaKlik false untuk Permintaan Aktif Pendonor (UC-05, tanpa detail)
 @Composable
 fun DaftarPermintaan(
     itemPermintaan: List<PermintaanData>,
     tampilkanPemohon: Boolean,
     onPermintaanClick: (PermintaanData) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    bisaKlik: Boolean = true
 ) {
     LazyColumn(
-        modifier = modifier.padding(horizontal = dimensionResource(R.dimen.padding_small))
+        modifier = modifier,
+        contentPadding = PaddingValues(dimensionResource(R.dimen.padding_medium)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
     ) {
         items(items = itemPermintaan, key = { it.id }) { permintaan ->
             ItemPermintaan(
                 permintaan = permintaan,
                 tampilkanPemohon = tampilkanPemohon,
-                modifier = Modifier
-                    .padding(dimensionResource(R.dimen.padding_small))
-                    .clickable { onPermintaanClick(permintaan) }
+                onClick = if (bisaKlik) ({ onPermintaanClick(permintaan) }) else null
             )
         }
     }
