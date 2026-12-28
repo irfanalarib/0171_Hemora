@@ -268,4 +268,12 @@
     <string name="info_lihat_stok">Lihat detail stok darah</string>
     <string name="slogan_judul">Setetes Darah, Sejuta Harapan</string>
     <string name="slogan_isi">Mari bersama wujudkan kepedulian untuk sesama melalui donor darah.</string>
+    <!-- # TAMBAHAN (UI): permintaan darah -->
+    <string name="info_disalurkan">Disalurkan %1$d kantong</string>
+    <string name="info_status_menunggu">Permintaan Anda sedang menunggu verifikasi Admin.</string>
+    <string name="info_status_disetujui">Permintaan disetujui. Darah disalurkan sesuai stok tersedia.</string>
+    <string name="info_status_ditolak">Permintaan Anda ditolak oleh Admin.</string>
+    <string name="info_status_terpenuhi">Darah telah diserahkan dan permintaan terpenuhi.</string>
+    <!-- # TAMBAHAN (UI): jadwal donor -->
+    <string name="info_kuota">Kuota %1$s orang</string>
 </resources>
