@@ -48,7 +48,7 @@ import com.example.hemora.util.tanpaSpasi
 import com.example.hemora.view.komponen.HeaderLengkung
 import com.example.hemora.view.komponen.PemisahAtau
 import com.example.hemora.view.komponen.TombolAuth
-import com.example.hemora.viewmodel.LoginViewModel
+import com.example.hemora.viewmodel.auth.LoginViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 
 // # Halaman Login (UC-02); TAMBAHAN (UI): header merah melengkung dan tombol kembali ke layar awal

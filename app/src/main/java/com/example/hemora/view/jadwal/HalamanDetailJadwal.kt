@@ -31,10 +31,10 @@ import com.example.hemora.uicontroller.route.DestinasiDetailJadwal
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.permintaan.DialogKonfirmasiPermintaan
-import com.example.hemora.viewmodel.DetailJadwalViewModel
-import com.example.hemora.viewmodel.JenisJadwal
+import com.example.hemora.viewmodel.jadwal.DetailJadwalViewModel
+import com.example.hemora.viewmodel.jadwal.JenisJadwal
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.StatusUiDetailJadwal
+import com.example.hemora.viewmodel.jadwal.StatusUiDetailJadwal
 import kotlinx.coroutines.launch
 
 // # Halaman detail jadwal; Admin kelola semua, Pendonor hanya jadwal pribadinya (UC-06, UC-16)

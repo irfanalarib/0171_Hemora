@@ -30,7 +30,7 @@ import com.example.hemora.view.komponen.PilStatus
 import com.example.hemora.view.komponen.labelJenisJadwal
 import com.example.hemora.view.komponen.labelStatusJadwal
 import com.example.hemora.view.komponen.warnaPilJadwal
-import com.example.hemora.viewmodel.JenisJadwal
+import com.example.hemora.viewmodel.jadwal.JenisJadwal
 
 // # Rincian jadwal; kuota untuk kegiatan, nama pendonor untuk pribadi (Admin); TAMBAHAN (UI): kepala blok tanggal dan baris berikon
 @Composable

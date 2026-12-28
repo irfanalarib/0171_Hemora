@@ -33,8 +33,8 @@ import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.komponen.LoadingScreen
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.PermintaanViewModel
-import com.example.hemora.viewmodel.StatusUiPermintaan
+import com.example.hemora.viewmodel.permintaan.PermintaanViewModel
+import com.example.hemora.viewmodel.permintaan.StatusUiPermintaan
 
 // # Halaman daftar dan pencarian permintaan; TAMBAHAN (REQ-42, REQ-46): untukAdmin membedakan Admin dan Pemohon
 @OptIn(ExperimentalMaterial3Api::class)

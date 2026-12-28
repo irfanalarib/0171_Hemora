@@ -2,11 +2,11 @@
 
 import androidx.annotation.StringRes
 import com.example.hemora.R
-import com.example.hemora.viewmodel.JenisJadwal
-import com.example.hemora.viewmodel.StatusHasil
-import com.example.hemora.viewmodel.StatusJadwal
-import com.example.hemora.viewmodel.StatusPermintaan
-import com.example.hemora.viewmodel.StatusVerifikasi
+import com.example.hemora.viewmodel.jadwal.JenisJadwal
+import com.example.hemora.viewmodel.riwayat.StatusHasil
+import com.example.hemora.viewmodel.jadwal.StatusJadwal
+import com.example.hemora.viewmodel.permintaan.StatusPermintaan
+import com.example.hemora.viewmodel.beranda.StatusVerifikasi
 
 // # Mengubah nilai status_verifikasi menjadi teks tampilan
 @StringRes

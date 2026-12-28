@@ -42,8 +42,8 @@ import com.example.hemora.view.komponen.PilStatus
 import com.example.hemora.view.komponen.labelJenisJadwal
 import com.example.hemora.view.komponen.labelStatusJadwal
 import com.example.hemora.view.komponen.warnaPilJadwal
-import com.example.hemora.viewmodel.JenisJadwal
-import com.example.hemora.viewmodel.StatusJadwal
+import com.example.hemora.viewmodel.jadwal.JenisJadwal
+import com.example.hemora.viewmodel.jadwal.StatusJadwal
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 

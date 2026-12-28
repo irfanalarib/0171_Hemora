@@ -46,11 +46,11 @@ import com.example.hemora.view.komponen.LoadingScreen
 import com.example.hemora.view.komponen.PilihanGolongan
 import com.example.hemora.view.komponen.TombolAuth
 import com.example.hemora.view.komponen.bentukField
-import com.example.hemora.viewmodel.DetailProfil
+import com.example.hemora.viewmodel.profil.DetailProfil
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.ProfilViewModel
-import com.example.hemora.viewmodel.StatusUiProfil
-import com.example.hemora.viewmodel.UIStateProfil
+import com.example.hemora.viewmodel.profil.ProfilViewModel
+import com.example.hemora.viewmodel.profil.StatusUiProfil
+import com.example.hemora.viewmodel.profil.UIStateProfil
 
 // # Halaman Profil Pendonor/Pemohon (UC-04); TAMBAHAN (UI): kepala profil dan form bergaya seragam
 @OptIn(ExperimentalMaterial3Api::class)

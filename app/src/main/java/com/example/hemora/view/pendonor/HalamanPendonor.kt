@@ -32,9 +32,9 @@ import com.example.hemora.uicontroller.route.DestinasiPendonor
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.komponen.LoadingScreen
-import com.example.hemora.viewmodel.PendonorViewModel
+import com.example.hemora.viewmodel.pendonor.PendonorViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.StatusUiPendonor
+import com.example.hemora.viewmodel.pendonor.StatusUiPendonor
 
 // # Halaman daftar pendonor dengan pencarian dan filter (UC-12)
 @OptIn(ExperimentalMaterial3Api::class)

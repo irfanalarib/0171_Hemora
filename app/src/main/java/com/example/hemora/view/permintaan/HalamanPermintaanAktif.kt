@@ -24,8 +24,8 @@ import com.example.hemora.R
 import com.example.hemora.uicontroller.route.DestinasiPermintaanAktif
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.PermintaanAktifViewModel
-import com.example.hemora.viewmodel.StatusUiPermintaan
+import com.example.hemora.viewmodel.permintaan.PermintaanAktifViewModel
+import com.example.hemora.viewmodel.permintaan.StatusUiPermintaan
 
 // # Halaman permintaan aktif untuk Pendonor, tanpa surat dan nomor telepon Pemohon, kartu tidak dapat diklik (UC-05)
 @OptIn(ExperimentalMaterial3Api::class)

@@ -40,7 +40,7 @@ import com.example.hemora.view.komponen.BarisDetailIkon
 import com.example.hemora.view.komponen.PilStatus
 import com.example.hemora.view.komponen.labelStatusPermintaan
 import com.example.hemora.view.komponen.warnaPilPermintaan
-import com.example.hemora.viewmodel.StatusPermintaan
+import com.example.hemora.viewmodel.permintaan.StatusPermintaan
 import java.io.File
 
 // # TAMBAHAN (UI): keterangan singkat status permintaan untuk Pemohon

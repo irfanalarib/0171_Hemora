@@ -14,7 +14,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.uicontroller.route.DestinasiEntryJadwal
 import com.example.hemora.uicontroller.route.DestinasiEntryJadwalPribadi
 import com.example.hemora.view.komponen.HemoraTopAppBar
-import com.example.hemora.viewmodel.EntryJadwalViewModel
+import com.example.hemora.viewmodel.jadwal.EntryJadwalViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 

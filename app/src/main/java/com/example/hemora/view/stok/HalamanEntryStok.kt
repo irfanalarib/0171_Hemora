@@ -13,7 +13,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.uicontroller.route.DestinasiEntryStok
 import com.example.hemora.view.komponen.HemoraTopAppBar
-import com.example.hemora.viewmodel.EntryStokViewModel
+import com.example.hemora.viewmodel.stok.EntryStokViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 

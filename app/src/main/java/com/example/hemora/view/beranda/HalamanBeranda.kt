@@ -79,11 +79,11 @@ import com.example.hemora.view.komponen.LoadingScreen
 import com.example.hemora.view.komponen.PilStatus
 import com.example.hemora.view.komponen.TetesGolongan
 import com.example.hemora.view.komponen.labelStatusVerifikasi
-import com.example.hemora.viewmodel.BerandaViewModel
-import com.example.hemora.viewmodel.InfoJeda
+import com.example.hemora.viewmodel.beranda.BerandaViewModel
+import com.example.hemora.viewmodel.beranda.InfoJeda
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.StatusUiBeranda
-import com.example.hemora.viewmodel.StatusVerifikasi
+import com.example.hemora.viewmodel.beranda.StatusUiBeranda
+import com.example.hemora.viewmodel.beranda.StatusVerifikasi
 
 // # Halaman Beranda / Dashboard Admin; isi menyesuaikan peran (REQ-13); TAMBAHAN (UI): tampilan mengikuti referensi desain
 @Composable

@@ -32,10 +32,10 @@ import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.uicontroller.route.DestinasiDetailPermintaan
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
-import com.example.hemora.viewmodel.DetailPermintaanViewModel
+import com.example.hemora.viewmodel.permintaan.DetailPermintaanViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.StatusPermintaan
-import com.example.hemora.viewmodel.StatusUiDetailPermintaan
+import com.example.hemora.viewmodel.permintaan.StatusPermintaan
+import com.example.hemora.viewmodel.permintaan.StatusUiDetailPermintaan
 import kotlinx.coroutines.launch
 
 // # Aksi yang menunggu konfirmasi di halaman detail

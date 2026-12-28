@@ -1,4 +1,4 @@
-﻿package com.example.hemora.viewmodel
+﻿package com.example.hemora.viewmodel.jadwal
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

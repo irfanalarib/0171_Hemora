@@ -34,7 +34,7 @@ import com.example.hemora.view.komponen.PilStatus
 import com.example.hemora.view.komponen.TetesGolongan
 import com.example.hemora.view.komponen.labelStatusHasil
 import com.example.hemora.view.komponen.warnaPilHasil
-import com.example.hemora.viewmodel.StatusHasil
+import com.example.hemora.viewmodel.riwayat.StatusHasil
 
 // # Warna teks status hasil donor
 @Composable

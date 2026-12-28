@@ -28,14 +28,14 @@ import com.example.hemora.view.komponen.PilihanGolongan
 import com.example.hemora.view.komponen.TombolAuth
 import com.example.hemora.view.komponen.bentukField
 import com.example.hemora.view.komponen.labelJenisJadwal
-import com.example.hemora.viewmodel.DetailRiwayat
-import com.example.hemora.viewmodel.MAKS_DIGIT_STOK
-import com.example.hemora.viewmodel.StatusHasil
-import com.example.hemora.viewmodel.UIStateRiwayat
-import com.example.hemora.viewmodel.errorTanggalDonor
-import com.example.hemora.viewmodel.jumlahKantongValid
-import com.example.hemora.viewmodel.opsiJadwalRiwayat
-import com.example.hemora.viewmodel.opsiPermintaanRiwayat
+import com.example.hemora.viewmodel.riwayat.DetailRiwayat
+import com.example.hemora.viewmodel.stok.MAKS_DIGIT_STOK
+import com.example.hemora.viewmodel.riwayat.StatusHasil
+import com.example.hemora.viewmodel.riwayat.UIStateRiwayat
+import com.example.hemora.viewmodel.riwayat.errorTanggalDonor
+import com.example.hemora.viewmodel.riwayat.jumlahKantongValid
+import com.example.hemora.viewmodel.riwayat.opsiJadwalRiwayat
+import com.example.hemora.viewmodel.riwayat.opsiPermintaanRiwayat
 import java.time.LocalDate
 
 // # Body form tambah dan ubah riwayat; TAMBAHAN (NFR Safety): pesan server dan indikator loading; TAMBAHAN (UI): tombol membulat

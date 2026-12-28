@@ -36,7 +36,7 @@ import com.example.hemora.view.komponen.PilStatus
 import com.example.hemora.view.komponen.TetesGolongan
 import com.example.hemora.view.komponen.labelStatusPermintaan
 import com.example.hemora.view.komponen.warnaPilPermintaan
-import com.example.hemora.viewmodel.StatusPermintaan
+import com.example.hemora.viewmodel.permintaan.StatusPermintaan
 
 // # Warna teks status permintaan
 @Composable

@@ -40,7 +40,7 @@ import com.example.hemora.repositori.PenyimpananDokumen
 import com.example.hemora.uicontroller.route.DestinasiDokumen
 import com.example.hemora.view.permintaan.DialogKonfirmasiPermintaan
 import com.example.hemora.view.komponen.HemoraTopAppBar
-import com.example.hemora.viewmodel.DokumenViewModel
+import com.example.hemora.viewmodel.dokumen.DokumenViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import java.io.File
 

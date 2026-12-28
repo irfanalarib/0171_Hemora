@@ -6,6 +6,32 @@ import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.hemora.repositori.AplikasiHemora
+import com.example.hemora.viewmodel.auth.LoginViewModel
+import com.example.hemora.viewmodel.auth.RegisterViewModel
+import com.example.hemora.viewmodel.beranda.BerandaViewModel
+import com.example.hemora.viewmodel.dokumen.DokumenViewModel
+import com.example.hemora.viewmodel.jadwal.DetailJadwalViewModel
+import com.example.hemora.viewmodel.jadwal.EditJadwalViewModel
+import com.example.hemora.viewmodel.jadwal.EntryJadwalViewModel
+import com.example.hemora.viewmodel.jadwal.JadwalViewModel
+import com.example.hemora.viewmodel.pendonor.DetailPendonorViewModel
+import com.example.hemora.viewmodel.pendonor.EditPendonorViewModel
+import com.example.hemora.viewmodel.pendonor.EntryPendonorViewModel
+import com.example.hemora.viewmodel.pendonor.PendonorViewModel
+import com.example.hemora.viewmodel.permintaan.DetailPermintaanViewModel
+import com.example.hemora.viewmodel.permintaan.EditPermintaanViewModel
+import com.example.hemora.viewmodel.permintaan.EntryPermintaanViewModel
+import com.example.hemora.viewmodel.permintaan.PermintaanAktifViewModel
+import com.example.hemora.viewmodel.permintaan.PermintaanViewModel
+import com.example.hemora.viewmodel.profil.ProfilViewModel
+import com.example.hemora.viewmodel.riwayat.DetailRiwayatViewModel
+import com.example.hemora.viewmodel.riwayat.EditRiwayatViewModel
+import com.example.hemora.viewmodel.riwayat.EntryRiwayatViewModel
+import com.example.hemora.viewmodel.riwayat.RiwayatViewModel
+import com.example.hemora.viewmodel.stok.DetailStokViewModel
+import com.example.hemora.viewmodel.stok.EditStokViewModel
+import com.example.hemora.viewmodel.stok.EntryStokViewModel
+import com.example.hemora.viewmodel.stok.StokViewModel
 
 // # Mengambil AplikasiHemora dari CreationExtras
 fun CreationExtras.aplikasiHemora(): AplikasiHemora = (

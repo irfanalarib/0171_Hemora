@@ -1,4 +1,4 @@
-﻿package com.example.hemora.viewmodel
+﻿package com.example.hemora.viewmodel.dokumen
 
 import android.net.Uri
 import androidx.compose.runtime.getValue

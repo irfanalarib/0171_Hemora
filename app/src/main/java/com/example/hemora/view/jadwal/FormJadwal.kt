@@ -22,14 +22,14 @@ import com.example.hemora.view.komponen.KolomTanggal
 import com.example.hemora.view.komponen.KolomWaktu
 import com.example.hemora.view.komponen.TombolAuth
 import com.example.hemora.view.komponen.bentukField
-import com.example.hemora.viewmodel.ALAMAT_JADWAL_MAX
-import com.example.hemora.viewmodel.DetailJadwal
-import com.example.hemora.viewmodel.LOKASI_JADWAL_MAX
-import com.example.hemora.viewmodel.MAKS_DIGIT_KUOTA
-import com.example.hemora.viewmodel.StatusJadwal
-import com.example.hemora.viewmodel.UIStateJadwal
-import com.example.hemora.viewmodel.errorTanggalJadwal
-import com.example.hemora.viewmodel.errorWaktuJadwal
+import com.example.hemora.viewmodel.jadwal.ALAMAT_JADWAL_MAX
+import com.example.hemora.viewmodel.jadwal.DetailJadwal
+import com.example.hemora.viewmodel.jadwal.LOKASI_JADWAL_MAX
+import com.example.hemora.viewmodel.jadwal.MAKS_DIGIT_KUOTA
+import com.example.hemora.viewmodel.jadwal.StatusJadwal
+import com.example.hemora.viewmodel.jadwal.UIStateJadwal
+import com.example.hemora.viewmodel.jadwal.errorTanggalJadwal
+import com.example.hemora.viewmodel.jadwal.errorWaktuJadwal
 import java.time.LocalDate
 
 // # Body form tambah dan ubah jadwal; TAMBAHAN (NFR Safety): pesan server dan indikator loading; TAMBAHAN (UI): tombol membulat

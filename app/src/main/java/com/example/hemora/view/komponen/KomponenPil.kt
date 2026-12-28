@@ -34,10 +34,10 @@ import com.example.hemora.ui.theme.HijauMuda
 import com.example.hemora.ui.theme.HijauTua
 import com.example.hemora.ui.theme.KuningMuda
 import com.example.hemora.ui.theme.KuningTua
-import com.example.hemora.viewmodel.StatusHasil
-import com.example.hemora.viewmodel.StatusJadwal
-import com.example.hemora.viewmodel.StatusPermintaan
-import com.example.hemora.viewmodel.StatusVerifikasi
+import com.example.hemora.viewmodel.riwayat.StatusHasil
+import com.example.hemora.viewmodel.jadwal.StatusJadwal
+import com.example.hemora.viewmodel.permintaan.StatusPermintaan
+import com.example.hemora.viewmodel.beranda.StatusVerifikasi
 
 // # Pasangan warna latar dan teks untuk pil status
 data class WarnaPil(val latar: Color, val isi: Color)

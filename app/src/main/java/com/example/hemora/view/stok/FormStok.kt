@@ -17,9 +17,9 @@ import com.example.hemora.R
 import com.example.hemora.view.komponen.PilihanGolongan
 import com.example.hemora.view.komponen.TombolAuth
 import com.example.hemora.view.komponen.bentukField
-import com.example.hemora.viewmodel.DetailStok
-import com.example.hemora.viewmodel.MAKS_DIGIT_STOK
-import com.example.hemora.viewmodel.UIStateStok
+import com.example.hemora.viewmodel.stok.DetailStok
+import com.example.hemora.viewmodel.stok.MAKS_DIGIT_STOK
+import com.example.hemora.viewmodel.stok.UIStateStok
 
 // # Body form tambah dan ubah stok; TAMBAHAN (REQ-29, NFR): menampilkan pesanError; TAMBAHAN (UI): tombol membulat
 @Composable

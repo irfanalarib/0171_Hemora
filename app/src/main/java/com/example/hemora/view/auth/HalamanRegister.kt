@@ -60,7 +60,7 @@ import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.komponen.KartuPeran
 import com.example.hemora.view.komponen.TombolAuth
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.RegisterViewModel
+import com.example.hemora.viewmodel.auth.RegisterViewModel
 
 // # Halaman Register akun Pendonor/Pemohon (UC-01); TAMBAHAN (UI): kartu peran dan chip golongan darah
 @OptIn(ExperimentalMaterial3Api::class)

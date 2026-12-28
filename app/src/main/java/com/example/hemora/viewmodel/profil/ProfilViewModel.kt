@@ -1,4 +1,4 @@
-package com.example.hemora.viewmodel
+package com.example.hemora.viewmodel.profil
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue

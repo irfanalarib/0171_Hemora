@@ -34,8 +34,8 @@ import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.komponen.LoadingScreen
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.StatusUiStok
-import com.example.hemora.viewmodel.StokViewModel
+import com.example.hemora.viewmodel.stok.StatusUiStok
+import com.example.hemora.viewmodel.stok.StokViewModel
 
 // # Halaman daftar dan pencarian stok; TAMBAHAN (REQ-30, REQ-38): bisaKelola membedakan Admin dan Pemohon
 @OptIn(ExperimentalMaterial3Api::class)

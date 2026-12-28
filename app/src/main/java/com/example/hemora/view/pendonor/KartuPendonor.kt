@@ -37,7 +37,7 @@ import com.example.hemora.view.komponen.PilStatus
 import com.example.hemora.view.komponen.TetesGolongan
 import com.example.hemora.view.komponen.labelStatusVerifikasi
 import com.example.hemora.view.komponen.warnaPilVerifikasi
-import com.example.hemora.viewmodel.StatusVerifikasi
+import com.example.hemora.viewmodel.beranda.StatusVerifikasi
 
 private val DAFTAR_STATUS = listOf(
     StatusVerifikasi.MENUNGGU,

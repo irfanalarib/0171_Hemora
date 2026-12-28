@@ -31,9 +31,9 @@ import com.example.hemora.uicontroller.route.DestinasiDetailRiwayat
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.permintaan.DialogKonfirmasiPermintaan
-import com.example.hemora.viewmodel.DetailRiwayatViewModel
+import com.example.hemora.viewmodel.riwayat.DetailRiwayatViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.StatusUiDetailRiwayat
+import com.example.hemora.viewmodel.riwayat.StatusUiDetailRiwayat
 import kotlinx.coroutines.launch
 
 // # Halaman detail riwayat Admin: ubah lewat FAB, hapus dengan konfirmasi (UC-17)

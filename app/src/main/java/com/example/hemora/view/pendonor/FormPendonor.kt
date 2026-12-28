@@ -35,8 +35,8 @@ import com.example.hemora.util.tanpaSpasi
 import com.example.hemora.view.komponen.PilihanGolongan
 import com.example.hemora.view.komponen.TombolAuth
 import com.example.hemora.view.komponen.bentukField
-import com.example.hemora.viewmodel.DetailPendonor
-import com.example.hemora.viewmodel.UIStatePendonor
+import com.example.hemora.viewmodel.pendonor.DetailPendonor
+import com.example.hemora.viewmodel.pendonor.UIStatePendonor
 
 // # Body form tambah dan ubah pendonor; TAMBAHAN (NFR): menampilkan pesanError; TAMBAHAN (UI): tombol membulat
 @Composable

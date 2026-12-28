@@ -30,9 +30,9 @@ import com.example.hemora.R
 import com.example.hemora.uicontroller.route.DestinasiDetailStok
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
-import com.example.hemora.viewmodel.DetailStokViewModel
+import com.example.hemora.viewmodel.stok.DetailStokViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.StatusUiDetailStok
+import com.example.hemora.viewmodel.stok.StatusUiDetailStok
 import kotlinx.coroutines.launch
 
 // # Halaman detail stok dengan tombol ubah dan hapus

@@ -1,4 +1,4 @@
-package com.example.hemora.viewmodel
+package com.example.hemora.viewmodel.permintaan
 
 import android.net.Uri
 import androidx.annotation.StringRes

@@ -34,8 +34,8 @@ import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.komponen.LoadingScreen
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.RiwayatViewModel
-import com.example.hemora.viewmodel.StatusUiRiwayat
+import com.example.hemora.viewmodel.riwayat.RiwayatViewModel
+import com.example.hemora.viewmodel.riwayat.StatusUiRiwayat
 
 // # Halaman daftar dan pencarian riwayat; untukAdmin membedakan Kelola Riwayat dan Riwayat Saya (UC-07, UC-17)
 @OptIn(ExperimentalMaterial3Api::class)

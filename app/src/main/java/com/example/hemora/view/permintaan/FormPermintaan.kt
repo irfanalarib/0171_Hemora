@@ -24,10 +24,10 @@ import com.example.hemora.util.hanyaAngka
 import com.example.hemora.view.komponen.PilihanGolongan
 import com.example.hemora.view.komponen.TombolAuth
 import com.example.hemora.view.komponen.bentukField
-import com.example.hemora.viewmodel.DetailPermintaan
-import com.example.hemora.viewmodel.LOKASI_MAX
-import com.example.hemora.viewmodel.MAKS_DIGIT_STOK
-import com.example.hemora.viewmodel.UIStatePermintaan
+import com.example.hemora.viewmodel.permintaan.DetailPermintaan
+import com.example.hemora.viewmodel.permintaan.LOKASI_MAX
+import com.example.hemora.viewmodel.stok.MAKS_DIGIT_STOK
+import com.example.hemora.viewmodel.permintaan.UIStatePermintaan
 
 // # Body form buat dan ubah permintaan; TAMBAHAN (NFR): pesanError dan indikator loading; TAMBAHAN (UI): tombol membulat
 @Composable

@@ -33,9 +33,9 @@ import com.example.hemora.uicontroller.route.DestinasiKelolaJadwal
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.komponen.LoadingScreen
-import com.example.hemora.viewmodel.JadwalViewModel
+import com.example.hemora.viewmodel.jadwal.JadwalViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.StatusUiJadwal
+import com.example.hemora.viewmodel.jadwal.StatusUiJadwal
 
 // # Halaman daftar dan pencarian jadwal; untukAdmin membedakan Kelola Jadwal dan Jadwal Donor (UC-06, UC-16)
 @OptIn(ExperimentalMaterial3Api::class)

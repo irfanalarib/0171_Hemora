@@ -33,10 +33,10 @@ import com.example.hemora.uicontroller.route.DestinasiDetailPendonor
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
 import com.example.hemora.view.komponen.labelStatusVerifikasi
-import com.example.hemora.viewmodel.DetailPendonorViewModel
+import com.example.hemora.viewmodel.pendonor.DetailPendonorViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
-import com.example.hemora.viewmodel.StatusUiDetailPendonor
-import com.example.hemora.viewmodel.StatusVerifikasi
+import com.example.hemora.viewmodel.pendonor.StatusUiDetailPendonor
+import com.example.hemora.viewmodel.beranda.StatusVerifikasi
 import kotlinx.coroutines.launch
 
 // # Halaman detail pendonor dengan tombol ubah, verifikasi, dan hapus (UC-12, UC-13)
