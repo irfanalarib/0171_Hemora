@@ -1,13 +1,17 @@
-package com.example.hemora.view
+﻿package com.example.hemora.view
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -15,14 +19,11 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,24 +36,24 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
-import com.example.hemora.uicontroller.route.DestinasiLogin
 import com.example.hemora.util.BatasInput
 import com.example.hemora.util.isValidEmail
 import com.example.hemora.util.tanpaSpasi
 import com.example.hemora.viewmodel.LoginViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 
-// # Halaman Login (UC-02)
-@OptIn(ExperimentalMaterial3Api::class)
+// # Halaman Login (UC-02); TAMBAHAN (UI): header merah melengkung dan tombol kembali ke layar awal
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
     navigateToRegister: () -> Unit,
+    navigateBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
@@ -61,36 +62,50 @@ fun LoginScreen(
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
     // # Email dianggap salah jika sudah diisi tetapi formatnya tidak benar
     val emailSalah = uiState.detailLogin.email.isNotEmpty() && !uiState.detailLogin.email.isValidEmail()
+    val bentukField = RoundedCornerShape(dimensionResource(R.dimen.sudut_field))
 
-    Scaffold(
-        topBar = {
-            HemoraTopAppBar(
-                title = stringResource(DestinasiLogin.titleRes),
-                canNavigateBack = false
-            )
-        },
+    Column(
         modifier = modifier
-    ) { innerPadding ->
+            .fillMaxSize()
+            .navigationBarsPadding()
+            .imePadding()
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // # Header merah: logo putih dan tulisan HEMORA
+        HeaderLengkung(navigateUp = navigateBack) {
+            Image(
+                painter = painterResource(R.drawable.logo_hemora_putih),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.size(dimensionResource(R.dimen.logo_header))
+            )
+            Text(
+                text = stringResource(R.string.nama_header),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onPrimary
+            )
+        }
+
         Column(
             modifier = Modifier
-                .padding(innerPadding)
-                .padding(dimensionResource(R.dimen.padding_medium))
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+                .fillMaxWidth()
+                .padding(horizontal = dimensionResource(R.dimen.padding_large)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium)),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // # Logo Hemora (sudah memuat tulisan HEMORA)
-            Image(
-                painter = painterResource(R.drawable.logo_hemora),
-                contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier.size(dimensionResource(R.dimen.logo_size))
-            )
-            // # Tagline aplikasi
-            Text(
-                text = stringResource(R.string.tagline),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = stringResource(R.string.judul_masuk),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                Text(
+                    text = stringResource(R.string.subjudul_masuk),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             // # Input Email: spasi tidak bisa diketik, format dicek
             OutlinedTextField(
@@ -105,6 +120,7 @@ fun LoginScreen(
                     { Text(stringResource(R.string.error_email)) }
                 } else null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                shape = bentukField,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -127,6 +143,7 @@ fun LoginScreen(
                 },
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                shape = bentukField,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -144,19 +161,24 @@ fun LoginScreen(
             if (uiState.isLoading) {
                 CircularProgressIndicator()
             } else {
-                Button(
+                TombolAuth(
+                    teks = stringResource(R.string.btn_login),
                     onClick = { viewModel.login(onSuccess = onLoginSuccess) },
-                    enabled = uiState.isEntryValid,
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.btn_login))
-                }
+                    enabled = uiState.isEntryValid
+                )
             }
 
+            PemisahAtau()
+
             // # Pindah ke halaman Register
-            TextButton(onClick = navigateToRegister) {
-                Text(stringResource(R.string.belum_punya_akun))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.tanya_belum_punya),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                TextButton(onClick = navigateToRegister) {
+                    Text(text = stringResource(R.string.btn_register), fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
