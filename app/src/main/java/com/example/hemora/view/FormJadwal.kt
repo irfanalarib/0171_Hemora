@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -28,7 +27,7 @@ import com.example.hemora.viewmodel.errorTanggalJadwal
 import com.example.hemora.viewmodel.errorWaktuJadwal
 import java.time.LocalDate
 
-// # Body form tambah dan ubah jadwal; TAMBAHAN (NFR Safety): pesan server dan indikator loading
+// # Body form tambah dan ubah jadwal; TAMBAHAN (NFR Safety): pesan server dan indikator loading; TAMBAHAN (UI): tombol membulat
 @Composable
 fun EntryJadwalBody(
     uiStateJadwal: UIStateJadwal,
@@ -56,19 +55,16 @@ fun EntryJadwalBody(
         if (uiStateJadwal.isLoading) {
             CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
         } else {
-            Button(
+            TombolAuth(
+                teks = stringResource(R.string.btn_simpan),
                 onClick = onSaveClick,
-                enabled = uiStateJadwal.isEntryValid,
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.btn_simpan))
-            }
+                enabled = uiStateJadwal.isEntryValid
+            )
         }
     }
 }
 
-// # Form jadwal: lokasi, alamat, tanggal (DatePicker), waktu (TimePicker); kuota dan status hanya untuk kegiatan
+// # Form jadwal: lokasi, alamat, tanggal (DatePicker), waktu (TimePicker); kuota dan status hanya untuk kegiatan; TAMBAHAN (UI): field membulat
 @Composable
 fun FormJadwal(
     detailJadwal: DetailJadwal,
@@ -89,12 +85,14 @@ fun FormJadwal(
             onValueChange = { onValueChange(detailJadwal.copy(namaLokasi = it.take(LOKASI_JADWAL_MAX))) },
             label = { Text(stringResource(R.string.nama_lokasi)) },
             singleLine = true,
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth()
         )
         OutlinedTextField(
             value = detailJadwal.alamatLokasi,
             onValueChange = { onValueChange(detailJadwal.copy(alamatLokasi = it.take(ALAMAT_JADWAL_MAX))) },
             label = { Text(stringResource(R.string.alamat_lokasi)) },
+            shape = bentukField(),
             modifier = Modifier.fillMaxWidth()
         )
         // # Tanggal sebelum hari ini tidak dapat dipilih (validasi tetap di ViewModel dan API)
@@ -120,6 +118,7 @@ fun FormJadwal(
                 label = { Text(stringResource(R.string.kuota)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
+                shape = bentukField(),
                 modifier = Modifier.fillMaxWidth()
             )
             DropdownPilihan(
