@@ -10,6 +10,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.hemora.repositori.AplikasiHemora
+import com.example.hemora.uicontroller.route.DestinasiAwal
 import com.example.hemora.uicontroller.route.DestinasiBeranda
 import com.example.hemora.uicontroller.route.DestinasiDetailJadwal
 import com.example.hemora.uicontroller.route.DestinasiDetailKelolaJadwal
@@ -43,6 +44,7 @@ import com.example.hemora.uicontroller.route.DestinasiProfil
 import com.example.hemora.uicontroller.route.DestinasiRegister
 import com.example.hemora.uicontroller.route.DestinasiRiwayatSaya
 import com.example.hemora.uicontroller.route.DestinasiStok
+import com.example.hemora.view.AwalScreen
 import com.example.hemora.view.BerandaScreen
 import com.example.hemora.view.DetailJadwalScreen
 import com.example.hemora.view.DokumenScreen
@@ -78,10 +80,11 @@ fun HemoraApp(
 ) {
     val context = LocalContext.current
     val sessionManager = (context.applicationContext as AplikasiHemora).container.sessionManager
+    // # TAMBAHAN (UI): pengguna yang belum login diarahkan ke layar awal
     val startDestination = if (sessionManager.isLoggedIn()) {
         DestinasiBeranda.route
     } else {
-        DestinasiLogin.route
+        DestinasiAwal.route
     }
 
     HostNavigasi(
@@ -98,9 +101,19 @@ fun HostNavigasi(
     startDestination: String,
     modifier: Modifier = Modifier
 ) {
+    // # Keluar atau sesi habis: riwayat dihapus, lalu ke Login dengan layar awal di belakangnya
     val keLoginDanHapusRiwayat: () -> Unit = {
-        navController.navigate(DestinasiLogin.route) {
+        navController.navigate(DestinasiAwal.route) {
             popUpTo(navController.graph.id) { inclusive = true }
+        }
+        navController.navigate(DestinasiLogin.route)
+    }
+
+    // # Ke Login dari Register: halaman di atas layar awal dilepas agar tidak menumpuk
+    val keLogin: () -> Unit = {
+        navController.navigate(DestinasiLogin.route) {
+            popUpTo(DestinasiAwal.route)
+            launchSingleTop = true
         }
     }
 
@@ -109,23 +122,33 @@ fun HostNavigasi(
         startDestination = startDestination,
         modifier = modifier
     ) {
-        // # Login
-        composable(DestinasiLogin.route) {
-            LoginScreen(
-                onLoginSuccess = {
-                    navController.navigate(DestinasiBeranda.route) {
-                        popUpTo(DestinasiLogin.route) { inclusive = true }
-                    }
-                },
+        // # TAMBAHAN (UI): layar awal
+        composable(DestinasiAwal.route) {
+            AwalScreen(
+                navigateToLogin = { navController.navigate(DestinasiLogin.route) },
                 navigateToRegister = { navController.navigate(DestinasiRegister.route) }
             )
         }
 
-        // # Register
+        // # Login: setelah berhasil, seluruh riwayat navigasi dihapus agar tidak kembali ke layar awal
+        composable(DestinasiLogin.route) {
+            LoginScreen(
+                onLoginSuccess = {
+                    navController.navigate(DestinasiBeranda.route) {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                },
+                navigateToRegister = { navController.navigate(DestinasiRegister.route) },
+                navigateBack = { navController.navigateUp() }
+            )
+        }
+
+        // # Register: setelah berhasil diarahkan ke Login
         composable(DestinasiRegister.route) {
             RegisterScreen(
-                onRegisterSuccess = { navController.popBackStack() },
-                navigateBack = { navController.navigateUp() }
+                onRegisterSuccess = keLogin,
+                navigateBack = { navController.navigateUp() },
+                navigateToLogin = keLogin
             )
         }
 
