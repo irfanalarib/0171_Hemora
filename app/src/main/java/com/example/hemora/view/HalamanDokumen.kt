@@ -5,13 +5,18 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -37,7 +42,7 @@ import com.example.hemora.viewmodel.DokumenViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import java.io.File
 
-// # Halaman dokumen lokal Pendonor: tambah, buka, dan hapus (UC-11)
+// # Halaman dokumen lokal Pendonor: tambah, buka, dan hapus (UC-11); TAMBAHAN (UI): kotak info dan kartu putih
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DokumenScreen(
@@ -79,10 +84,31 @@ fun DokumenScreen(
                 .padding(dimensionResource(R.dimen.padding_medium)),
             verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
-            Text(
-                text = stringResource(R.string.info_dokumen_lokal),
-                style = MaterialTheme.typography.bodySmall
-            )
+            // # Kotak info: dokumen hanya disimpan di perangkat
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                    contentColor = MaterialTheme.colorScheme.onSurface
+                )
+            ) {
+                Row(
+                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = stringResource(R.string.info_dokumen_lokal),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
             viewModel.pesanError?.let { idPesan ->
                 Text(text = stringResource(idPesan), color = MaterialTheme.colorScheme.error)
             }

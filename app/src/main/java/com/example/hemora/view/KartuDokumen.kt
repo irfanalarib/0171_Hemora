@@ -6,10 +6,11 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Image
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import com.example.hemora.R
 import com.example.hemora.repositori.PenyimpananDokumen
@@ -70,7 +72,7 @@ private fun muatHalamanPdf(file: File, lebar: Int = 1080): ImageBitmap? {
     }
 }
 
-// # Kartu satu dokumen: ketuk untuk membuka, ikon hapus untuk menghapus
+// # Kartu satu dokumen: ketuk untuk membuka, ikon hapus untuk menghapus; TAMBAHAN (UI): kartu putih dan ikon lingkaran
 @Composable
 fun ItemDokumen(
     file: File,
@@ -79,35 +81,39 @@ fun ItemDokumen(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onBuka),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = dimensionResource(R.dimen.card_elevation)
-        )
+        onClick = onBuka,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
     ) {
         Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = dimensionResource(R.dimen.padding_medium),
+                    top = dimensionResource(R.dimen.padding_small),
+                    bottom = dimensionResource(R.dimen.padding_small)
+                ),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium))
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
-            Icon(
-                imageVector = if (PenyimpananDokumen.isPdf(file)) Icons.Default.PictureAsPdf else Icons.Default.Image,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+            LingkaranIkon(
+                ikon = if (PenyimpananDokumen.isPdf(file)) Icons.Default.PictureAsPdf else Icons.Default.Image
             )
             Text(
                 text = PenyimpananDokumen.namaTampil(file),
                 style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = dimensionResource(R.dimen.padding_small))
+                modifier = Modifier.weight(1f)
             )
             IconButton(onClick = onHapus) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = stringResource(R.string.delete)
+                    contentDescription = stringResource(R.string.delete),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
