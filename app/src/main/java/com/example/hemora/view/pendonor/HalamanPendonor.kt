@@ -1,21 +1,13 @@
-﻿package com.example.hemora.view.pendonor
+package com.example.hemora.view.pendonor
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,12 +23,15 @@ import com.example.hemora.modeldata.PendonorData
 import com.example.hemora.uicontroller.route.pendonor.DestinasiPendonor
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.komponen.KotakCari
 import com.example.hemora.view.komponen.LoadingScreen
+import com.example.hemora.view.komponen.TombolPilBawah
 import com.example.hemora.viewmodel.pendonor.PendonorViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.pendonor.StatusUiPendonor
 
-// # Halaman daftar pendonor dengan pencarian dan filter (UC-12)
+// # Halaman daftar pendonor dengan pencarian dan filter (UC-12);
+// # TAMBAHAN (UI): kotak pencarian di dalam header merah dan tombol pil tambah di bawah layar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PendonorScreen(
@@ -63,20 +58,23 @@ fun PendonorScreen(
             HemoraTopAppBar(
                 title = stringResource(DestinasiPendonor.titleRes),
                 canNavigateBack = true,
-                navigateUp = navigateBack
+                navigateUp = navigateBack,
+                kontenBawah = {
+                    KotakCari(
+                        nilai = viewModel.searchQuery,
+                        onNilaiBerubah = viewModel::updateSearchQuery,
+                        placeholderRes = R.string.search_pendonor
+                    )
+                }
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = navigateToEntry,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.title_entry_pendonor)
-                )
-            }
+        bottomBar = {
+            // # Admin menambah pendonor (REQ-16)
+            TombolPilBawah(
+                teks = stringResource(R.string.title_entry_pendonor),
+                ikon = Icons.Default.Add,
+                onClick = navigateToEntry
+            )
         }
     ) { innerPadding ->
         Column(
@@ -84,34 +82,14 @@ fun PendonorScreen(
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
-            OutlinedTextField(
-                value = viewModel.searchQuery,
-                onValueChange = viewModel::updateSearchQuery,
-                placeholder = { Text(stringResource(R.string.search_pendonor)) },
-                leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (viewModel.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.updateSearchQuery("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = stringResource(R.string.clear_search)
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimensionResource(R.dimen.padding_medium))
-                    .padding(top = dimensionResource(R.dimen.padding_small))
-            )
             FilterPendonor(
                 filterGolongan = viewModel.filterGolongan,
                 filterStatus = viewModel.filterStatus,
                 onGolonganChange = viewModel::updateFilterGolongan,
                 onStatusChange = viewModel::updateFilterStatus,
-                modifier = Modifier.padding(horizontal = dimensionResource(R.dimen.padding_medium))
+                modifier = Modifier
+                    .padding(horizontal = dimensionResource(R.dimen.padding_medium))
+                    .padding(top = dimensionResource(R.dimen.padding_small))
             )
             PendonorBody(
                 statusUiPendonor = viewModel.statusUiPendonor,

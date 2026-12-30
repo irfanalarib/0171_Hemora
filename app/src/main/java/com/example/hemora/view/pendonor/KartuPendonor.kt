@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.pendonor
+package com.example.hemora.view.pendonor
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -78,7 +78,7 @@ fun ItemPendonor(
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
     ) {
