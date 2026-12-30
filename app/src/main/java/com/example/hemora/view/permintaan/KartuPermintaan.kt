@@ -24,7 +24,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -36,16 +35,6 @@ import com.example.hemora.view.komponen.PilStatus
 import com.example.hemora.view.komponen.TetesGolongan
 import com.example.hemora.view.komponen.labelStatusPermintaan
 import com.example.hemora.view.komponen.warnaPilPermintaan
-import com.example.hemora.viewmodel.permintaan.StatusPermintaan
-
-// # Warna teks status permintaan
-@Composable
-fun warnaStatusPermintaan(status: String): Color = when (status) {
-    StatusPermintaan.DISETUJUI -> MaterialTheme.colorScheme.primary
-    StatusPermintaan.TERPENUHI -> MaterialTheme.colorScheme.tertiary
-    StatusPermintaan.DITOLAK -> MaterialTheme.colorScheme.error
-    else -> MaterialTheme.colorScheme.onSurfaceVariant
-}
 
 // # TAMBAHAN (UI): baris info kecil berikon pada kartu permintaan
 @Composable

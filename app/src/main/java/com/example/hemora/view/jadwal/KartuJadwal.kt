@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -43,21 +42,11 @@ import com.example.hemora.view.komponen.labelJenisJadwal
 import com.example.hemora.view.komponen.labelStatusJadwal
 import com.example.hemora.view.komponen.warnaPilJadwal
 import com.example.hemora.viewmodel.jadwal.JenisJadwal
-import com.example.hemora.viewmodel.jadwal.StatusJadwal
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 // # Format nama bulan singkat bahasa Indonesia untuk blok tanggal
 private val FORMAT_BULAN: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM", Locale.forLanguageTag("id-ID"))
-
-// # Warna teks status jadwal
-@Composable
-fun warnaStatusJadwal(status: String): Color = when (status) {
-    StatusJadwal.AKTIF -> MaterialTheme.colorScheme.primary
-    StatusJadwal.PENUH -> MaterialTheme.colorScheme.tertiary
-    StatusJadwal.DIBATALKAN -> MaterialTheme.colorScheme.error
-    else -> MaterialTheme.colorScheme.onSurfaceVariant
-}
 
 // # TAMBAHAN (UI): blok tanggal bergaya kalender (bulan, tanggal, tahun)
 @Composable
