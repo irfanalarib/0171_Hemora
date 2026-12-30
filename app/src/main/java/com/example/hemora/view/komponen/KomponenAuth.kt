@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.komponen
+package com.example.hemora.view.komponen
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -6,13 +6,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -42,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import com.example.hemora.R
+import com.example.hemora.ui.theme.AbuGelap
 
 // # Kedalaman lengkungan terhadap tinggi bentuk
 private const val DALAM_LENGKUNG = 0.18f
@@ -99,7 +103,7 @@ fun HeaderLengkung(
     }
 }
 
-// # Tombol lebar bersudut membulat untuk halaman awal, Login, dan Register
+// # Tombol lebar untuk halaman awal, Login, Register, dan form; TAMBAHAN (UI): berbentuk pil
 @Composable
 fun TombolAuth(
     teks: String,
@@ -112,7 +116,7 @@ fun TombolAuth(
     Button(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        shape = CircleShape,
         colors = ButtonDefaults.buttonColors(containerColor = warnaLatar, contentColor = warnaTeks),
         modifier = modifier
             .fillMaxWidth()
@@ -132,7 +136,7 @@ fun TombolGarisTepi(
     val putih = MaterialTheme.colorScheme.onPrimary
     OutlinedButton(
         onClick = onClick,
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        shape = CircleShape,
         border = BorderStroke(dimensionResource(R.dimen.garis_pilih), putih),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = putih),
         modifier = modifier
@@ -204,7 +208,7 @@ fun KartuPeran(
     }
 }
 
-// # TAMBAHAN (UI): chip pilihan satu nilai, misalnya golongan darah; enabled false untuk pilihan yang dikunci
+// # TAMBAHAN (UI): chip pilihan satu nilai, misalnya golongan darah; terpilih berwarna abu gelap; enabled false untuk pilihan yang dikunci
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChipPilihan(
@@ -215,7 +219,7 @@ fun ChipPilihan(
     enabled: Boolean = true
 ) {
     val warna = MaterialTheme.colorScheme
-    val latar = if (terpilih) warna.primary else warna.surfaceVariant
+    val latar = if (terpilih) AbuGelap else warna.surfaceVariant
     val isi = if (terpilih) warna.onPrimary else warna.onSurfaceVariant
     Surface(
         onClick = onClick,
@@ -227,6 +231,54 @@ fun ChipPilihan(
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(text = teks, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+// # TAMBAHAN (UI): tombol pil di bawah layar (bottomBar Scaffold) dengan ikon dalam lingkaran putih, pengganti FAB
+@Composable
+fun TombolPilBawah(
+    teks: String,
+    ikon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(
+                horizontal = dimensionResource(R.dimen.padding_medium),
+                vertical = dimensionResource(R.dimen.padding_small)
+            )
+    ) {
+        Button(
+            onClick = onClick,
+            enabled = enabled,
+            shape = CircleShape,
+            contentPadding = PaddingValues(horizontal = dimensionResource(R.dimen.padding_small)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(dimensionResource(R.dimen.tinggi_tombol_pil))
+        ) {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .size(dimensionResource(R.dimen.ikon_tombol_pil))
+                        .background(color = MaterialTheme.colorScheme.onPrimary, shape = CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(imageVector = ikon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                }
+                Text(
+                    text = teks,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
         }
     }
 }
