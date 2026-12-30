@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- #ukuran jarak yang dipakai semua halaman -->
     <dimen name="padding_small">8dp</dimen>
@@ -17,10 +17,10 @@
     <dimen name="tinggi_header_auth">240dp</dimen>
     <dimen name="logo_header">72dp</dimen>
     <dimen name="logo_awal">200dp</dimen>
-    <dimen name="sudut_field">12dp</dimen>
+    <dimen name="sudut_field">16dp</dimen>
     <dimen name="tinggi_tombol">52dp</dimen>
     <dimen name="tinggi_kartu_peran">96dp</dimen>
-    <dimen name="tinggi_chip">44dp</dimen>
+    <dimen name="tinggi_chip">52dp</dimen>
     <dimen name="ikon_peran">32dp</dimen>
     <dimen name="garis_pilih">2dp</dimen>
     <!-- # TAMBAHAN (UI): ukuran Beranda -->
@@ -43,4 +43,12 @@
     <!-- # TAMBAHAN (UI): kepala profil -->
     <dimen name="avatar_profil">88dp</dimen>
     <dimen name="ikon_avatar">48dp</dimen>
+    <!-- # TAMBAHAN (UI): desain baru (header membulat, tombol pil, menu pil, kotak ringkasan, pengatur jumlah) -->
+    <dimen name="padding_extra_small">4dp</dimen>
+    <dimen name="sudut_header">28dp</dimen>
+    <dimen name="sudut_kartu">20dp</dimen>
+    <dimen name="tinggi_tombol_pil">56dp</dimen>
+    <dimen name="ikon_tombol_pil">40dp</dimen>
+    <dimen name="tinggi_menu_pil">60dp</dimen>
+    <dimen name="tombol_jumlah">44dp</dimen>
 </resources>

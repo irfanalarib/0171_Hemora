@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- # Nama aplikasi -->
     <string name="app_name">Hemora</string>
@@ -276,4 +276,7 @@
     <string name="info_status_terpenuhi">Darah telah diserahkan dan permintaan terpenuhi.</string>
     <!-- # TAMBAHAN (UI): jadwal donor -->
     <string name="info_kuota">Kuota %1$s orang</string>
+    <!-- # TAMBAHAN (UI): pengatur jumlah kantong -->
+    <string name="kurangi_jumlah">Kurangi jumlah</string>
+    <string name="tambah_jumlah">Tambah jumlah</string>
 </resources>
