@@ -281,4 +281,33 @@
     <string name="tambah_jumlah">Tambah jumlah</string>
     <!-- # TAMBAHAN (UI): subjudul header Register -->
     <string name="subjudul_daftar">Pilih jenis akun, lalu lengkapi data diri</string>
+    <!-- # TAMBAHAN (UI): Beranda desain baru -->
+    <string name="label_golongan_singkat">Golongan</string>
+    <string name="label_status_akun">Status akun</string>
+    <string name="label_donor_terakhir">Donor terakhir</string>
+    <string name="belum_ada">Belum ada</string>
+    <string name="golongan_darah_anda">Golongan darah Anda</string>
+    <string name="golongan_belum_diisi">Belum diisi</string>
+    <string name="stok_terkini">Stok Darah Terkini</string>
+    <string name="lihat_detail">Lihat detail</string>
+    <string name="lihat_semua">Lihat semua</string>
+    <string name="jeda_donor">Masa jeda donor</string>
+    <string name="jeda_mulai">Dapat donor kembali mulai %1$s</string>
+    <string name="sisa_hari">Sisa %1$d hari</string>
+    <!-- # TAMBAHAN (UI): tabel stok -->
+    <string name="stok_per_golongan">Stok per golongan</string>
+    <string name="kolom_golongan">Gol.</string>
+    <string name="kolom_tersedia">Tersedia</string>
+    <string name="kolom_batas_min">Batas min.</string>
+    <string name="kolom_status">Status</string>
+    <string name="info_tabel_stok">Stok menipis bila jumlah kantong sama dengan atau di bawah batas minimum.</string>
+    <string name="info_tabel_stok_admin">Ketuk baris untuk membuka rincian stok. Stok menipis bila jumlah kantong sama dengan atau di bawah batas minimum.</string>
+    <!-- # TAMBAHAN (UI): permintaan desain baru -->
+    <string name="keterangan_minimal_kantong">Minimal 1 kantong</string>
+    <string name="judul_setujui">Setujui permintaan ini?</string>
+    <string name="label_diminta">diminta</string>
+    <string name="label_stok_tersedia_singkat">stok tersedia</string>
+    <string name="label_disalurkan">disalurkan</string>
+    <string name="info_stok_akan_menjadi">Stok %1$s akan menjadi %2$d kantong setelah disetujui.</string>
+    <string name="batal">Batal</string>
 </resources>

@@ -1,123 +1,173 @@
-﻿package com.example.hemora.view.stok
+package com.example.hemora.view.stok
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import com.example.hemora.R
 import com.example.hemora.modeldata.StokData
+import com.example.hemora.ui.theme.KuningMuda
+import com.example.hemora.ui.theme.KuningTua
 import com.example.hemora.util.formatWaktu
 import com.example.hemora.view.komponen.PilStatus
-import com.example.hemora.view.komponen.TetesGolongan
 
-// # TAMBAHAN (REQ-35): label merah "Stok Menipis"
-@Composable
-fun LabelStokMenipis(modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(
-            imageVector = Icons.Default.Warning,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error
-        )
-        Text(
-            text = stringResource(R.string.label_stok_menipis),
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = dimensionResource(R.dimen.padding_small))
-        )
-    }
-}
+// # Bobot lebar kolom Tersedia dan Batas min.
+private const val BOBOT_TERSEDIA = 1.5f
+private const val BOBOT_BATAS = 1f
 
-// # Kartu satu stok; TAMBAHAN (REQ-35, REQ-37): pil menipis dan waktu diperbarui; TAMBAHAN (UI): tetes golongan
+// # TAMBAHAN (UI): judul tabel "Stok per golongan" dan nama kolom; bagian atas kartu putih membulat
 @Composable
-fun ItemStok(
-    stok: StokData,
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null
-) {
-    Card(
-        onClick = { onClick?.invoke() },
-        enabled = onClick != null, // # hanya Admin yang dapat membuka detail (REQ-38)
+private fun KepalaTabelStok(modifier: Modifier = Modifier) {
+    val sudut = dimensionResource(R.dimen.sudut_kartu)
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            disabledContainerColor = MaterialTheme.colorScheme.surface,
-            disabledContentColor = MaterialTheme.colorScheme.onSurface
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation), disabledElevation = dimensionResource(R.dimen.card_elevation))
+        shape = RoundedCornerShape(topStart = sudut, topEnd = sudut),
+        color = MaterialTheme.colorScheme.surface
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(dimensionResource(R.dimen.padding_medium))
-                .height(IntrinsicSize.Min),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
-        ) {
-            TetesGolongan(golongan = stok.golonganDarah)
-            VerticalDivider(color = MaterialTheme.colorScheme.primaryContainer)
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-            ) {
-                Text(
-                    text = stringResource(R.string.satuan_kantong, stok.jumlahKantong),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+        Column {
+            Text(
+                text = stringResource(R.string.stok_per_golongan),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(
+                    start = dimensionResource(R.dimen.padding_medium),
+                    end = dimensionResource(R.dimen.padding_medium),
+                    top = dimensionResource(R.dimen.padding_medium),
+                    bottom = dimensionResource(R.dimen.padding_small)
                 )
-                Text(
-                    text = stringResource(R.string.info_diperbarui, formatWaktu(stok.terakhirDiperbarui)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (stok.stokMenipis) {
-                    PilStatus(
-                        teks = stringResource(R.string.label_stok_menipis),
-                        latar = MaterialTheme.colorScheme.errorContainer,
-                        isi = MaterialTheme.colorScheme.onErrorContainer,
-                        ikon = Icons.Default.Warning
-                    )
-                }
-            }
-            if (onClick != null) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            )
+            BarisTabel(
+                golongan = { TeksKepala(stringResource(R.string.kolom_golongan)) },
+                tersedia = { TeksKepala(stringResource(R.string.kolom_tersedia)) },
+                batas = { TeksKepala(stringResource(R.string.kolom_batas_min)) },
+                status = { TeksKepala(stringResource(R.string.kolom_status)) }
+            )
         }
     }
 }
 
-// # Daftar kartu stok; TAMBAHAN (REQ-38): kartu hanya bisa diklik oleh Admin
+// # Teks kecil abu-abu untuk nama kolom
+@Composable
+private fun TeksKepala(teks: String) {
+    Text(
+        text = teks,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+// # TAMBAHAN (UI): satu baris tabel dengan empat kolom; lebar kolom golongan dan status tetap
+@Composable
+private fun BarisTabel(
+    modifier: Modifier = Modifier,
+    golongan: @Composable () -> Unit,
+    tersedia: @Composable () -> Unit,
+    batas: @Composable () -> Unit,
+    status: @Composable () -> Unit
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(
+                horizontal = dimensionResource(R.dimen.padding_medium),
+                vertical = dimensionResource(R.dimen.jarak_beranda)
+            ),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Kolom(lebar = dimensionResource(R.dimen.lebar_kolom_golongan), isi = golongan)
+        Box(modifier = Modifier.weight(BOBOT_TERSEDIA)) { tersedia() }
+        Box(modifier = Modifier.weight(BOBOT_BATAS)) { batas() }
+        Kolom(lebar = dimensionResource(R.dimen.lebar_kolom_status), rataKanan = true, isi = status)
+    }
+}
+
+// # Kolom berlebar tetap di dalam baris tabel
+@Composable
+private fun Kolom(lebar: Dp, rataKanan: Boolean = false, isi: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier.width(lebar),
+        contentAlignment = if (rataKanan) Alignment.CenterEnd else Alignment.CenterStart
+    ) { isi() }
+}
+
+// # Baris satu stok: golongan, jumlah kantong + waktu diperbarui, batas minimum (REQ-30), label Stok Menipis (REQ-35);
+// # TAMBAHAN (REQ-38): baris hanya bisa diklik oleh Admin
+@Composable
+fun ItemStok(
+    stok: StokData,
+    terakhir: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
+    val sudut = dimensionResource(R.dimen.sudut_kartu)
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = if (terakhir) RoundedCornerShape(bottomStart = sudut, bottomEnd = sudut) else RoundedCornerShape(0),
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Column {
+            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+            BarisTabel(
+                modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+                golongan = {
+                    Text(
+                        text = stok.golonganDarah,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Black,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                },
+                tersedia = {
+                    Column {
+                        Text(
+                            text = stringResource(R.string.satuan_kantong, stok.jumlahKantong),
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        // # terakhir_diperbarui per golongan (REQ-30, REQ-37)
+                        Text(
+                            text = formatWaktu(stok.terakhirDiperbarui),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                batas = {
+                    Text(text = stok.batasMinimum.toString(), style = MaterialTheme.typography.bodyMedium)
+                },
+                status = {
+                    if (stok.stokMenipis) {
+                        PilStatus(
+                            teks = stringResource(R.string.label_stok_menipis),
+                            latar = KuningMuda,
+                            isi = KuningTua
+                        )
+                    }
+                }
+            )
+        }
+    }
+}
+
+// # Daftar stok dalam satu kartu tabel; TAMBAHAN (REQ-38): baris hanya bisa diklik oleh Admin
 @Composable
 fun DaftarStok(
     itemStok: List<StokData>,
@@ -127,13 +177,25 @@ fun DaftarStok(
 ) {
     LazyColumn(
         modifier = modifier,
-        contentPadding = PaddingValues(dimensionResource(R.dimen.padding_medium)),
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+        contentPadding = PaddingValues(dimensionResource(R.dimen.padding_medium))
     ) {
-        items(items = itemStok, key = { it.id }) { stok ->
+        item { KepalaTabelStok() }
+        itemsIndexed(items = itemStok, key = { _, stok -> stok.id }) { indeks, stok ->
             ItemStok(
                 stok = stok,
+                terakhir = indeks == itemStok.lastIndex,
                 onClick = if (bisaKlik) ({ onStokClick(stok) }) else null
+            )
+        }
+        item {
+            // # Keterangan aturan label Stok Menipis (REQ-35)
+            Text(
+                text = stringResource(
+                    if (bisaKlik) R.string.info_tabel_stok_admin else R.string.info_tabel_stok
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = dimensionResource(R.dimen.padding_medium))
             )
         }
     }

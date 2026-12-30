@@ -57,4 +57,7 @@
     <dimen name="garis_tipis">1dp</dimen>
     <dimen name="lingkaran_awal_besar">320dp</dimen>
     <dimen name="lingkaran_awal_kecil">250dp</dimen>
+    <!-- # TAMBAHAN (UI): tabel stok -->
+    <dimen name="lebar_kolom_golongan">44dp</dimen>
+    <dimen name="lebar_kolom_status">104dp</dimen>
 </resources>
