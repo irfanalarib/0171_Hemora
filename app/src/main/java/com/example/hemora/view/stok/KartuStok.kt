@@ -1,6 +1,8 @@
 package com.example.hemora.view.stok
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,13 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.example.hemora.R
 import com.example.hemora.modeldata.StokData
 import com.example.hemora.ui.theme.KuningMuda
 import com.example.hemora.ui.theme.KuningTua
-import com.example.hemora.util.formatWaktu
-import com.example.hemora.view.komponen.PilStatus
+import com.example.hemora.util.formatWaktuSingkat
 
 // # Bobot lebar kolom Tersedia dan Batas min.
 private const val BOBOT_TERSEDIA = 1.5f
@@ -90,13 +92,34 @@ private fun BarisTabel(
                 horizontal = dimensionResource(R.dimen.padding_medium),
                 vertical = dimensionResource(R.dimen.jarak_beranda)
             ),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
     ) {
         Kolom(lebar = dimensionResource(R.dimen.lebar_kolom_golongan), isi = golongan)
         Box(modifier = Modifier.weight(BOBOT_TERSEDIA)) { tersedia() }
-        Box(modifier = Modifier.weight(BOBOT_BATAS)) { batas() }
+        // # Kolom batas minimum rata tengah agar tidak menempel pada kolom Tersedia
+        Box(modifier = Modifier.weight(BOBOT_BATAS), contentAlignment = Alignment.Center) { batas() }
         Kolom(lebar = dimensionResource(R.dimen.lebar_kolom_status), rataKanan = true, isi = status)
     }
+}
+
+// # TAMBAHAN (UI): pil kecil satu baris untuk kolom Status agar tidak pecah dua baris
+@Composable
+private fun PilTabel(teks: String, modifier: Modifier = Modifier) {
+    Text(
+        text = teks,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.Bold,
+        color = KuningTua,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier
+            .background(color = KuningMuda, shape = RoundedCornerShape(50))
+            .padding(
+                horizontal = dimensionResource(R.dimen.padding_small),
+                vertical = dimensionResource(R.dimen.padding_extra_small)
+            )
+    )
 }
 
 // # Kolom berlebar tetap di dalam baris tabel
@@ -144,22 +167,22 @@ fun ItemStok(
                         )
                         // # terakhir_diperbarui per golongan (REQ-30, REQ-37)
                         Text(
-                            text = formatWaktu(stok.terakhirDiperbarui),
+                            text = formatWaktuSingkat(stok.terakhirDiperbarui),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 },
                 batas = {
-                    Text(text = stok.batasMinimum.toString(), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = stok.batasMinimum.toString(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Medium
+                    )
                 },
                 status = {
                     if (stok.stokMenipis) {
-                        PilStatus(
-                            teks = stringResource(R.string.label_stok_menipis),
-                            latar = KuningMuda,
-                            isi = KuningTua
-                        )
+                        PilTabel(teks = stringResource(R.string.label_stok_menipis))
                     }
                 }
             )
