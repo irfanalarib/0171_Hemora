@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -120,7 +121,8 @@ fun KotakRingkasan(
     label: String,
     modifier: Modifier = Modifier,
     warnaNilai: Color = MaterialTheme.colorScheme.onSurface,
-    warnaLatar: Color = MaterialTheme.colorScheme.surface
+    warnaLatar: Color = MaterialTheme.colorScheme.surface,
+    gayaNilai: TextStyle = MaterialTheme.typography.titleLarge
 ) {
     Card(
         modifier = modifier,
@@ -129,17 +131,20 @@ fun KotakRingkasan(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .padding(
                     vertical = dimensionResource(R.dimen.padding_medium),
                     horizontal = dimensionResource(R.dimen.padding_small)
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
+            verticalArrangement = Arrangement.spacedBy(
+                dimensionResource(R.dimen.padding_extra_small),
+                Alignment.CenterVertically
+            )
         ) {
             Text(
                 text = nilai,
-                style = MaterialTheme.typography.titleLarge,
+                style = gayaNilai,
                 fontWeight = FontWeight.Black,
                 color = warnaNilai,
                 maxLines = 1,
