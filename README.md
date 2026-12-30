@@ -9,7 +9,7 @@
 | Platform | Android (Kotlin, Jetpack Compose), minSdk 26 (Android 8.0) |
 | Repositori API | [0171_API_Hemora](https://github.com/irfanalarib/0171_API_Hemora) |
 | Dokumen acuan | [SRS Hemora](docs/Hemora_SRS_0171.pdf) |
-| Status | Seluruh use case UC-01 sampai UC-17 sudah diimplementasikan dan tampilan seluruh halaman sudah diseragamkan. Tahap berikutnya: pengujian alur akhir tiga peran |
+| Status | Seluruh use case UC-01 sampai UC-17 sudah diimplementasikan, desain baru sudah diterapkan di seluruh halaman, dan uji alur akhir tiga peran sudah selesai |
 
 ---
 
@@ -95,7 +95,7 @@ Alur status permintaan: `menunggu` → `disetujui` / `ditolak`, lalu `disetujui`
 
 | Bagian | Teknologi |
 |---|---|
-| UI | Jetpack Compose, Material 3 (termasuk DatePicker, TimePicker, dan dropdown pada form) |
+| UI | Jetpack Compose, Material 3 (termasuk DatePicker, TimePicker, dropdown, dan ModalBottomSheet) |
 | Navigasi | Navigation Compose |
 | State management | MVVM (ViewModel + Repository) |
 | REST client dan JSON | Retrofit + kotlinx.serialization, OkHttp (interceptor token, refresh token otomatis, logging BASIC) |
@@ -205,7 +205,7 @@ Pola MVVM mengikuti praktikum. Folder `view`, `viewmodel`, dan `uicontroller/rou
 │   ├── ui/theme/        # Warna, tipografi, tema
 │   ├── util/            # Validasi input, format waktu dan tanggal, pembaca pesan error API
 │   ├── view/
-│   │   ├── komponen/    # Komponen bersama (TopAppBar, header, tombol, chip golongan, pil status, dropdown, DatePicker, TimePicker, loading/error)
+│   │   ├── komponen/    # Komponen bersama (TopAppBar merah dengan slot pencarian, header auth, tombol pil, kotak cari, pengatur jumlah, chip golongan, pil status, kotak ringkasan, dropdown, DatePicker, TimePicker, loading/error)
 │   │   └── <fitur>/     # Halaman, kartu, dan form per fitur
 │   ├── viewmodel/
 │   │   ├── PenyediaViewModel.kt
@@ -238,6 +238,7 @@ Folder `<fitur>` sama di ketiga lapisan:
 3. Jalankan aplikasi di emulator. Aplikasi mengakses API melalui `http://10.0.2.2:3000/api/` (alamat localhost laptop dari emulator), diatur di `repositori/ContainerApp.kt`.
 4. Akun Admin untuk demo: `admin@hemora.com` / `admin12345`. Akun Pendonor dan Pemohon dibuat lewat halaman Register (Pendonor juga dapat ditambahkan Admin lewat menu Data Pendonor).
 5. Untuk menguji unggah surat dan dokumen, masukkan file JPG/PNG/PDF ke folder Download emulator, misalnya dengan `adb push file.png /sdcard/Download/`.
+6. Untuk mengulang pengujian dari data kosong: jalankan ulang `database/hemora.sql` lalu `database/seed_admin.sql` di repositori API, kosongkan folder `uploads/surat`, lalu hapus data aplikasi dengan `adb shell pm clear com.example.hemora`.
 
 ## 13. Progress Mingguan
 
@@ -304,6 +305,22 @@ Kewajiban pedoman: minimal satu progress per minggu, disertai commit.
 - **Penyeragaman Form, Profil, dan Dokumen** (`b22bc76`–`1b485d4`): Golongan darah dipilih lewat chip (terkunci saat ubah stok), field dan tombol membulat di form stok, pendonor, permintaan, riwayat, dan jadwal, kepala profil, kotak info dan kartu putih di halaman Dokumen, serta sudut dropdown, tanggal, dan waktu yang seragam.
 - **Struktur Package per Fitur** (`865fb77`–`edd69ad`): Folder `view`, `viewmodel`, dan `uicontroller/route` dikelompokkan per fitur (auth, beranda, profil, dokumen, stok, pendonor, permintaan, jadwal, riwayat), dan komponen bersama dipindahkan ke `view/komponen`. Pemindahan dilakukan dengan Refactor → Move, sehingga logika kode dan nama rute tidak berubah.
 
+### Minggu 8 (30 Desember 2026): penyempurnaan setelah batas pengumpulan
+
+Seluruh perubahan di minggu ini mengubah tampilan (`view`, `strings.xml`, `dimens.xml`, tema), ditambah perubahan kecil di `BerandaViewModel` dan `PenyediaViewModel` untuk memuat ringkasan permintaan aktif dan daftar stok Dashboard. Logika CRUDS, validasi, pencarian, dan API tidak berubah, kecuali perbaikan jadwal di repositori API (`47eab36`).
+
+- **Fondasi Komponen Desain Baru** (`4ebd994`–`e512497`): Ukuran dan teks komponen baru, latar abu muda dan warna chip, TopAppBar merah bersudut bawah membulat dengan slot konten bawah untuk kotak pencarian, tombol pil dan tombol pil di bawah layar (menggantikan FAB), kotak pencarian pil, pengatur jumlah kantong dengan tombol − dan +, kartu menu pil dua kolom, dan kotak ringkasan.
+- **Layar Awal, Login, dan Register** (`d2ad685`–`f1eb996`): Header auth membulat berisi logo, judul, dan subjudul, lingkaran dekoratif di belakang logo layar awal, serta form Login dan Register di dalam kartu yang menumpang di atas header.
+- **Beranda Tiga Peran** (`18d66e7`–`12f6bbb`): Header merah berisi sapaan dan tombol Keluar. Pendonor melihat tiga kotak ringkasan (golongan, status verifikasi, donor terakhir), kartu jeda donor dengan sisa hari dan garis kemajuan, serta tiga permintaan aktif teratas tanpa data pribadi Pemohon. Pemohon melihat kartu stok terkini per golongan dan golongan darah akunnya. Admin melihat kartu peringatan stok menipis.
+- **Tampilan Stok Darah** (`e7a6f0e`, `2f661d5`, `a58f684`): Daftar stok berupa tabel dengan kolom golongan, jumlah tersedia beserta waktu terakhir diperbarui, batas minimum, dan label Stok Menipis (REQ-30, REQ-35). Pencarian dipindah ke header, tombol tambah dan ubah berupa tombol pil, serta format waktu singkat agar kolom tetap rapi.
+- **Tampilan Permintaan Darah** (`bd2574e`–`9bff904`): Pencarian di header, tombol pil Buat Permintaan dan Ubah Data, jumlah kantong diatur dengan tombol − dan + (minimal 1), serta konfirmasi persetujuan berupa lembar dari bawah yang menampilkan jumlah diminta, stok tersedia, jumlah disalurkan, dan sisa stok setelah disetujui.
+- **Tampilan Jadwal Donor** (`3661412`, `5c078c0`): Pencarian di header, daftar dikelompokkan menjadi jadwal kegiatan dan jadwal pribadi, serta tombol pil tambah dan ubah.
+- **Tampilan Riwayat Donor** (`329f2c1`–`3a27aa5`): Pencarian di header, tombol pil tambah dan ubah, serta jumlah kantong dengan tombol − dan + yang hanya aktif untuk hasil Berhasil (selain Berhasil otomatis 0).
+- **Tampilan Data Pendonor, Dokumen, dan Profil** (`6d24d6e`–`f5adb2e`): Pencarian pendonor di header dengan filter tetap di bawahnya, tombol pil tambah dan ubah, tombol pil Tambah Dokumen, serta kepala profil di dalam header merah.
+- **Pembersihan Komponen** (`d8a99e4`): Penghapusan header lengkung, pemisah, dan fungsi warna status lama yang tidak dipakai lagi setelah desain baru.
+- **Perbaikan Dashboard Stok** (`5c7f501`): Kartu Dashboard Admin tidak lagi menulis "aman" saat belum ada data stok atau ada golongan yang belum tercatat. Bug ini ditemukan saat uji alur akhir.
+- **Uji Alur Akhir Tiga Peran** (`-`): Pengujian dari database kosong dalam 10 fase (register dan login, verifikasi pendonor, stok, profil, permintaan, verifikasi permintaan, permintaan aktif dan jadwal, riwayat dan jeda 60 hari, dokumen, serta hapus data). Hasil yang dipastikan: persetujuan sesuai stok (5 diminta dengan stok 2 menghasilkan 2 disalurkan dan stok 0), persetujuan tidak dapat dilakukan saat stok 0, riwayat ditolak jika stok golongan belum tersedia (REQ-79), Pendonor tidak melihat jadwal kegiatan yang dibatalkan (REQ-66), riwayat dan jadwal pribadi ditolak selama masa jeda, dokumen terpisah per akun, dan pendonor yang masih memiliki riwayat tidak dapat dihapus.
+
 ## 14. Rencana Pengerjaan
 
 Target: minimal 30 commit, dikerjakan bertahap. Pekerjaan backend ada di repositori [0171_API_Hemora](https://github.com/irfanalarib/0171_API_Hemora).
@@ -329,9 +346,10 @@ Keterangan: ⏳ Belum selesai · ✅ Selesai
 | 15 | Lihat dan cari permintaan aktif dan stok darah | 2 | 6 | ✅ |
 | 16 | File storage lokal (simpan dan buka file) | 2 | 6 | ✅ |
 | 17 | Validasi input, penanganan error, dan penyempurnaan UI | 2 | 7 | ✅ |
-| 18 | Pengujian dan perbaikan bug | 2 | 7 | ⏳ (uji per fitur selesai, uji alur akhir tiga peran di Minggu 7) |
-| 19 | README final: status fitur dan cara menjalankan | 1 | 7 | ⏳ |
+| 18 | Pengujian dan perbaikan bug | 2 | 7 | ✅ (uji per fitur di Minggu 6–7, uji alur akhir tiga peran di Minggu 8) |
+| 19 | README final: status fitur dan cara menjalankan | 1 | 7 | ✅ (diperbarui di Minggu 8) |
 | 20 | Struktur package per fitur | 6 | 7 | ✅ |
+| 21 | Penerapan desain baru seluruh halaman | 30 | 8 | ✅ |
 
 **Jadwal minggu:**
 
@@ -341,4 +359,5 @@ Keterangan: ⏳ Belum selesai · ✅ Selesai
 | 4 | 7 – 13 Desember 2026 |
 | 5 | 14 – 20 Desember 2026 |
 | 6 | 21 – 27 Desember 2026 |
-| 7 | 28 – 29 Desember 2026 (batas pengumpulan) |
+| 7 | 28 – 29 Desember 2026 |
+| 8 | 30 Desember 2026 |
