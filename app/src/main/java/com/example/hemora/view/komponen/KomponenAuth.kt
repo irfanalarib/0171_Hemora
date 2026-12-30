@@ -1,6 +1,7 @@
 package com.example.hemora.view.komponen
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -40,6 +42,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
@@ -98,6 +101,66 @@ fun HeaderLengkung(
                     contentDescription = stringResource(R.string.back),
                     tint = MaterialTheme.colorScheme.onPrimary
                 )
+            }
+        }
+    }
+}
+
+// # TAMBAHAN (UI): header merah bersudut bawah membulat untuk Login dan Register: tombol kembali, logo, judul, subjudul;
+// # ruang bawah disisakan agar kartu form bisa menumpang di atasnya
+@Composable
+fun HeaderAuth(
+    judul: String,
+    subjudul: String,
+    modifier: Modifier = Modifier,
+    navigateUp: (() -> Unit)? = null
+) {
+    val sudut = dimensionResource(R.dimen.sudut_header_besar)
+    val putih = MaterialTheme.colorScheme.onPrimary
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                color = MaterialTheme.colorScheme.primary,
+                shape = RoundedCornerShape(bottomStart = sudut, bottomEnd = sudut)
+            )
+            .statusBarsPadding()
+            .padding(
+                start = dimensionResource(R.dimen.padding_large),
+                end = dimensionResource(R.dimen.padding_large),
+                top = dimensionResource(R.dimen.padding_small),
+                bottom = dimensionResource(R.dimen.tumpang_header) + dimensionResource(R.dimen.padding_large)
+            ),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+    ) {
+        navigateUp?.let {
+            IconButton(
+                onClick = it,
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = putih.copy(alpha = 0.18f),
+                    contentColor = putih
+                )
+            ) {
+                Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+            }
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+        ) {
+            Image(
+                painter = painterResource(R.drawable.logo_hemora_putih),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.size(dimensionResource(R.dimen.logo_beranda))
+            )
+            Column {
+                Text(
+                    text = judul,
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = putih
+                )
+                Text(text = subjudul, style = MaterialTheme.typography.bodyMedium, color = putih)
             }
         }
     }
