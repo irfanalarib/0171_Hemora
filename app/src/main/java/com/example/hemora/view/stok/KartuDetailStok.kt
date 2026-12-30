@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.stok
+package com.example.hemora.view.stok
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,12 +25,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.example.hemora.R
 import com.example.hemora.modeldata.StokData
+import com.example.hemora.ui.theme.KuningMuda
+import com.example.hemora.ui.theme.KuningTua
 import com.example.hemora.util.formatWaktu
 import com.example.hemora.view.komponen.BarisDetailIkon
 import com.example.hemora.view.komponen.PilStatus
 import com.example.hemora.view.komponen.TetesGolongan
 
-// # Rincian stok; TAMBAHAN (REQ-35, REQ-37): pil menipis dan waktu diperbarui; TAMBAHAN (UI): kepala bertetes dan baris berikon
+// # Rincian stok; TAMBAHAN (REQ-35, REQ-37): pil menipis dan waktu diperbarui; TAMBAHAN (UI): kepala bertetes, baris berikon, kartu membulat
 @Composable
 fun DetailDataStok(
     stok: StokData,
@@ -43,7 +45,7 @@ fun DetailDataStok(
         // # Kepala: tetes golongan dan label menipis
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                 contentColor = MaterialTheme.colorScheme.onSurface
@@ -72,8 +74,8 @@ fun DetailDataStok(
                 if (stok.stokMenipis) {
                     PilStatus(
                         teks = stringResource(R.string.label_stok_menipis),
-                        latar = MaterialTheme.colorScheme.errorContainer,
-                        isi = MaterialTheme.colorScheme.onErrorContainer,
+                        latar = KuningMuda,
+                        isi = KuningTua,
                         ikon = Icons.Filled.Warning
                     )
                 }
@@ -83,7 +85,7 @@ fun DetailDataStok(
         // # Rincian berikon
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
         ) {

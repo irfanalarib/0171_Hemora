@@ -3,15 +3,16 @@ package com.example.hemora.view.stok
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -30,12 +31,13 @@ import com.example.hemora.R
 import com.example.hemora.uicontroller.route.stok.DestinasiDetailStok
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.komponen.TombolPilBawah
 import com.example.hemora.viewmodel.stok.DetailStokViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.stok.StatusUiDetailStok
 import kotlinx.coroutines.launch
 
-// # Halaman detail stok dengan tombol ubah dan hapus
+// # Halaman detail stok dengan tombol ubah dan hapus; TAMBAHAN (UI): tombol pil Ubah Data di bawah layar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailStokScreen(
@@ -55,18 +57,14 @@ fun DetailStokScreen(
                 navigateUp = navigateBack
             )
         },
-        floatingActionButton = {
+        bottomBar = {
+            // # TAMBAHAN (UI): tombol pil Ubah Data di bawah layar menggantikan FAB (REQ-32)
             val status = viewModel.statusUiDetailStok
-            FloatingActionButton(
-                onClick = {
-                    if (status is StatusUiDetailStok.Success) navigateToEdit(status.stok.id)
-                },
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = stringResource(R.string.update)
+            if (status is StatusUiDetailStok.Success) {
+                TombolPilBawah(
+                    teks = stringResource(R.string.update),
+                    ikon = Icons.Default.Edit,
+                    onClick = { navigateToEdit(status.stok.id) }
                 )
             }
         }
@@ -119,8 +117,11 @@ private fun BodyDetailStok(
                 }
                 OutlinedButton(
                     onClick = { konfirmasiHapus = true },
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = CircleShape,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(dimensionResource(R.dimen.tinggi_tombol_pil))
                 ) {
                     Text(stringResource(R.string.delete))
                 }

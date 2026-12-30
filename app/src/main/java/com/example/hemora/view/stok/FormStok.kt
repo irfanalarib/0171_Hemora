@@ -1,10 +1,13 @@
-﻿package com.example.hemora.view.stok
+package com.example.hemora.view.stok
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,7 +24,7 @@ import com.example.hemora.viewmodel.stok.DetailStok
 import com.example.hemora.viewmodel.stok.MAKS_DIGIT_STOK
 import com.example.hemora.viewmodel.stok.UIStateStok
 
-// # Body form tambah dan ubah stok; TAMBAHAN (REQ-29, NFR): menampilkan pesanError; TAMBAHAN (UI): tombol membulat
+// # Body form tambah dan ubah stok; TAMBAHAN (REQ-29, NFR): menampilkan pesanError; TAMBAHAN (UI): kartu form dan tombol membulat
 @Composable
 fun EntryStokBody(
     uiStateStok: UIStateStok,
@@ -34,12 +37,22 @@ fun EntryStokBody(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large)),
         modifier = modifier.padding(dimensionResource(R.dimen.padding_medium))
     ) {
-        FormStok(
-            detailStok = uiStateStok.detailStok,
-            onValueChange = onStokValueChange,
-            golonganBisaDiubah = golonganBisaDiubah,
-            modifier = Modifier.fillMaxWidth()
-        )
+        // # TAMBAHAN (UI): form di dalam kartu putih membulat
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
+        ) {
+            FormStok(
+                detailStok = uiStateStok.detailStok,
+                onValueChange = onStokValueChange,
+                golonganBisaDiubah = golonganBisaDiubah,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_medium))
+            )
+        }
         uiStateStok.pesanError?.let { idPesan ->
             Text(
                 text = stringResource(idPesan),
