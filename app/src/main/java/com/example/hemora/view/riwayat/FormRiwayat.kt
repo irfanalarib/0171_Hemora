@@ -1,13 +1,14 @@
-﻿package com.example.hemora.view.riwayat
+package com.example.hemora.view.riwayat
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -15,21 +16,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import com.example.hemora.R
 import com.example.hemora.modeldata.JadwalData
 import com.example.hemora.modeldata.PendonorData
 import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.util.formatTanggal
-import com.example.hemora.util.hanyaAngka
 import com.example.hemora.view.komponen.DropdownPilihan
 import com.example.hemora.view.komponen.KolomTanggal
+import com.example.hemora.view.komponen.PengaturJumlah
 import com.example.hemora.view.komponen.PilihanGolongan
 import com.example.hemora.view.komponen.TombolAuth
-import com.example.hemora.view.komponen.bentukField
 import com.example.hemora.view.komponen.labelJenisJadwal
 import com.example.hemora.viewmodel.riwayat.DetailRiwayat
-import com.example.hemora.viewmodel.stok.MAKS_DIGIT_STOK
 import com.example.hemora.viewmodel.riwayat.StatusHasil
 import com.example.hemora.viewmodel.riwayat.UIStateRiwayat
 import com.example.hemora.viewmodel.riwayat.errorTanggalDonor
@@ -38,7 +36,10 @@ import com.example.hemora.viewmodel.riwayat.opsiJadwalRiwayat
 import com.example.hemora.viewmodel.riwayat.opsiPermintaanRiwayat
 import java.time.LocalDate
 
-// # Body form tambah dan ubah riwayat; TAMBAHAN (NFR Safety): pesan server dan indikator loading; TAMBAHAN (UI): tombol membulat
+// # Jumlah kantong terkecil untuk hasil Berhasil (sama dengan jumlahKantongValid)
+private const val MIN_KANTONG_BERHASIL = 1
+
+// # Body form tambah dan ubah riwayat; TAMBAHAN (NFR Safety): pesan server dan indikator loading; TAMBAHAN (UI): kartu form dan tombol membulat
 @Composable
 fun EntryRiwayatBody(
     uiStateRiwayat: UIStateRiwayat,
@@ -55,16 +56,26 @@ fun EntryRiwayatBody(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large)),
         modifier = modifier.padding(dimensionResource(R.dimen.padding_medium))
     ) {
-        FormRiwayat(
-            detailRiwayat = uiStateRiwayat.detailRiwayat,
-            daftarPendonor = daftarPendonor,
-            daftarJadwal = daftarJadwal,
-            daftarPermintaan = daftarPermintaan,
-            pendonorBisaDipilih = pendonorBisaDipilih,
-            onValueChange = onRiwayatValueChange,
-            onPilihPendonor = onPilihPendonor,
-            modifier = Modifier.fillMaxWidth()
-        )
+        // # TAMBAHAN (UI): form di dalam kartu putih membulat
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
+        ) {
+            FormRiwayat(
+                detailRiwayat = uiStateRiwayat.detailRiwayat,
+                daftarPendonor = daftarPendonor,
+                daftarJadwal = daftarJadwal,
+                daftarPermintaan = daftarPermintaan,
+                pendonorBisaDipilih = pendonorBisaDipilih,
+                onValueChange = onRiwayatValueChange,
+                onPilihPendonor = onPilihPendonor,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_medium))
+            )
+        }
         val pesan = uiStateRiwayat.pesanServer ?: uiStateRiwayat.pesanError?.let { stringResource(it) }
         pesan?.let {
             Text(text = it, color = MaterialTheme.colorScheme.error)
@@ -81,7 +92,7 @@ fun EntryRiwayatBody(
     }
 }
 
-// # Form riwayat: pendonor, status hasil, jadwal, dan permintaan memakai dropdown; tanggal memakai DatePicker (UC-17); TAMBAHAN (UI): chip golongan
+// # Form riwayat: pendonor, status hasil, jadwal, dan permintaan memakai dropdown; tanggal memakai DatePicker (UC-17); TAMBAHAN (UI): chip golongan dan tombol − / + jumlah kantong
 @Composable
 fun FormRiwayat(
     detailRiwayat: DetailRiwayat,
@@ -167,22 +178,25 @@ fun FormRiwayat(
             modifier = Modifier.fillMaxWidth()
         )
 
-        OutlinedTextField(
-            value = detailRiwayat.jumlahKantong,
-            onValueChange = {
-                onValueChange(detailRiwayat.copy(jumlahKantong = it.hanyaAngka(MAKS_DIGIT_STOK)))
-            },
-            label = { Text(stringResource(R.string.jumlah_kantong)) },
+        // # TAMBAHAN (UI): jumlah kantong dengan tombol − dan +; aktif hanya untuk hasil Berhasil (minimal 1),
+        // # selain Berhasil tetap 0 dan tidak dapat diubah
+        PengaturJumlah(
+            nilai = detailRiwayat.jumlahKantong,
+            onNilaiBerubah = { onValueChange(detailRiwayat.copy(jumlahKantong = it)) },
+            label = stringResource(R.string.jumlah_kantong),
+            keterangan = stringResource(
+                if (berhasil) R.string.keterangan_kantong_berhasil else R.string.keterangan_kantong_tidak_berhasil
+            ),
             enabled = berhasil,
-            isError = errorJumlah,
-            supportingText = {
-                if (errorJumlah) Text(stringResource(R.string.error_kantong_berhasil))
-            },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            singleLine = true,
-            shape = bentukField(),
-            modifier = Modifier.fillMaxWidth()
+            minimal = if (berhasil) MIN_KANTONG_BERHASIL else 0
         )
+        if (errorJumlah) {
+            Text(
+                text = stringResource(R.string.error_kantong_berhasil),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
 
         // # Tanggal sesudah hari ini tidak dapat dipilih (validasi tetap di ViewModel dan API)
         KolomTanggal(
