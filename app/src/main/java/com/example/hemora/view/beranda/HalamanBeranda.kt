@@ -65,6 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
+import com.example.hemora.modeldata.DataGolonganDarah
 import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.modeldata.ProfilData
 import com.example.hemora.modeldata.StokData
@@ -157,7 +158,7 @@ fun BerandaScreen(
                     SessionManager.PERAN_PEMOHON -> if (statusUi.stok.isNotEmpty()) {
                         KartuStokTerkini(daftarStok = statusUi.stok, onClick = navigateToStok)
                     }
-                    else -> KartuPeringatanStok(stokMenipis = statusUi.stokMenipis)
+                    else -> KartuPeringatanStok(daftarStok = statusUi.stok, stokMenipis = statusUi.stokMenipis)
                 }
             }
         }
@@ -701,16 +702,31 @@ private fun KartuSlogan(modifier: Modifier = Modifier) {
     }
 }
 
-// # TAMBAHAN (REQ-36): kartu peringatan stok di header Dashboard Admin; kuning jika ada yang menipis, hijau jika aman
+// # TAMBAHAN (REQ-36): kartu peringatan stok di header Dashboard Admin; kuning jika ada yang menipis, hijau jika aman;
+// # TAMBAHAN (UI): kuning juga jika belum ada data stok atau ada golongan yang belum tercatat, agar tidak tertulis "aman"
 @Composable
-private fun KartuPeringatanStok(stokMenipis: List<StokData>, modifier: Modifier = Modifier) {
-    val adaMenipis = stokMenipis.isNotEmpty()
-    val isi: Color = if (adaMenipis) KuningTua else HijauTua
+private fun KartuPeringatanStok(
+    daftarStok: List<StokData>,
+    stokMenipis: List<StokData>,
+    modifier: Modifier = Modifier
+) {
+    val semuaGolongan = DataGolonganDarah.daftarGolongan.map { stringResource(it) }
+    val tercatat = daftarStok.map { it.golonganDarah }.toSet()
+    val belumTercatat = semuaGolongan.filterNot { it in tercatat }
+    val stokKosong = daftarStok.isEmpty()
+    val adaMasalah = stokKosong || stokMenipis.isNotEmpty() || belumTercatat.isNotEmpty()
+    val judulRes = when {
+        stokKosong -> R.string.stok_belum_ada
+        stokMenipis.isNotEmpty() -> R.string.label_stok_menipis
+        belumTercatat.isNotEmpty() -> R.string.stok_belum_lengkap
+        else -> R.string.stok_aman
+    }
+    val isi: Color = if (adaMasalah) KuningTua else HijauTua
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
         colors = CardDefaults.cardColors(
-            containerColor = if (adaMenipis) KuningMuda else HijauMuda,
+            containerColor = if (adaMasalah) KuningMuda else HijauMuda,
             contentColor = isi
         )
     ) {
@@ -729,12 +745,12 @@ private fun KartuPeringatanStok(stokMenipis: List<StokData>, modifier: Modifier 
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = if (adaMenipis) Icons.Filled.Warning else Icons.Filled.CheckCircle,
+                        imageVector = if (adaMasalah) Icons.Filled.Warning else Icons.Filled.CheckCircle,
                         contentDescription = null
                     )
                 }
                 Text(
-                    text = stringResource(if (adaMenipis) R.string.label_stok_menipis else R.string.stok_aman),
+                    text = stringResource(judulRes),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
@@ -742,6 +758,14 @@ private fun KartuPeringatanStok(stokMenipis: List<StokData>, modifier: Modifier 
             stokMenipis.forEach { stok ->
                 Text(
                     text = stringResource(R.string.peringatan_stok_menipis, stok.golonganDarah, stok.jumlahKantong),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            if (stokKosong) {
+                Text(text = stringResource(R.string.info_tambah_stok), style = MaterialTheme.typography.bodyMedium)
+            } else if (belumTercatat.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.info_golongan_belum_tercatat, belumTercatat.joinToString(", ")),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }

@@ -86,9 +86,11 @@ class BerandaViewModel(
     private suspend fun muatDashboardAdmin(): StatusUiBeranda {
         val response = repositoryStok.getStok(null)
         return when {
-            response.isSuccessful -> StatusUiBeranda.Success(
-                stokMenipis = response.body()?.data.orEmpty().filter { it.stokMenipis }
-            )
+            response.isSuccessful -> {
+                // # TAMBAHAN (UI): daftar stok ikut dikirim agar Dashboard dapat membedakan "belum ada stok" dan "aman"
+                val stok = response.body()?.data.orEmpty()
+                StatusUiBeranda.Success(stok = stok, stokMenipis = stok.filter { it.stokMenipis })
+            }
             response.code() == HttpURLConnection.HTTP_UNAUTHORIZED -> {
                 sessionManager.clearSession()
                 StatusUiBeranda.Unauthorized

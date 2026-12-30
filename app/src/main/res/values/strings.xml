@@ -317,4 +317,9 @@
     <!-- # TAMBAHAN (UI): form riwayat desain baru -->
     <string name="keterangan_kantong_berhasil">Minimal 1 kantong untuk hasil Berhasil</string>
     <string name="keterangan_kantong_tidak_berhasil">Otomatis 0 jika hasil bukan Berhasil</string>
+    <!-- # TAMBAHAN (UI): status stok di Dashboard Admin -->
+    <string name="stok_belum_ada">Belum ada data stok darah</string>
+    <string name="stok_belum_lengkap">Stok belum tercatat untuk semua golongan</string>
+    <string name="info_tambah_stok">Tambahkan stok lewat menu Kelola Stok.</string>
+    <string name="info_golongan_belum_tercatat">Golongan belum tercatat: %1$s</string>
 </resources>
