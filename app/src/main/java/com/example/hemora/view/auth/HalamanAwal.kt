@@ -1,7 +1,9 @@
-﻿package com.example.hemora.view.auth
+package com.example.hemora.view.auth
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +26,7 @@ import com.example.hemora.R
 import com.example.hemora.view.komponen.TombolAuth
 import com.example.hemora.view.komponen.TombolGarisTepi
 
-// # TAMBAHAN (UI): layar awal merah penuh untuk pengguna yang belum login, berisi tombol Masuk dan Daftar
+// # TAMBAHAN (UI): layar awal merah penuh untuk pengguna yang belum login, berisi logo, tombol Masuk, dan tombol Daftar
 @Composable
 fun AwalScreen(
     navigateToLogin: () -> Unit,
@@ -40,12 +43,24 @@ fun AwalScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.weight(1f))
-        // # Logo putih, nama aplikasi, dan slogan
-        Image(
-            painter = painterResource(R.drawable.logo_hemora_putih),
-            contentDescription = stringResource(R.string.app_name),
-            modifier = Modifier.size(dimensionResource(R.dimen.logo_awal))
-        )
+        // # Logo putih, nama aplikasi, dan slogan; TAMBAHAN (UI): dua lingkaran garis tipis di belakang logo
+        Box(contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier
+                    .size(dimensionResource(R.dimen.lingkaran_awal_besar))
+                    .border(dimensionResource(R.dimen.garis_tipis), putih.copy(alpha = 0.18f), CircleShape)
+            )
+            Box(
+                modifier = Modifier
+                    .size(dimensionResource(R.dimen.lingkaran_awal_kecil))
+                    .border(dimensionResource(R.dimen.garis_tipis), putih.copy(alpha = 0.24f), CircleShape)
+            )
+            Image(
+                painter = painterResource(R.drawable.logo_hemora_putih),
+                contentDescription = stringResource(R.string.app_name),
+                modifier = Modifier.size(dimensionResource(R.dimen.logo_awal))
+            )
+        }
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_medium)))
         Text(
             text = stringResource(R.string.nama_header),
