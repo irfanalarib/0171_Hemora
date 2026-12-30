@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.dokumen
+package com.example.hemora.view.dokumen
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -19,7 +19,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -40,11 +39,12 @@ import com.example.hemora.repositori.PenyimpananDokumen
 import com.example.hemora.uicontroller.route.dokumen.DestinasiDokumen
 import com.example.hemora.view.permintaan.DialogKonfirmasiPermintaan
 import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.komponen.TombolPilBawah
 import com.example.hemora.viewmodel.dokumen.DokumenViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import java.io.File
 
-// # Halaman dokumen lokal Pendonor: tambah, buka, dan hapus (UC-11); TAMBAHAN (UI): kotak info dan kartu putih
+// # Halaman dokumen lokal Pendonor: tambah, buka, dan hapus (UC-11); TAMBAHAN (UI): kotak info, kartu putih, dan tombol pil Tambah Dokumen
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DokumenScreen(
@@ -66,17 +66,13 @@ fun DokumenScreen(
                 navigateUp = navigateBack
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { pilihDokumen.launch(PenyimpananDokumen.TIPE_DIIZINKAN) },
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.btn_tambah_dokumen)
-                )
-            }
+        bottomBar = {
+            // # TAMBAHAN (UI): tombol pil Tambah Dokumen menggantikan FAB (UC-11)
+            TombolPilBawah(
+                teks = stringResource(R.string.btn_tambah_dokumen),
+                ikon = Icons.Default.Add,
+                onClick = { pilihDokumen.launch(PenyimpananDokumen.TIPE_DIIZINKAN) }
+            )
         }
     ) { innerPadding ->
         Column(
@@ -89,7 +85,7 @@ fun DokumenScreen(
             // # Kotak info: dokumen hanya disimpan di perangkat
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+                shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                     contentColor = MaterialTheme.colorScheme.onSurface

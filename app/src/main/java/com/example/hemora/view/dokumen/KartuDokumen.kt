@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.dokumen
+package com.example.hemora.view.dokumen
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -84,7 +84,7 @@ fun ItemDokumen(
     Card(
         onClick = onBuka,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
     ) {
