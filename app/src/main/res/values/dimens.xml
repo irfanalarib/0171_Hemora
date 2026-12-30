@@ -51,4 +51,10 @@
     <dimen name="ikon_tombol_pil">40dp</dimen>
     <dimen name="tinggi_menu_pil">60dp</dimen>
     <dimen name="tombol_jumlah">44dp</dimen>
+    <!-- # TAMBAHAN (UI): header Login/Register dan lingkaran layar awal -->
+    <dimen name="tumpang_header">48dp</dimen>
+    <dimen name="sudut_header_besar">36dp</dimen>
+    <dimen name="garis_tipis">1dp</dimen>
+    <dimen name="lingkaran_awal_besar">320dp</dimen>
+    <dimen name="lingkaran_awal_kecil">250dp</dimen>
 </resources>

@@ -279,4 +279,6 @@
     <!-- # TAMBAHAN (UI): pengatur jumlah kantong -->
     <string name="kurangi_jumlah">Kurangi jumlah</string>
     <string name="tambah_jumlah">Tambah jumlah</string>
+    <!-- # TAMBAHAN (UI): subjudul header Register -->
+    <string name="subjudul_daftar">Pilih jenis akun, lalu lengkapi data diri</string>
 </resources>
