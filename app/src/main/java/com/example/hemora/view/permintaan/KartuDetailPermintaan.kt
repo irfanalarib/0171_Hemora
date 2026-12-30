@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.permintaan
+package com.example.hemora.view.permintaan
 
 import android.graphics.BitmapFactory
 import androidx.annotation.StringRes
@@ -68,7 +68,7 @@ fun DetailDataPermintaan(
         // # Kotak status: pil berwarna, keterangan hanya untuk Pemohon
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                 contentColor = MaterialTheme.colorScheme.onSurface
@@ -99,7 +99,7 @@ fun DetailDataPermintaan(
         // # Rincian berikon
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
         ) {

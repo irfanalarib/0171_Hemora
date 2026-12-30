@@ -1,9 +1,15 @@
-﻿package com.example.hemora.view.permintaan
+package com.example.hemora.view.permintaan
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -11,12 +17,12 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,12 +32,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
 import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.uicontroller.route.permintaan.DestinasiDetailPermintaan
+import com.example.hemora.ui.theme.KuningTua
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.komponen.KotakRingkasan
+import com.example.hemora.view.komponen.TombolPilBawah
 import com.example.hemora.viewmodel.permintaan.DetailPermintaanViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.permintaan.StatusPermintaan
@@ -41,7 +51,8 @@ import kotlinx.coroutines.launch
 // # Aksi yang menunggu konfirmasi di halaman detail
 private enum class AksiPermintaan { HAPUS, SETUJUI, TOLAK, TERPENUHI }
 
-// # Halaman detail permintaan; untukAdmin menampilkan data Pemohon dan aksi verifikasi (UC-09, UC-15)
+// # Halaman detail permintaan; untukAdmin menampilkan data Pemohon dan aksi verifikasi (UC-09, UC-15);
+// # TAMBAHAN (UI): tombol pil Ubah Data di bawah layar dan lembar konfirmasi Setujui
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailPermintaanScreen(
@@ -63,21 +74,17 @@ fun DetailPermintaanScreen(
                 navigateUp = navigateBack
             )
         },
-        floatingActionButton = {
+        bottomBar = {
+            // # TAMBAHAN (UI): tombol pil Ubah Data menggantikan FAB; hanya Pemohon dan status Menunggu (REQ-43)
             if (!untukAdmin &&
                 status is StatusUiDetailPermintaan.Success &&
                 status.permintaan.statusPermintaan == StatusPermintaan.MENUNGGU
             ) {
-                FloatingActionButton(
-                    onClick = { navigateToEdit(status.permintaan.id) },
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = stringResource(R.string.update)
-                    )
-                }
+                TombolPilBawah(
+                    teks = stringResource(R.string.update),
+                    ikon = Icons.Default.Edit,
+                    onClick = { navigateToEdit(status.permintaan.id) }
+                )
             }
         }
     ) { innerPadding ->
@@ -151,7 +158,7 @@ private fun BodyDetailPermintaan(
                 } else {
                     OutlinedButton(
                         onClick = onBukaSurat,
-                        shape = MaterialTheme.shapes.small,
+                        shape = CircleShape,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(stringResource(R.string.buka_surat))
@@ -162,7 +169,7 @@ private fun BodyDetailPermintaan(
                 } else if (permintaan.statusPermintaan == StatusPermintaan.MENUNGGU) {
                     OutlinedButton(
                         onClick = { aksiDialog = AksiPermintaan.HAPUS },
-                        shape = MaterialTheme.shapes.small,
+                        shape = CircleShape,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(stringResource(R.string.delete))
@@ -174,19 +181,32 @@ private fun BodyDetailPermintaan(
                     )
                 }
                 aksiDialog?.let { aksi ->
-                    DialogKonfirmasiPermintaan(
-                        pesan = pesanAksi(aksi, permintaan),
-                        onConfirm = {
-                            aksiDialog = null
-                            when (aksi) {
-                                AksiPermintaan.HAPUS -> onDelete()
-                                AksiPermintaan.SETUJUI -> onSetujui()
-                                AksiPermintaan.TOLAK -> onTolak()
-                                AksiPermintaan.TERPENUHI -> onTerpenuhi()
-                            }
-                        },
-                        onCancel = { aksiDialog = null }
-                    )
+                    val tutup = { aksiDialog = null }
+                    if (aksi == AksiPermintaan.SETUJUI) {
+                        // # TAMBAHAN (UI): konfirmasi setujui berupa lembar dari bawah berisi ringkasan stok (REQ-50, REQ-52)
+                        LembarSetujui(
+                            permintaan = permintaan,
+                            onConfirm = {
+                                tutup()
+                                onSetujui()
+                            },
+                            onCancel = tutup
+                        )
+                    } else {
+                        DialogKonfirmasiPermintaan(
+                            pesan = pesanAksi(aksi),
+                            onConfirm = {
+                                tutup()
+                                when (aksi) {
+                                    AksiPermintaan.HAPUS -> onDelete()
+                                    AksiPermintaan.TOLAK -> onTolak()
+                                    AksiPermintaan.TERPENUHI -> onTerpenuhi()
+                                    AksiPermintaan.SETUJUI -> onSetujui()
+                                }
+                            },
+                            onCancel = tutup
+                        )
+                    }
                 }
             }
             is StatusUiDetailPermintaan.Error -> ErrorScreen(retryAction = retryAction)
@@ -212,14 +232,14 @@ private fun AksiAdmin(
             Button(
                 onClick = { onPilihAksi(AksiPermintaan.SETUJUI) },
                 enabled = !stokKosong,
-                shape = MaterialTheme.shapes.small,
+                shape = CircleShape,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.btn_setujui))
             }
             OutlinedButton(
                 onClick = { onPilihAksi(AksiPermintaan.TOLAK) },
-                shape = MaterialTheme.shapes.small,
+                shape = CircleShape,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.btn_tolak))
@@ -227,14 +247,14 @@ private fun AksiAdmin(
         }
         StatusPermintaan.DISETUJUI -> Button(
             onClick = { onPilihAksi(AksiPermintaan.TERPENUHI) },
-            shape = MaterialTheme.shapes.small,
+            shape = CircleShape,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.btn_terpenuhi))
         }
         StatusPermintaan.DITOLAK -> OutlinedButton(
             onClick = { onPilihAksi(AksiPermintaan.HAPUS) },
-            shape = MaterialTheme.shapes.small,
+            shape = CircleShape,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.delete))
@@ -242,19 +262,109 @@ private fun AksiAdmin(
     }
 }
 
-// # Teks dialog konfirmasi; setujui menampilkan jumlah diminta dan disalurkan = min(diminta, stok)
+// # Teks dialog konfirmasi hapus, tolak, dan terpenuhi
 @Composable
-private fun pesanAksi(aksi: AksiPermintaan, permintaan: PermintaanData): String = when (aksi) {
-    AksiPermintaan.HAPUS -> stringResource(R.string.tanya)
+private fun pesanAksi(aksi: AksiPermintaan): String = when (aksi) {
     AksiPermintaan.TOLAK -> stringResource(R.string.tanya_tolak)
     AksiPermintaan.TERPENUHI -> stringResource(R.string.tanya_terpenuhi)
-    AksiPermintaan.SETUJUI -> {
-        val disalurkan = minOf(permintaan.jumlahKantong, permintaan.stokTersedia)
-        val isi = stringResource(R.string.dialog_setujui_isi, permintaan.jumlahKantong, disalurkan)
-        if (disalurkan < permintaan.jumlahKantong) {
-            "$isi\n${stringResource(R.string.keterangan_sesuai_stok)}"
-        } else {
-            isi
+    else -> stringResource(R.string.tanya)
+}
+
+// # TAMBAHAN (UI): lembar konfirmasi setujui; disalurkan = min(diminta, stok) dan sisa stok setelah disetujui
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LembarSetujui(
+    permintaan: PermintaanData,
+    onConfirm: () -> Unit,
+    onCancel: () -> Unit
+) {
+    val disalurkan = minOf(permintaan.jumlahKantong, permintaan.stokTersedia)
+    val sisaStok = permintaan.stokTersedia - disalurkan
+    ModalBottomSheet(
+        onDismissRequest = onCancel,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surface
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(
+                    start = dimensionResource(R.dimen.padding_medium),
+                    end = dimensionResource(R.dimen.padding_medium),
+                    bottom = dimensionResource(R.dimen.padding_medium)
+                ),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
+        ) {
+            Text(
+                text = stringResource(R.string.judul_setujui),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+            ) {
+                KotakRingkasan(
+                    nilai = permintaan.jumlahKantong.toString(),
+                    label = stringResource(R.string.label_diminta),
+                    warnaLatar = MaterialTheme.colorScheme.background,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                )
+                KotakRingkasan(
+                    nilai = permintaan.stokTersedia.toString(),
+                    label = stringResource(R.string.label_stok_tersedia_singkat),
+                    warnaLatar = MaterialTheme.colorScheme.background,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                )
+                KotakRingkasan(
+                    nilai = disalurkan.toString(),
+                    label = stringResource(R.string.label_disalurkan),
+                    warnaNilai = MaterialTheme.colorScheme.primary,
+                    warnaLatar = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                )
+            }
+            if (disalurkan < permintaan.jumlahKantong) {
+                Text(
+                    text = stringResource(R.string.keterangan_sesuai_stok),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = KuningTua
+                )
+            }
+            Text(
+                text = stringResource(R.string.info_stok_akan_menjadi, permintaan.golonganDarah, sisaStok),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
+                OutlinedButton(
+                    onClick = onCancel,
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(dimensionResource(R.dimen.tinggi_tombol_pil))
+                ) {
+                    Text(stringResource(R.string.batal))
+                }
+                Button(
+                    onClick = onConfirm,
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(dimensionResource(R.dimen.tinggi_tombol_pil))
+                ) {
+                    Text(text = stringResource(R.string.btn_setujui), fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }
