@@ -1,21 +1,13 @@
-﻿package com.example.hemora.view.permintaan
+package com.example.hemora.view.permintaan
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,12 +23,15 @@ import com.example.hemora.modeldata.PermintaanData
 import com.example.hemora.uicontroller.route.permintaan.DestinasiPermintaanSaya
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.komponen.KotakCari
 import com.example.hemora.view.komponen.LoadingScreen
+import com.example.hemora.view.komponen.TombolPilBawah
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.permintaan.PermintaanViewModel
 import com.example.hemora.viewmodel.permintaan.StatusUiPermintaan
 
-// # Halaman daftar dan pencarian permintaan; TAMBAHAN (REQ-42, REQ-46): untukAdmin membedakan Admin dan Pemohon
+// # Halaman daftar dan pencarian permintaan; TAMBAHAN (REQ-42, REQ-46): untukAdmin membedakan Admin dan Pemohon;
+// # TAMBAHAN (UI): kotak pencarian di dalam header merah dan tombol pil Buat Permintaan di bawah layar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PermintaanScreen(
@@ -66,59 +61,36 @@ fun PermintaanScreen(
             HemoraTopAppBar(
                 title = stringResource(judul),
                 canNavigateBack = true,
-                navigateUp = navigateBack
-            )
-        },
-        floatingActionButton = {
-            if (!untukAdmin) {
-                FloatingActionButton(
-                    onClick = navigateToEntry,
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(R.string.title_entry_permintaan)
+                navigateUp = navigateBack,
+                kontenBawah = {
+                    KotakCari(
+                        nilai = viewModel.searchQuery,
+                        onNilaiBerubah = viewModel::updateSearchQuery,
+                        placeholderRes = R.string.search_permintaan
                     )
                 }
+            )
+        },
+        bottomBar = {
+            // # Tombol buat permintaan hanya untuk Pemohon (REQ-39)
+            if (!untukAdmin) {
+                TombolPilBawah(
+                    teks = stringResource(R.string.title_entry_permintaan),
+                    ikon = Icons.Default.Add,
+                    onClick = navigateToEntry
+                )
             }
         }
     ) { innerPadding ->
-        Column(
+        PermintaanBody(
+            statusUiPermintaan = viewModel.statusUiPermintaan,
+            tampilkanPemohon = untukAdmin,
+            onPermintaanClick = { navigateToDetail(it.id) },
+            retryAction = viewModel::loadPermintaan,
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-        ) {
-            OutlinedTextField(
-                value = viewModel.searchQuery,
-                onValueChange = viewModel::updateSearchQuery,
-                placeholder = { Text(stringResource(R.string.search_permintaan)) },
-                leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (viewModel.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.updateSearchQuery("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = stringResource(R.string.clear_search)
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimensionResource(R.dimen.padding_medium))
-                    .padding(top = dimensionResource(R.dimen.padding_small))
-            )
-            PermintaanBody(
-                statusUiPermintaan = viewModel.statusUiPermintaan,
-                tampilkanPemohon = untukAdmin,
-                onPermintaanClick = { navigateToDetail(it.id) },
-                retryAction = viewModel::loadPermintaan,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
+        )
     }
 }
 
