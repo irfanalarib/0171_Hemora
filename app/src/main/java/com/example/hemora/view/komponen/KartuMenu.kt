@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.komponen
+package com.example.hemora.view.komponen
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,10 +26,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.example.hemora.R
 
 // # Data satu kartu menu: teks, ikon, dan aksi saat diklik (null = fitur belum tersedia)
@@ -51,40 +55,38 @@ fun LingkaranIkon(ikon: ImageVector, modifier: Modifier = Modifier) {
     }
 }
 
-// # Satu kartu menu di Beranda; TAMBAHAN (UI): kartu putih tegak, ikon lingkaran di atas dan teks di bawah
+// # Satu kartu menu di Beranda; TAMBAHAN (UI): kartu putih berbentuk pil, ikon lingkaran di kiri dan teks di kanan
 @Composable
 fun KartuMenu(item: ItemMenu, modifier: Modifier = Modifier) {
     Card(
         onClick = { item.onClick?.invoke() },
         enabled = item.onClick != null, // # abu-abu jika fitur belum tersedia
-        modifier = modifier,
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        modifier = modifier.heightIn(min = dimensionResource(R.dimen.tinggi_menu_pil)),
+        shape = CircleShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
     ) {
-        Column(
+        Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(
-                    horizontal = dimensionResource(R.dimen.padding_small),
-                    vertical = dimensionResource(R.dimen.padding_medium)
-                ),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small), Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .padding(dimensionResource(R.dimen.padding_small)),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
         ) {
             LingkaranIkon(ikon = item.ikon)
             Text(
                 text = stringResource(item.labelRes),
                 style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
 }
 
-// # Menyusun kartu menu per baris (default 3 kolom); TAMBAHAN (UI): lebar kartu sama, baris yang belum penuh di tengah
+// # Menyusun kartu menu per baris (default 2 kolom); TAMBAHAN (UI): lebar kartu sama, baris yang belum penuh di tengah
 @Composable
-fun GridMenu(daftarMenu: List<ItemMenu>, modifier: Modifier = Modifier, kolom: Int = 3) {
+fun GridMenu(daftarMenu: List<ItemMenu>, modifier: Modifier = Modifier, kolom: Int = 2) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val jarak = dimensionResource(R.dimen.padding_small)
         // # Lebar satu kartu = (lebar tersedia - jarak antarkartu) dibagi jumlah kolom
@@ -107,6 +109,48 @@ fun GridMenu(daftarMenu: List<ItemMenu>, modifier: Modifier = Modifier, kolom: I
                     }
                 }
             }
+        }
+    }
+}
+
+// # TAMBAHAN (UI): kotak ringkasan putih berisi satu angka/teks besar dan keterangan di bawahnya
+@Composable
+fun KotakRingkasan(
+    nilai: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    warnaNilai: Color = MaterialTheme.colorScheme.onSurface,
+    warnaLatar: Color = MaterialTheme.colorScheme.surface
+) {
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
+        colors = CardDefaults.cardColors(containerColor = warnaLatar)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    vertical = dimensionResource(R.dimen.padding_medium),
+                    horizontal = dimensionResource(R.dimen.padding_small)
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
+        ) {
+            Text(
+                text = nilai,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Black,
+                color = warnaNilai,
+                maxLines = 1,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
