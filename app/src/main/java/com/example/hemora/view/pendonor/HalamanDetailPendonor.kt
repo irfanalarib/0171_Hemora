@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -12,8 +14,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -32,6 +32,7 @@ import com.example.hemora.R
 import com.example.hemora.uicontroller.route.pendonor.DestinasiDetailPendonor
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.komponen.TombolPilBawah
 import com.example.hemora.view.komponen.labelStatusVerifikasi
 import com.example.hemora.viewmodel.pendonor.DetailPendonorViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
@@ -59,18 +60,14 @@ fun DetailPendonorScreen(
                 navigateUp = navigateBack
             )
         },
-        floatingActionButton = {
+        bottomBar = {
+            // # TAMBAHAN (UI): tombol pil Ubah Data menggantikan FAB (REQ-17)
             val status = viewModel.statusUiDetailPendonor
-            FloatingActionButton(
-                onClick = {
-                    if (status is StatusUiDetailPendonor.Success) navigateToEdit(status.pendonor.id)
-                },
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Edit,
-                    contentDescription = stringResource(R.string.update)
+            if (status is StatusUiDetailPendonor.Success) {
+                TombolPilBawah(
+                    teks = stringResource(R.string.update),
+                    ikon = Icons.Default.Edit,
+                    onClick = { navigateToEdit(status.pendonor.id) }
                 )
             }
         }
@@ -132,14 +129,14 @@ private fun BodyDetailPendonor(
                     ) {
                         Button(
                             onClick = { statusDipilih = StatusVerifikasi.TERVERIFIKASI },
-                            shape = MaterialTheme.shapes.small,
+                            shape = CircleShape,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(stringResource(R.string.btn_verifikasi))
                         }
                         OutlinedButton(
                             onClick = { statusDipilih = StatusVerifikasi.DITOLAK },
-                            shape = MaterialTheme.shapes.small,
+                            shape = CircleShape,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(stringResource(R.string.btn_tolak_verifikasi))
@@ -148,8 +145,10 @@ private fun BodyDetailPendonor(
                 }
                 OutlinedButton(
                     onClick = { konfirmasiHapus = true },
-                    shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.fillMaxWidth()
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(dimensionResource(R.dimen.tinggi_tombol_pil))
                 ) {
                     Text(stringResource(R.string.delete))
                 }

@@ -1,13 +1,16 @@
-﻿package com.example.hemora.view.pendonor
+package com.example.hemora.view.pendonor
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +41,7 @@ import com.example.hemora.view.komponen.bentukField
 import com.example.hemora.viewmodel.pendonor.DetailPendonor
 import com.example.hemora.viewmodel.pendonor.UIStatePendonor
 
-// # Body form tambah dan ubah pendonor; TAMBAHAN (NFR): menampilkan pesanError; TAMBAHAN (UI): tombol membulat
+// # Body form tambah dan ubah pendonor; TAMBAHAN (NFR): menampilkan pesanError; TAMBAHAN (UI): kartu form dan tombol membulat
 @Composable
 fun EntryPendonorBody(
     uiStatePendonor: UIStatePendonor,
@@ -51,12 +54,22 @@ fun EntryPendonorBody(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large)),
         modifier = modifier.padding(dimensionResource(R.dimen.padding_medium))
     ) {
-        FormPendonor(
-            detailPendonor = uiStatePendonor.detailPendonor,
-            onValueChange = onPendonorValueChange,
-            tampilkanSandi = tampilkanSandi,
-            modifier = Modifier.fillMaxWidth()
-        )
+        // # TAMBAHAN (UI): form di dalam kartu putih membulat
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
+        ) {
+            FormPendonor(
+                detailPendonor = uiStatePendonor.detailPendonor,
+                onValueChange = onPendonorValueChange,
+                tampilkanSandi = tampilkanSandi,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_medium))
+            )
+        }
         uiStatePendonor.pesanError?.let { idPesan ->
             Text(
                 text = stringResource(idPesan),

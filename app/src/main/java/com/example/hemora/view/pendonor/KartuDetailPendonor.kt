@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.pendonor
+package com.example.hemora.view.pendonor
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,7 +48,7 @@ fun DetailDataPendonor(
         // # Kepala: tetes golongan, nama, dan status verifikasi
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                 contentColor = MaterialTheme.colorScheme.onSurface
@@ -83,7 +83,7 @@ fun DetailDataPendonor(
         // # Rincian berikon
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
         ) {
