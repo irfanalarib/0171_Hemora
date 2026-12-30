@@ -1,17 +1,17 @@
-﻿package com.example.hemora.view.riwayat
+package com.example.hemora.view.riwayat
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -30,13 +30,14 @@ import com.example.hemora.R
 import com.example.hemora.uicontroller.route.riwayat.DestinasiDetailRiwayat
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.komponen.TombolPilBawah
 import com.example.hemora.view.permintaan.DialogKonfirmasiPermintaan
 import com.example.hemora.viewmodel.riwayat.DetailRiwayatViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.riwayat.StatusUiDetailRiwayat
 import kotlinx.coroutines.launch
 
-// # Halaman detail riwayat Admin: ubah lewat FAB, hapus dengan konfirmasi (UC-17)
+// # Halaman detail riwayat Admin: ubah lewat tombol pil di bawah layar, hapus dengan konfirmasi (UC-17)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailRiwayatScreen(
@@ -58,18 +59,14 @@ fun DetailRiwayatScreen(
                 navigateUp = navigateBack
             )
         },
-        floatingActionButton = {
+        bottomBar = {
+            // # TAMBAHAN (UI): tombol pil Ubah Data menggantikan FAB
             if (status is StatusUiDetailRiwayat.Success) {
-                FloatingActionButton(
-                    onClick = { navigateToEdit(status.riwayat.id) },
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = stringResource(R.string.update)
-                    )
-                }
+                TombolPilBawah(
+                    teks = stringResource(R.string.update),
+                    ikon = Icons.Default.Edit,
+                    onClick = { navigateToEdit(status.riwayat.id) }
+                )
             }
         }
     ) { innerPadding ->
@@ -90,8 +87,10 @@ fun DetailRiwayatScreen(
                     }
                     OutlinedButton(
                         onClick = { konfirmasiHapus = true },
-                        shape = MaterialTheme.shapes.small,
-                        modifier = Modifier.fillMaxWidth()
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(dimensionResource(R.dimen.tinggi_tombol_pil))
                     ) {
                         Text(stringResource(R.string.delete))
                     }

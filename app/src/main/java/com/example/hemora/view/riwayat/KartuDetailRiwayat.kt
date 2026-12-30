@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.riwayat
+package com.example.hemora.view.riwayat
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,7 +45,7 @@ fun DetailDataRiwayat(
         // # Kepala: tetes golongan dan status hasil
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                 contentColor = MaterialTheme.colorScheme.onSurface
@@ -82,7 +82,7 @@ fun DetailDataRiwayat(
         // # Rincian berikon
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
         ) {
