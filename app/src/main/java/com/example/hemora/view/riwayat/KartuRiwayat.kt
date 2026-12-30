@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.riwayat
+package com.example.hemora.view.riwayat
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -79,7 +79,7 @@ fun ItemRiwayat(
         onClick = { onClick?.invoke() },
         enabled = onClick != null, // # hanya Admin yang dapat membuka detail
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
             disabledContainerColor = MaterialTheme.colorScheme.surface,

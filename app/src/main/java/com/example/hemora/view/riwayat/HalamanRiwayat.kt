@@ -1,21 +1,13 @@
-﻿package com.example.hemora.view.riwayat
+package com.example.hemora.view.riwayat
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,12 +24,15 @@ import com.example.hemora.uicontroller.route.riwayat.DestinasiKelolaRiwayat
 import com.example.hemora.uicontroller.route.riwayat.DestinasiRiwayatSaya
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.komponen.KotakCari
 import com.example.hemora.view.komponen.LoadingScreen
+import com.example.hemora.view.komponen.TombolPilBawah
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.riwayat.RiwayatViewModel
 import com.example.hemora.viewmodel.riwayat.StatusUiRiwayat
 
-// # Halaman daftar dan pencarian riwayat; untukAdmin membedakan Kelola Riwayat dan Riwayat Saya (UC-07, UC-17)
+// # Halaman daftar dan pencarian riwayat; untukAdmin membedakan Kelola Riwayat dan Riwayat Saya (UC-07, UC-17);
+// # TAMBAHAN (UI): kotak pencarian di dalam header merah dan tombol pil tambah di bawah layar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RiwayatScreen(
@@ -67,59 +62,36 @@ fun RiwayatScreen(
             HemoraTopAppBar(
                 title = stringResource(judul),
                 canNavigateBack = true,
-                navigateUp = navigateBack
-            )
-        },
-        floatingActionButton = {
-            if (untukAdmin) {
-                FloatingActionButton(
-                    onClick = navigateToEntry,
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Add,
-                        contentDescription = stringResource(R.string.title_entry_riwayat)
+                navigateUp = navigateBack,
+                kontenBawah = {
+                    KotakCari(
+                        nilai = viewModel.searchQuery,
+                        onNilaiBerubah = viewModel::updateSearchQuery,
+                        placeholderRes = R.string.search_riwayat
                     )
                 }
+            )
+        },
+        bottomBar = {
+            // # Tombol tambah riwayat hanya untuk Admin (UC-17)
+            if (untukAdmin) {
+                TombolPilBawah(
+                    teks = stringResource(R.string.title_entry_riwayat),
+                    ikon = Icons.Default.Add,
+                    onClick = navigateToEntry
+                )
             }
         }
     ) { innerPadding ->
-        Column(
+        RiwayatBody(
+            statusUiRiwayat = viewModel.statusUiRiwayat,
+            untukAdmin = untukAdmin,
+            onRiwayatClick = { navigateToDetail(it.id) },
+            retryAction = viewModel::loadRiwayat,
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-        ) {
-            OutlinedTextField(
-                value = viewModel.searchQuery,
-                onValueChange = viewModel::updateSearchQuery,
-                placeholder = { Text(stringResource(R.string.search_riwayat)) },
-                leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (viewModel.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.updateSearchQuery("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = stringResource(R.string.clear_search)
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimensionResource(R.dimen.padding_medium))
-                    .padding(top = dimensionResource(R.dimen.padding_small))
-            )
-            RiwayatBody(
-                statusUiRiwayat = viewModel.statusUiRiwayat,
-                untukAdmin = untukAdmin,
-                onRiwayatClick = { navigateToDetail(it.id) },
-                retryAction = viewModel::loadRiwayat,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
+        )
     }
 }
 
