@@ -1,15 +1,16 @@
-﻿package com.example.hemora.view.beranda
+package com.example.hemora.view.beranda
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Bloodtype
-import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Event
@@ -37,8 +37,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material3.AlertDialog
@@ -46,10 +44,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,34 +57,42 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hemora.R
+import com.example.hemora.modeldata.PermintaanData
+import com.example.hemora.modeldata.ProfilData
 import com.example.hemora.modeldata.StokData
 import com.example.hemora.repositori.SessionManager
 import com.example.hemora.ui.theme.HijauMuda
 import com.example.hemora.ui.theme.HijauTua
 import com.example.hemora.ui.theme.KuningMuda
 import com.example.hemora.ui.theme.KuningTua
-import com.example.hemora.view.komponen.BentukLengkungBawah
+import com.example.hemora.util.formatTanggalSingkat
+import com.example.hemora.util.formatWaktu
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.GridMenu
 import com.example.hemora.view.komponen.ItemMenu
+import com.example.hemora.view.komponen.KotakRingkasan
 import com.example.hemora.view.komponen.LingkaranIkon
 import com.example.hemora.view.komponen.LoadingScreen
 import com.example.hemora.view.komponen.PilStatus
 import com.example.hemora.view.komponen.TetesGolongan
 import com.example.hemora.view.komponen.labelStatusVerifikasi
+import com.example.hemora.view.komponen.warnaPilVerifikasi
 import com.example.hemora.viewmodel.beranda.BerandaViewModel
 import com.example.hemora.viewmodel.beranda.InfoJeda
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.beranda.StatusUiBeranda
 import com.example.hemora.viewmodel.beranda.StatusVerifikasi
 
-// # Halaman Beranda / Dashboard Admin; isi menyesuaikan peran (REQ-13); TAMBAHAN (UI): tampilan mengikuti referensi desain
+// # Halaman Beranda / Dashboard Admin; isi menyesuaikan peran (REQ-13);
+// # TAMBAHAN (UI): header merah membulat berisi sapaan dan ringkasan, menu pil, dan kartu putih sesuai desain baru
 @Composable
 fun BerandaScreen(
     onLogout: () -> Unit,
@@ -137,33 +144,30 @@ fun BerandaScreen(
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
     ) {
-        // # Header merah melengkung: logo, HEMORA, slogan (Admin: Dashboard Admin), tombol Keluar
+        // # Header merah: sapaan, keterangan peran, tombol Keluar (REQ-15), dan ringkasan per peran
         HeaderBeranda(
-            subjudul = stringResource(if (adalahAdmin) R.string.title_dashboard_admin else R.string.tagline),
+            nama = viewModel.namaLengkap,
+            subjudul = stringResource(subjudulPeran(viewModel.peran)),
+            adalahAdmin = adalahAdmin,
             onKeluar = { logoutDialogVisible = true }
-        )
+        ) {
+            if (statusUi is StatusUiBeranda.Success) {
+                when (viewModel.peran) {
+                    SessionManager.PERAN_PENDONOR -> statusUi.profil?.let { RingkasanPendonor(profil = it) }
+                    SessionManager.PERAN_PEMOHON -> if (statusUi.stok.isNotEmpty()) {
+                        KartuStokTerkini(daftarStok = statusUi.stok, onClick = navigateToStok)
+                    }
+                    else -> KartuPeringatanStok(stokMenipis = statusUi.stokMenipis)
+                }
+            }
+        }
 
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = dimensionResource(R.dimen.padding_medium))
-                .padding(bottom = dimensionResource(R.dimen.padding_medium)),
-            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_beranda))
+                .padding(dimensionResource(R.dimen.padding_medium)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
         ) {
-            // # Sapaan dan keterangan per peran
-            Column {
-                Text(
-                    text = stringResource(R.string.sapaan, viewModel.namaLengkap),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = stringResource(subjudulPeran(viewModel.peran)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
             when (statusUi) {
                 is StatusUiBeranda.Loading, is StatusUiBeranda.Unauthorized ->
                     LoadingScreen(modifier = Modifier.align(Alignment.CenterHorizontally))
@@ -171,25 +175,25 @@ fun BerandaScreen(
                     ErrorScreen(retryAction = viewModel::loadBeranda)
                 is StatusUiBeranda.Success -> when (viewModel.peran) {
                     SessionManager.PERAN_PENDONOR -> {
-                        statusUi.profil?.let { profil ->
-                            StatusVerifikasiPendonor(statusVerifikasi = profil.statusVerifikasi)
-                        }
+                        InfoVerifikasiPendonor(statusVerifikasi = statusUi.profil?.statusVerifikasi)
                         KartuJedaDonor(jeda = statusUi.jeda)
                         JudulBagian(teks = stringResource(R.string.judul_menu))
                         GridMenu(daftarMenu = daftarMenu)
+                        if (statusUi.permintaanAktif.isNotEmpty()) {
+                            BagianPermintaanAktif(
+                                daftar = statusUi.permintaanAktif,
+                                onLihatSemua = navigateToPermintaanAktif
+                            )
+                        }
                         KartuSlogan()
                     }
                     SessionManager.PERAN_PEMOHON -> {
-                        if (statusUi.stok.isNotEmpty()) {
-                            KartuGolonganDarah(onClick = navigateToStok)
-                            GridStok(daftarStok = statusUi.stok, onClick = navigateToStok)
-                        }
+                        KartuGolonganDarah(golongan = statusUi.profil?.golonganDarah, onClick = navigateToStok)
                         JudulBagian(teks = stringResource(R.string.judul_menu))
                         GridMenu(daftarMenu = daftarMenu)
                         KartuSlogan()
                     }
                     else -> {
-                        KartuPeringatanStok(stokMenipis = statusUi.stokMenipis)
                         JudulBagian(teks = stringResource(R.string.judul_menu))
                         GridMenu(daftarMenu = daftarMenu)
                     }
@@ -221,52 +225,115 @@ fun BerandaScreen(
     }
 }
 
-// # TAMBAHAN (UI): header merah melengkung berisi logo, nama aplikasi, subjudul, dan tombol Keluar (REQ-15)
+// # TAMBAHAN (UI): header merah bersudut bawah membulat: lingkaran inisial (Admin: logo), sapaan, keterangan,
+// # tombol Keluar (REQ-15), dan isi ringkasan di bawahnya
 @Composable
-private fun HeaderBeranda(subjudul: String, onKeluar: () -> Unit, modifier: Modifier = Modifier) {
-    Box(
+private fun HeaderBeranda(
+    nama: String,
+    subjudul: String,
+    adalahAdmin: Boolean,
+    onKeluar: () -> Unit,
+    modifier: Modifier = Modifier,
+    isiBawah: @Composable ColumnScope.() -> Unit = {}
+) {
+    val sudut = dimensionResource(R.dimen.sudut_header_besar)
+    val warna = MaterialTheme.colorScheme
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(dimensionResource(R.dimen.tinggi_header_beranda))
-            .background(color = MaterialTheme.colorScheme.primary, shape = BentukLengkungBawah())
+            .background(color = warna.primary, shape = RoundedCornerShape(bottomStart = sudut, bottomEnd = sudut))
+            .statusBarsPadding()
+            .padding(dimensionResource(R.dimen.padding_medium)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_medium))
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(
-                    horizontal = dimensionResource(R.dimen.padding_medium),
-                    vertical = dimensionResource(R.dimen.padding_small)
-                ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_beranda))
         ) {
-            Image(
-                painter = painterResource(R.drawable.logo_hemora_putih),
-                contentDescription = stringResource(R.string.app_name),
-                modifier = Modifier.size(dimensionResource(R.dimen.logo_beranda))
-            )
+            if (adalahAdmin) {
+                Image(
+                    painter = painterResource(R.drawable.logo_hemora_putih),
+                    contentDescription = stringResource(R.string.app_name),
+                    modifier = Modifier.size(dimensionResource(R.dimen.logo_beranda))
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(dimensionResource(R.dimen.ikon_lingkaran))
+                        .background(color = warna.onPrimary, shape = CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = nama.take(1).uppercase(),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Black,
+                        color = warna.primary
+                    )
+                }
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.nama_header),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onPrimary
+                    text = stringResource(R.string.sapaan, nama),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = warna.onPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = subjudul,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimary
-                )
+                Text(text = subjudul, style = MaterialTheme.typography.bodySmall, color = warna.onPrimary)
             }
-            IconButton(onClick = onKeluar) {
+            IconButton(
+                onClick = onKeluar,
+                colors = IconButtonDefaults.iconButtonColors(
+                    containerColor = warna.onPrimary,
+                    contentColor = warna.primary
+                )
+            ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Logout,
-                    contentDescription = stringResource(R.string.logout),
-                    tint = MaterialTheme.colorScheme.onPrimary
+                    contentDescription = stringResource(R.string.logout)
                 )
             }
         }
+        isiBawah()
+    }
+}
+
+// # TAMBAHAN (UI): tiga kotak ringkasan Pendonor: golongan darah, status verifikasi (REQ-27), dan donor terakhir
+@Composable
+private fun RingkasanPendonor(profil: ProfilData, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+    ) {
+        KotakRingkasan(
+            nilai = profil.golonganDarah.orEmpty(),
+            label = stringResource(R.string.label_golongan_singkat),
+            warnaNilai = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+        )
+        KotakRingkasan(
+            nilai = stringResource(labelStatusVerifikasi(profil.statusVerifikasi)),
+            label = stringResource(R.string.label_status_akun),
+            warnaNilai = warnaPilVerifikasi(profil.statusVerifikasi).isi,
+            gayaNilai = MaterialTheme.typography.titleSmall,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+        )
+        KotakRingkasan(
+            nilai = profil.tanggalDonorTerakhir?.let { formatTanggalSingkat(it) }
+                ?: stringResource(R.string.belum_ada),
+            label = stringResource(R.string.label_donor_terakhir),
+            gayaNilai = MaterialTheme.typography.titleSmall,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+        )
     }
 }
 
@@ -288,115 +355,294 @@ private fun JudulBagian(teks: String, modifier: Modifier = Modifier) {
     }
 }
 
-// # Pil status verifikasi Pendonor beserta keterangannya (REQ-27)
+// # Keterangan status verifikasi Pendonor (REQ-27); hanya tampil saat menunggu atau ditolak
 @Composable
-private fun StatusVerifikasiPendonor(statusVerifikasi: String?, modifier: Modifier = Modifier) {
-    val (latar, isi, ikon) = when (statusVerifikasi) {
-        StatusVerifikasi.TERVERIFIKASI -> Triple(HijauMuda, HijauTua, Icons.Filled.Verified)
+private fun InfoVerifikasiPendonor(statusVerifikasi: String?, modifier: Modifier = Modifier) {
+    val (teksRes, latar, isi) = when (statusVerifikasi) {
+        StatusVerifikasi.MENUNGGU -> Triple(R.string.info_menunggu_verifikasi, KuningMuda, KuningTua)
         StatusVerifikasi.DITOLAK -> Triple(
+            R.string.info_ditolak_verifikasi,
             MaterialTheme.colorScheme.errorContainer,
-            MaterialTheme.colorScheme.onErrorContainer,
-            Icons.Filled.Cancel
+            MaterialTheme.colorScheme.onErrorContainer
         )
-        else -> Triple(KuningMuda, KuningTua, Icons.Filled.Schedule)
+        else -> return
     }
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
+        colors = CardDefaults.cardColors(containerColor = latar, contentColor = isi)
     ) {
-        PilStatus(
-            teks = stringResource(
-                R.string.label_status_verifikasi,
-                stringResource(labelStatusVerifikasi(statusVerifikasi))
-            ),
-            latar = latar,
-            isi = isi,
-            ikon = ikon
-        )
-        when (statusVerifikasi) {
-            StatusVerifikasi.MENUNGGU -> Text(
-                text = stringResource(R.string.info_menunggu_verifikasi),
-                style = MaterialTheme.typography.bodySmall
-            )
-            StatusVerifikasi.DITOLAK -> Text(
-                text = stringResource(R.string.info_ditolak_verifikasi),
-                style = MaterialTheme.typography.bodySmall
+        Row(
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_beranda))
+        ) {
+            Icon(imageVector = Icons.Filled.Info, contentDescription = null)
+            Text(text = stringResource(teksRes), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+// # Kartu jeda donor 60 hari (REQ-86): tanggal boleh donor, sisa hari, dan garis kemajuan masa jeda
+@Composable
+private fun KartuJedaDonor(jeda: InfoJeda?, modifier: Modifier = Modifier) {
+    // # sisaHari > 0 berarti masih dalam masa jeda; null berarti belum pernah donor atau jeda selesai
+    val sisaHari = jeda?.sisaHari?.takeIf { it > 0 }
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
+    ) {
+        Column(
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_beranda))
+            ) {
+                LingkaranIkon(ikon = Icons.Filled.Schedule)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.jeda_donor),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = when {
+                            jeda == null -> stringResource(R.string.belum_pernah_donor)
+                            jeda.sisaHari > 0 -> stringResource(R.string.jeda_mulai, jeda.tanggalBoleh)
+                            else -> stringResource(R.string.jeda_selesai)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (sisaHari != null) {
+                    PilStatus(
+                        teks = stringResource(R.string.sisa_hari, sisaHari),
+                        latar = KuningMuda,
+                        isi = KuningTua
+                    )
+                }
+            }
+            if (sisaHari != null) {
+                LinearProgressIndicator(
+                    progress = {
+                        ((BerandaViewModel.JEDA_HARI - sisaHari).toFloat() / BerandaViewModel.JEDA_HARI)
+                            .coerceIn(0f, 1f)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+            }
+            Text(
+                text = stringResource(R.string.info_aturan_jeda),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
 }
 
-// # Kartu jeda donor 60 hari (REQ-86); jadwal dibuka lewat menu Jadwal Donor
+// # TAMBAHAN (UI, UC-05): tiga permintaan aktif teratas di Beranda Pendonor, membuka halaman Permintaan Aktif
 @Composable
-private fun KartuJedaDonor(jeda: InfoJeda?, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-            contentColor = MaterialTheme.colorScheme.onSurface
-        )
+private fun BagianPermintaanAktif(
+    daftar: List<PermintaanData>,
+    onLihatSemua: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
     ) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            JudulBagian(teks = stringResource(R.string.menu_permintaan_aktif), modifier = Modifier.weight(1f))
+            TextButton(onClick = onLihatSemua) {
+                Text(text = stringResource(R.string.lihat_semua))
+            }
+        }
         Row(
-            modifier = Modifier.padding(
-                horizontal = dimensionResource(R.dimen.padding_medium),
-                vertical = dimensionResource(R.dimen.jarak_beranda)
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_beranda))
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
         ) {
-            Icon(
-                imageVector = Icons.Filled.Info,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Column {
-                Text(
-                    text = when {
-                        jeda == null -> stringResource(R.string.belum_pernah_donor)
-                        jeda.sisaHari > 0 -> stringResource(R.string.jeda_sisa, jeda.tanggalBoleh, jeda.sisaHari)
-                        else -> stringResource(R.string.jeda_selesai)
-                    },
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold
+            daftar.forEach { permintaan ->
+                KartuPermintaanRingkas(
+                    permintaan = permintaan,
+                    onClick = onLihatSemua,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                 )
-                Text(
-                    text = stringResource(R.string.info_aturan_jeda),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            }
+            // # Ruang kosong agar lebar kartu tetap sama walau permintaan kurang dari tiga
+            repeat(BerandaViewModel.BATAS_RINGKASAN - daftar.size) {
+                Spacer(modifier = Modifier.weight(1f))
             }
         }
     }
 }
 
-// # TAMBAHAN (UI, UC-08): kartu ajakan melihat stok darah, membuka halaman Stok Darah
+// # Kartu kecil satu permintaan aktif: golongan, jumlah kantong, lokasi, tanggal (tanpa data pribadi Pemohon, REQ-58)
 @Composable
-private fun KartuGolonganDarah(onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun KartuPermintaanRingkas(permintaan: PermintaanData, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
+    ) {
+        Column(
+            modifier = Modifier.padding(dimensionResource(R.dimen.jarak_beranda)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
+        ) {
+            Text(
+                text = permintaan.golonganDarah,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Black,
+                color = MaterialTheme.colorScheme.primary
+            )
+            PilStatus(
+                teks = stringResource(R.string.satuan_kantong, permintaan.jumlahKantong),
+                latar = MaterialTheme.colorScheme.primaryContainer,
+                isi = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            Text(
+                text = permintaan.lokasi,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = formatTanggalSingkat(permintaan.tanggalDibuat),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+// # TAMBAHAN (UI, UC-08): kartu stok terkini di header Beranda Pemohon, empat kotak golongan, membuka halaman Stok Darah
+@Composable
+private fun KartuStokTerkini(daftarStok: List<StokData>, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-            contentColor = MaterialTheme.colorScheme.onSurface
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+    ) {
+        Column(
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_beranda))
+        ) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.stok_terkini),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    daftarStok.maxOfOrNull { it.terakhirDiperbarui }?.let { waktu ->
+                        Text(
+                            text = stringResource(R.string.info_diperbarui, formatWaktu(waktu)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.lihat_detail),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
+            ) {
+                daftarStok.forEach { stok ->
+                    KotakStokMini(
+                        stok = stok,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    )
+                }
+            }
+        }
+    }
+}
+
+// # Kotak kecil satu golongan: huruf golongan, jumlah kantong, dan label Stok Menipis (REQ-35) berlatar kuning
+@Composable
+private fun KotakStokMini(stok: StokData, modifier: Modifier = Modifier) {
+    val latar = if (stok.stokMenipis) KuningMuda else MaterialTheme.colorScheme.surfaceVariant
+    Column(
+        modifier = modifier
+            .background(color = latar, shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)))
+            .padding(vertical = dimensionResource(R.dimen.jarak_beranda)),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_extra_small))
+    ) {
+        Text(
+            text = stok.golonganDarah,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Black,
+            color = MaterialTheme.colorScheme.primary
         )
+        Text(
+            text = stok.jumlahKantong.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = stringResource(if (stok.stokMenipis) R.string.label_stok_menipis else R.string.label_kantong),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (stok.stokMenipis) FontWeight.Bold else FontWeight.Normal,
+            color = if (stok.stokMenipis) KuningTua else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+// # TAMBAHAN (UI, UC-08): kartu golongan darah akun Pemohon, membuka halaman Stok Darah
+@Composable
+private fun KartuGolonganDarah(golongan: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
     ) {
         Row(
-            modifier = Modifier
-                .padding(
-                    horizontal = dimensionResource(R.dimen.padding_medium),
-                    vertical = dimensionResource(R.dimen.padding_small)
-                )
-                .height(IntrinsicSize.Min),
+            modifier = Modifier.padding(
+                horizontal = dimensionResource(R.dimen.padding_medium),
+                vertical = dimensionResource(R.dimen.padding_small)
+            ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_beranda))
         ) {
-            LingkaranIkon(ikon = Icons.Filled.WaterDrop)
-            VerticalDivider(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+            if (golongan.isNullOrBlank()) {
+                LingkaranIkon(ikon = Icons.Filled.WaterDrop)
+            } else {
+                TetesGolongan(golongan = golongan)
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.golongan_darah),
+                    text = stringResource(R.string.golongan_darah_anda),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    text = if (golongan.isNullOrBlank()) stringResource(R.string.golongan_belum_diisi) else golongan,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
                 )
@@ -409,173 +655,95 @@ private fun KartuGolonganDarah(onClick: () -> Unit, modifier: Modifier = Modifie
             Box(
                 modifier = Modifier
                     .size(dimensionResource(R.dimen.ikon_lingkaran_kecil))
-                    .background(color = MaterialTheme.colorScheme.primary, shape = CircleShape),
+                    .background(color = MaterialTheme.colorScheme.surfaceVariant, shape = CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
     }
 }
 
-// # TAMBAHAN (UI, UC-08): ringkasan stok per golongan untuk Pemohon, 2 kolom
-@Composable
-private fun GridStok(daftarStok: List<StokData>, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-    ) {
-        daftarStok.chunked(2).forEach { baris ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
-            ) {
-                baris.forEach { stok ->
-                    KartuStokRingkas(stok = stok, onClick = onClick, modifier = Modifier.weight(1f))
-                }
-                if (baris.size == 1) {
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-            }
-        }
-    }
-}
-
-// # Kartu stok satu golongan: tetes berhuruf, garis pemisah, jumlah kantong; stok menipis diberi garis merah (REQ-35)
-@Composable
-private fun KartuStokRingkas(stok: StokData, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Card(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation)),
-        border = if (stok.stokMenipis) {
-            BorderStroke(dimensionResource(R.dimen.garis_pilih), MaterialTheme.colorScheme.primary)
-        } else null
-    ) {
-        Row(
-            modifier = Modifier
-                .padding(
-                    horizontal = dimensionResource(R.dimen.padding_medium),
-                    vertical = dimensionResource(R.dimen.padding_small)
-                )
-                .height(IntrinsicSize.Min),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_beranda))
-        ) {
-            TetesGolongan(golongan = stok.golonganDarah)
-            VerticalDivider(color = MaterialTheme.colorScheme.primaryContainer)
-            Column {
-                Text(
-                    text = stok.jumlahKantong.toString(),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold
-                )
-                Text(
-                    text = stringResource(R.string.label_kantong),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (stok.stokMenipis) {
-                    Text(
-                        text = stringResource(R.string.label_stok_menipis),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        }
-    }
-}
-
-// # TAMBAHAN (UI): kartu slogan donor darah, tanpa tombol
+// # TAMBAHAN (UI): kartu slogan donor darah berlatar merah, tanpa tombol
 @Composable
 private fun KartuSlogan(modifier: Modifier = Modifier) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
-            contentColor = MaterialTheme.colorScheme.onSurface
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
         )
     ) {
         Row(
-            modifier = Modifier
-                .padding(
-                    horizontal = dimensionResource(R.dimen.padding_medium),
-                    vertical = dimensionResource(R.dimen.jarak_beranda)
-                )
-                .height(IntrinsicSize.Min),
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_beranda))
         ) {
             Icon(
-                imageVector = Icons.Filled.VolunteerActivism,
+                imageVector = Icons.Filled.WaterDrop,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(dimensionResource(R.dimen.ikon_slogan))
             )
-            VerticalDivider(color = MaterialTheme.colorScheme.primary)
             Column {
                 Text(
                     text = stringResource(R.string.slogan_judul),
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.Bold
                 )
-                Text(
-                    text = stringResource(R.string.slogan_isi),
-                    style = MaterialTheme.typography.bodySmall
-                )
+                Text(text = stringResource(R.string.slogan_isi), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
 }
 
-// # TAMBAHAN (REQ-36): kartu peringatan stok di Dashboard Admin; kuning jika ada yang menipis, hijau jika aman
+// # TAMBAHAN (REQ-36): kartu peringatan stok di header Dashboard Admin; kuning jika ada yang menipis, hijau jika aman
 @Composable
 private fun KartuPeringatanStok(stokMenipis: List<StokData>, modifier: Modifier = Modifier) {
     val adaMenipis = stokMenipis.isNotEmpty()
+    val isi: Color = if (adaMenipis) KuningTua else HijauTua
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
         colors = CardDefaults.cardColors(
             containerColor = if (adaMenipis) KuningMuda else HijauMuda,
-            contentColor = if (adaMenipis) KuningTua else HijauTua
+            contentColor = isi
         )
     ) {
-        Row(
-            modifier = Modifier.padding(
-                horizontal = dimensionResource(R.dimen.padding_medium),
-                vertical = dimensionResource(R.dimen.jarak_beranda)
-            ),
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_beranda))
+        Column(
+            modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_beranda))
         ) {
-            Icon(
-                imageVector = if (adaMenipis) Icons.Filled.Warning else Icons.Filled.CheckCircle,
-                contentDescription = null
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))) {
-                if (adaMenipis) {
-                    Text(text = stringResource(R.string.label_stok_menipis), fontWeight = FontWeight.Bold)
-                    stokMenipis.forEach { stok ->
-                        Text(
-                            text = stringResource(
-                                R.string.peringatan_stok_menipis,
-                                stok.golonganDarah,
-                                stok.jumlahKantong
-                            )
-                        )
-                    }
-                } else {
-                    Text(text = stringResource(R.string.stok_aman), fontWeight = FontWeight.Bold)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.jarak_beranda))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(dimensionResource(R.dimen.ikon_lingkaran))
+                        .background(color = MaterialTheme.colorScheme.surface, shape = CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (adaMenipis) Icons.Filled.Warning else Icons.Filled.CheckCircle,
+                        contentDescription = null
+                    )
                 }
+                Text(
+                    text = stringResource(if (adaMenipis) R.string.label_stok_menipis else R.string.stok_aman),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            stokMenipis.forEach { stok ->
+                Text(
+                    text = stringResource(R.string.peringatan_stok_menipis, stok.golonganDarah, stok.jumlahKantong),
+                    style = MaterialTheme.typography.bodyMedium
+                )
             }
         }
     }
@@ -634,7 +802,7 @@ private fun daftarMenuPeran(
 // # Keterangan di bawah sapaan sesuai peran
 @StringRes
 private fun subjudulPeran(peran: String): Int = when (peran) {
-    SessionManager.PERAN_ADMIN -> R.string.peran_admin
+    SessionManager.PERAN_ADMIN -> R.string.title_dashboard_admin
     SessionManager.PERAN_PENDONOR -> R.string.sapaan_pendonor
     else -> R.string.sapaan_pemohon
 }
