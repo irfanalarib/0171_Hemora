@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.profil
+package com.example.hemora.view.profil
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -10,12 +10,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -73,7 +76,16 @@ fun ProfilScreen(
             HemoraTopAppBar(
                 title = stringResource(DestinasiProfil.titleRes),
                 canNavigateBack = true,
-                navigateUp = navigateBack
+                navigateUp = navigateBack,
+                kontenBawah = {
+                    // # TAMBAHAN (UI): avatar, nama, dan peran di dalam header merah
+                    if (statusUi is StatusUiProfil.Success) {
+                        KepalaProfil(
+                            nama = viewModel.uiStateProfil.detailProfil.namaLengkap,
+                            peran = viewModel.peran
+                        )
+                    }
+                }
             )
         },
         modifier = modifier
@@ -91,23 +103,28 @@ fun ProfilScreen(
                 is StatusUiProfil.Loading, is StatusUiProfil.Unauthorized -> LoadingScreen()
                 is StatusUiProfil.Error -> ErrorScreen(retryAction = viewModel::loadProfil)
                 is StatusUiProfil.Success -> {
-                    KepalaProfil(
-                        nama = viewModel.uiStateProfil.detailProfil.namaLengkap,
-                        peran = viewModel.peran
-                    )
-                    FormProfil(
-                        uiState = viewModel.uiStateProfil,
-                        peran = viewModel.peran,
-                        onValueChange = viewModel::updateUiState,
-                        onSimpan = { viewModel.simpanProfil(onSuccess = navigateBack) }
-                    )
+                    // # TAMBAHAN (UI): form di dalam kartu putih membulat
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
+                    ) {
+                        FormProfil(
+                            uiState = viewModel.uiStateProfil,
+                            peran = viewModel.peran,
+                            onValueChange = viewModel::updateUiState,
+                            onSimpan = { viewModel.simpanProfil(onSuccess = navigateBack) },
+                            modifier = Modifier.padding(dimensionResource(R.dimen.padding_medium))
+                        )
+                    }
                 }
             }
         }
     }
 }
 
-// # TAMBAHAN (UI): kepala profil berisi lingkaran ikon orang, nama, dan peran
+// # TAMBAHAN (UI): kepala profil di header merah: lingkaran putih berikon orang, nama, dan peran
 @Composable
 private fun KepalaProfil(nama: String, peran: String, modifier: Modifier = Modifier) {
     Column(
@@ -118,7 +135,7 @@ private fun KepalaProfil(nama: String, peran: String, modifier: Modifier = Modif
         Box(
             modifier = Modifier
                 .size(dimensionResource(R.dimen.avatar_profil))
-                .background(color = MaterialTheme.colorScheme.primaryContainer, shape = CircleShape),
+                .background(color = MaterialTheme.colorScheme.onPrimary, shape = CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -128,13 +145,18 @@ private fun KepalaProfil(nama: String, peran: String, modifier: Modifier = Modif
                 modifier = Modifier.size(dimensionResource(R.dimen.ikon_avatar))
             )
         }
-        Text(text = nama, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(
+            text = nama,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onPrimary
+        )
         Text(
             text = stringResource(
                 if (peran == SessionManager.PERAN_PEMOHON) R.string.peran_pemohon else R.string.peran_pendonor
             ),
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onPrimary
         )
     }
 }
