@@ -310,4 +310,8 @@
     <string name="label_disalurkan">disalurkan</string>
     <string name="info_stok_akan_menjadi">Stok %1$s akan menjadi %2$d kantong setelah disetujui.</string>
     <string name="batal">Batal</string>
+    <!-- # TAMBAHAN (UI): kelompok jadwal -->
+    <string name="kelompok_jadwal_kegiatan">Jadwal kegiatan</string>
+    <string name="kelompok_jadwal_pribadi">Jadwal pribadi saya</string>
+    <string name="kelompok_jadwal_pribadi_pendonor">Jadwal pribadi pendonor</string>
 </resources>

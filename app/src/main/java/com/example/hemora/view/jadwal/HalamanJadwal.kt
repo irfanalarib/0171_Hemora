@@ -1,21 +1,13 @@
-﻿package com.example.hemora.view.jadwal
+package com.example.hemora.view.jadwal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,12 +24,15 @@ import com.example.hemora.uicontroller.route.jadwal.DestinasiJadwal
 import com.example.hemora.uicontroller.route.jadwal.DestinasiKelolaJadwal
 import com.example.hemora.view.komponen.ErrorScreen
 import com.example.hemora.view.komponen.HemoraTopAppBar
+import com.example.hemora.view.komponen.KotakCari
 import com.example.hemora.view.komponen.LoadingScreen
+import com.example.hemora.view.komponen.TombolPilBawah
 import com.example.hemora.viewmodel.jadwal.JadwalViewModel
 import com.example.hemora.viewmodel.PenyediaViewModel
 import com.example.hemora.viewmodel.jadwal.StatusUiJadwal
 
-// # Halaman daftar dan pencarian jadwal; untukAdmin membedakan Kelola Jadwal dan Jadwal Donor (UC-06, UC-16)
+// # Halaman daftar dan pencarian jadwal; untukAdmin membedakan Kelola Jadwal dan Jadwal Donor (UC-06, UC-16);
+// # TAMBAHAN (UI): kotak pencarian di dalam header merah dan tombol pil tambah di bawah layar
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JadwalScreen(
@@ -68,57 +63,34 @@ fun JadwalScreen(
             HemoraTopAppBar(
                 title = stringResource(judul),
                 canNavigateBack = true,
-                navigateUp = navigateBack
+                navigateUp = navigateBack,
+                kontenBawah = {
+                    KotakCari(
+                        nilai = viewModel.searchQuery,
+                        onNilaiBerubah = viewModel::updateSearchQuery,
+                        placeholderRes = R.string.search_jadwal
+                    )
+                }
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = navigateToEntry,
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier.padding(dimensionResource(R.dimen.padding_large))
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(labelTambah)
-                )
-            }
+        bottomBar = {
+            // # Admin menambah jadwal kegiatan, Pendonor membuat jadwal pribadi (UC-06, UC-16)
+            TombolPilBawah(
+                teks = stringResource(labelTambah),
+                ikon = Icons.Default.Add,
+                onClick = navigateToEntry
+            )
         }
     ) { innerPadding ->
-        Column(
+        JadwalBody(
+            statusUiJadwal = viewModel.statusUiJadwal,
+            tampilkanPendonor = untukAdmin,
+            onJadwalClick = { navigateToDetail(it.id) },
+            retryAction = viewModel::loadJadwal,
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-        ) {
-            OutlinedTextField(
-                value = viewModel.searchQuery,
-                onValueChange = viewModel::updateSearchQuery,
-                placeholder = { Text(stringResource(R.string.search_jadwal)) },
-                leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (viewModel.searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.updateSearchQuery("") }) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = stringResource(R.string.clear_search)
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = dimensionResource(R.dimen.padding_medium))
-                    .padding(top = dimensionResource(R.dimen.padding_small))
-            )
-            JadwalBody(
-                statusUiJadwal = viewModel.statusUiJadwal,
-                tampilkanPendonor = untukAdmin,
-                onJadwalClick = { navigateToDetail(it.id) },
-                retryAction = viewModel::loadJadwal,
-                modifier = Modifier.fillMaxSize()
-            )
-        }
+        )
     }
 }
 

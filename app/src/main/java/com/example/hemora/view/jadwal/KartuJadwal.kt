@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.jadwal
+package com.example.hemora.view.jadwal
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -140,7 +140,7 @@ fun ItemJadwal(
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+        shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
     ) {
@@ -195,7 +195,21 @@ fun ItemJadwal(
     }
 }
 
-// # Daftar kartu jadwal
+// # TAMBAHAN (UI): judul kelompok jadwal di atas kartu
+@Composable
+private fun JudulKelompokJadwal(teks: String, modifier: Modifier = Modifier) {
+    Text(
+        text = teks,
+        style = MaterialTheme.typography.titleSmall,
+        fontWeight = FontWeight.Bold,
+        modifier = modifier.padding(
+            top = dimensionResource(R.dimen.padding_small),
+            bottom = dimensionResource(R.dimen.padding_extra_small)
+        )
+    )
+}
+
+// # Daftar kartu jadwal; TAMBAHAN (UI): dikelompokkan menjadi jadwal kegiatan dan jadwal pribadi (urutan asli tetap)
 @Composable
 fun DaftarJadwal(
     itemJadwal: List<JadwalData>,
@@ -203,17 +217,36 @@ fun DaftarJadwal(
     onJadwalClick: (JadwalData) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val (pribadi, kegiatan) = itemJadwal.partition { it.jenis == JenisJadwal.PRIBADI }
+    val judulPribadi = if (tampilkanPendonor) R.string.kelompok_jadwal_pribadi_pendonor else R.string.kelompok_jadwal_pribadi
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(dimensionResource(R.dimen.padding_medium)),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_small))
     ) {
-        items(items = itemJadwal, key = { it.id }) { jadwal ->
-            ItemJadwal(
-                jadwal = jadwal,
-                tampilkanPendonor = tampilkanPendonor,
-                onClick = { onJadwalClick(jadwal) }
-            )
+        if (kegiatan.isNotEmpty()) {
+            item(key = KUNCI_KEGIATAN) { JudulKelompokJadwal(teks = stringResource(R.string.kelompok_jadwal_kegiatan)) }
+            items(items = kegiatan, key = { it.id }) { jadwal ->
+                ItemJadwal(
+                    jadwal = jadwal,
+                    tampilkanPendonor = tampilkanPendonor,
+                    onClick = { onJadwalClick(jadwal) }
+                )
+            }
+        }
+        if (pribadi.isNotEmpty()) {
+            item(key = KUNCI_PRIBADI) { JudulKelompokJadwal(teks = stringResource(judulPribadi)) }
+            items(items = pribadi, key = { it.id }) { jadwal ->
+                ItemJadwal(
+                    jadwal = jadwal,
+                    tampilkanPendonor = tampilkanPendonor,
+                    onClick = { onJadwalClick(jadwal) }
+                )
+            }
         }
     }
 }
+
+// # Kunci item judul kelompok; berupa teks agar tidak bentrok dengan id jadwal (angka)
+private const val KUNCI_KEGIATAN = "judul_kegiatan"
+private const val KUNCI_PRIBADI = "judul_pribadi"
