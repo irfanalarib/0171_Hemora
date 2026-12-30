@@ -1,4 +1,4 @@
-﻿package com.example.hemora.ui.theme
+package com.example.hemora.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -19,7 +19,7 @@ private val DarkColorScheme = darkColorScheme(
     secondary = CoklatTerang
 )
 
-// # Skema warna tema terang; latar dan surface putih mengikuti referensi desain
+// # Skema warna tema terang; TAMBAHAN (UI): latar abu muda, kartu putih, chip abu mengikuti desain baru
 private val LightColorScheme = lightColorScheme(
     primary = MerahHemora,
     onPrimary = Putih,
@@ -27,8 +27,10 @@ private val LightColorScheme = lightColorScheme(
     onPrimaryContainer = MerahGelap,
     secondary = CoklatKemerahan,
     secondaryContainer = KrimMuda,
-    background = Putih,
-    surface = Putih
+    background = AbuLatar,
+    surface = Putih,
+    surfaceVariant = AbuChip,
+    onSurfaceVariant = AbuTeks
 )
 
 // # Tema aplikasi Hemora, membungkus seluruh tampilan di MainActivity

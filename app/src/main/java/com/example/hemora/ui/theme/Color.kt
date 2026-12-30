@@ -1,4 +1,4 @@
-﻿package com.example.hemora.ui.theme
+package com.example.hemora.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
@@ -17,6 +17,12 @@ val HijauMuda = Color(0xFFDDF3E2)
 val HijauTua = Color(0xFF1E6B34)
 val BiruMuda = Color(0xFFDCEBFF)
 val BiruTua = Color(0xFF1A4F9C)
+
+// # TAMBAHAN (UI): warna abu desain baru (latar halaman, chip, teks sekunder, chip terpilih)
+val AbuLatar = Color(0xFFF5F5F7)
+val AbuChip = Color(0xFFF0F0F3)
+val AbuTeks = Color(0xFF5F6573)
+val AbuGelap = Color(0xFF2F3542)
 
 // # Warna tema gelap
 val MerahTerang = Color(0xFFFFB3B5)
