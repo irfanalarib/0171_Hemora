@@ -1,10 +1,13 @@
-﻿package com.example.hemora.view.jadwal
+package com.example.hemora.view.jadwal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -32,7 +35,7 @@ import com.example.hemora.viewmodel.jadwal.errorTanggalJadwal
 import com.example.hemora.viewmodel.jadwal.errorWaktuJadwal
 import java.time.LocalDate
 
-// # Body form tambah dan ubah jadwal; TAMBAHAN (NFR Safety): pesan server dan indikator loading; TAMBAHAN (UI): tombol membulat
+// # Body form tambah dan ubah jadwal; TAMBAHAN (NFR Safety): pesan server dan indikator loading; TAMBAHAN (UI): kartu form dan tombol membulat
 @Composable
 fun EntryJadwalBody(
     uiStateJadwal: UIStateJadwal,
@@ -46,13 +49,23 @@ fun EntryJadwalBody(
         verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.padding_large)),
         modifier = modifier.padding(dimensionResource(R.dimen.padding_medium))
     ) {
-        FormJadwal(
-            detailJadwal = uiStateJadwal.detailJadwal,
-            pribadi = pribadi,
-            cekTanggalLewat = cekTanggalLewat,
-            onValueChange = onJadwalValueChange,
-            modifier = Modifier.fillMaxWidth()
-        )
+        // # TAMBAHAN (UI): form di dalam kartu putih membulat
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
+        ) {
+            FormJadwal(
+                detailJadwal = uiStateJadwal.detailJadwal,
+                pribadi = pribadi,
+                cekTanggalLewat = cekTanggalLewat,
+                onValueChange = onJadwalValueChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(dimensionResource(R.dimen.padding_medium))
+            )
+        }
         val pesan = uiStateJadwal.pesanServer ?: uiStateJadwal.pesanError?.let { stringResource(it) }
         pesan?.let {
             Text(text = it, color = MaterialTheme.colorScheme.error)

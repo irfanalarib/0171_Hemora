@@ -1,4 +1,4 @@
-﻿package com.example.hemora.view.jadwal
+package com.example.hemora.view.jadwal
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -48,7 +48,7 @@ fun DetailDataJadwal(
         // # Kepala: blok tanggal, lokasi, jenis, dan status
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                 contentColor = MaterialTheme.colorScheme.onSurface
@@ -88,7 +88,7 @@ fun DetailDataJadwal(
         // # Rincian berikon
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_field)),
+            shape = RoundedCornerShape(dimensionResource(R.dimen.sudut_kartu)),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = dimensionResource(R.dimen.card_elevation))
         ) {
